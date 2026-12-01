@@ -1,0 +1,1336 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>全力サイコロ</title>
+<meta name="description" content="じいちゃんの和室で、サイコロをつかんで投げるだけ。強く投げるほど部屋がこわれて、被害総額がふえていく。最後に出る目は、ただの1から6。そっとふるか、全力でいくか。無料ミニゲーム。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="全力サイコロ">
+<meta property="og:description" content="サイコロをつかんで投げるだけ。強く投げるほど、じいちゃんの部屋がこわれる。あなたはいくら壊す？">
+<meta property="og:url" content="https://lys-games.github.io/mini-games/dice-smash/">
+<meta property="og:image" content="https://lys-games.github.io/mini-games/dice-smash/thumb.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lys-games.github.io/mini-games/dice-smash/thumb.jpg">
+<meta name="theme-color" content="#3a2317">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2a1a12;--bg:#3a2317;--red:#e8452f;--gold:#ffc83a;--cream:#fff6dc;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--toolbar:calc(16vh + var(--safe-bottom))}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-synthesis:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--cream)}
+body{font-family:"M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif;font-size:16px;font-weight:700;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;display:block;width:100%;height:100%}
+#cv{touch-action:none}
+.ui-box{position:fixed;top:var(--safe-top);bottom:var(--toolbar);left:50%;width:min(420px,100%);transform:translateX(-50%);pointer-events:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;flex-direction:column;min-height:44px;text-decoration:none;font:inherit;font-size:20px;font-weight:800;color:#fff;background:var(--red);border:3px solid var(--ink);border-radius:16px;padding:10px 14px;box-shadow:0 4px 0 var(--ink);cursor:pointer;pointer-events:auto;touch-action:manipulation}
+button:active,.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:focus-visible,.btn:focus-visible,a:focus-visible{outline:4px solid var(--gold);outline-offset:4px}
+.alt{background:var(--ink);color:#fff;border-color:#8a6a4a;box-shadow:0 4px 0 #170d08}
+.gold{background:var(--gold);color:var(--ink)}
+.panel{position:absolute;left:8px;right:8px;bottom:0;text-align:center}
+#go{font-size:24px;min-width:250px;min-height:54px;padding:6px 16px;background:var(--gold);color:var(--ink)}
+.credit{font-size:12px;font-weight:700;line-height:1.5;text-align:center;margin:8px 0 0;pointer-events:auto;color:#e6d3b3}
+.credit a{color:inherit}
+.voice-credit{font-size:10px;line-height:1.5;text-align:center;margin-top:2px;color:#c2ab88}
+.actions{display:flex;justify-content:center;gap:6px}
+.actions .btn,.actions button{font-size:15px;white-space:nowrap;flex:1;padding:5px 3px;min-height:48px;border-radius:12px}
+.actions small{font-size:11px;font-weight:700;line-height:1.3}
+#save{display:none}
+#tip{display:none;margin:6px 0 0;padding:6px;font-size:13px;font-weight:800;line-height:1.4;background:var(--cream);color:var(--ink);border-radius:10px}
+#result .credit{margin-top:6px;font-size:11px}
+#paused{position:fixed;inset:0;display:grid;place-items:center;background:var(--ink);z-index:20;color:#fff;font-size:24px;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<canvas id="cv" aria-label="じいちゃんの和室と、ひとつのサイコロ。指やマウスでサイコロをつかんで投げると、部屋の中をはねまわって物をこわし、最後に1から6の目がひとつ出る。"></canvas>
+<div id="ui" class="ui-box">
+  <h1 class="sr">全力サイコロ サイコロを投げるだけ</h1>
+  <section id="home" class="panel"><button id="go">あそぶ！</button><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=dice-smash" target="_blank" rel="noopener">『Gopher It』Steamで発売中</a></div><div class="voice-credit">音声 VOICEVOX:麒ヶ島宗麟　VOICEVOX:白上虎太郎</div></section>
+  <section id="result" class="panel" aria-label="結果" hidden><div class="actions"><button id="again" class="gold">もう一回</button><a id="share" class="btn alt" target="_blank" rel="noopener">Xでポスト</a><button id="save" class="alt">画像を保存</button></div><p id="tip" role="status"></p><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=dice-smash" target="_blank" rel="noopener">『Gopher It』Steamで発売中</a></div><div class="voice-credit">音声 VOICEVOX:麒ヶ島宗麟　VOICEVOX:白上虎太郎</div></section>
+</div>
+<div id="paused" hidden>ひと休み中</div>
+<script type="module">
+import * as THREE from './three.module.min.js';
+/* SMASH-MATH-BEGIN */
+// Plain functions shared with tools/check.js: no DOM, no three.js. The room's floor seen from above (x across,
+// y from the back wall towards the player), what stands on it, how a thrown die travels and what it breaks, and
+// which ending a throw gets.
+const FLOOR={x0:16,y0:100,x1:304,y1:442};
+const ZONE={x0:34,x1:286,y0:396,y1:428};      // where the hand can hold the die before the throw
+const START={x:160,y:412};
+const DIE_R=13;
+// The back wall from the left: the alcove with its scroll, the open doorway where the two sit, two paper screens.
+const BACK={alcove:100,door:230,panel:37};
+// A thing breaks when what hits it is faster than its toughness allows (floor units per second); slower, it bounces.
+const THR=[300,460,640], WALL_THR=560;
+const ITEMS=[
+  {id:'tsubo',name:'家宝のツボ',yen:10000000,tough:0,r:17,snd:'glass',cols:['#f6f2e4','#2f5fb3','#f6f2e4']},
+  {id:'bonsai',name:'盆栽',yen:1200000,tough:1,r:17,snd:'wood',cols:['#3f8f4a','#7a4a2a','#4aa457']},
+  {id:'clock',name:'柱時計',yen:800000,tough:2,r:17,snd:'wood',cols:['#7a4a2a','#fff8e4','#ffc83a']},
+  {id:'tansu',name:'タンス',yen:500000,tough:2,r:24,snd:'wood',cols:['#a86a3a','#8a5226','#ffc83a']},
+  {id:'chair',name:'マッサージチェア',yen:400000,tough:2,r:22,snd:'metal',cols:['#3a3a44','#4a4a58','#9a9aa8']},
+  {id:'shogi',name:'将棋盤',yen:300000,tough:1,r:18,snd:'wood',cols:['#ecc777','#d2a552','#fff8e4']},
+  {id:'tv',name:'テレビ',yen:150000,tough:2,r:22,snd:'metal',cols:['#8d8f9a','#3d6fb0','#c9cbd6']},
+  {id:'kotatsu',name:'こたつ',yen:80000,tough:2,r:30,snd:'wood',cols:['#d9543f','#c98a4b','#ff9a2e']},
+  {id:'vase',name:'花瓶',yen:50000,tough:0,r:13,snd:'glass',cols:['#7fc6c0','#ff7aa8','#4f9e98']},
+  {id:'plates',name:'お皿',yen:30000,tough:0,r:16,snd:'plate',cols:['#ffffff','#2f5fb3','#e8e8f0']},
+  {id:'neko',name:'招き猫',yen:20000,tough:0,r:14,snd:'plate',cols:['#ffffff','#e8452f','#ffc83a']},
+  {id:'radio',name:'ラジオ',yen:15000,tough:1,r:16,snd:'metal',cols:['#b5523a','#3a2a22','#c9cbd6']},
+  {id:'kyusu',name:'急須',yen:12000,tough:0,r:13,snd:'plate',cols:['#7a4630','#5a3220','#9a6248']},
+  {id:'fan',name:'扇風機',yen:10000,tough:1,r:15,snd:'metal',cols:['#dfeaf5','#7fb6e0','#9aa6b2']},
+  {id:'sake',name:'一升瓶',yen:8000,tough:0,r:12,snd:'glass',cols:['#5a7a3a','#fff8e4','#3f5a28']},
+  {id:'kokeshi',name:'こけし',yen:5000,tough:0,r:12,snd:'wood',cols:['#f3d9a8','#e8452f','#2a1a12']},
+  {id:'yunomi',name:'湯のみ',yen:3000,tough:0,r:11,snd:'plate',cols:['#6aa36f','#3f6f48','#8fc394']},
+];
+const N_ITEMS=ITEMS.length;
+// だるま never breaks: hit hard enough it rolls off and breaks things itself, then stands back up.
+const DARUMA={id:'daruma',name:'だるま',yen:0,tough:9,r:15,roller:true};
+const WALL_YEN={shoji:8000,scroll:500000};
+// An unbiased pick from n: draws at or above the largest multiple of n are thrown away.
+function pickN(n,next32) { const lim=Math.floor(4294967296/n)*n;let r;do{r=next32()>>>0;}while(r>=lim);return r%n; }
+// How fast a throw starts and how long it lasts, from its strength S (0 to 1). A tap is no throw at all.
+function planThrow(S,tap) { return tap?{V0:0,D:.35}:{V0:100+1320*S,D:1+3.2*S}; }
+const speedOf=m=>m.t<m.D?m.V0*Math.pow(1-m.t/m.D,.8):0;
+// Twenty cells (four across, five deep), eighteen things. The ツボ stands by the alcove, the こたつ in the middle,
+// the big furniture along the walls; the rest goes anywhere.
+function makeLayout(rand) {
+  const free=[...Array(20).keys()];
+  const take=opts=>{const o=opts.filter(k=>free.includes(k)), k=o[Math.floor(rand()*o.length)];free.splice(free.indexOf(k),1);return k;};
+  const where={tsubo:[0],kotatsu:[9,10]}, edge=[1,2,3,4,7,8,11,12,15,16,19];
+  const out=[];
+  // The ones with a place of their own choose first.
+  const rank=it=>where[it.id]?0:it.tough===2?1:2;
+  for(const it of [...ITEMS,DARUMA].sort((a,b)=>rank(a)-rank(b))) {
+    const k=take(where[it.id]||(it.tough===2?edge:free));
+    out.push({...it,x:52+(k%4)*72+(rand()*2-1)*7,y:138+Math.floor(k/4)*54+(rand()*2-1)*5,broken:false,wob:0,rolling:false});
+  }
+  return out;
+}
+// Moves m (the die, or a rolling だるま) by dt in small steps. m: {x,y,dx,dy,V0,D,t,r,self}. hit gets the events:
+// smash(o,m,v) a thing broke, bump(o,m,v) it held, launch(o,m,v,nx,ny) a だるま was sent rolling, wall(m,side,v).
+function stepMover(m,dt,objs,hit) {
+  const n=Math.max(1,Math.ceil(dt*120)), h=dt/n;
+  for(let s=0;s<n&&m.t<m.D;s++) {
+    const v=speedOf(m), r=m.r;
+    m.x+=m.dx*v*h;m.y+=m.dy*v*h;m.t+=h;
+    if(m.x<FLOOR.x0+r&&m.dx<0){m.x=FLOOR.x0+r;m.dx=-m.dx;hit.wall(m,'l',v);}
+    if(m.x>FLOOR.x1-r&&m.dx>0){m.x=FLOOR.x1-r;m.dx=-m.dx;hit.wall(m,'r',v);}
+    if(m.y<FLOOR.y0+r&&m.dy<0){m.y=FLOOR.y0+r;m.dy=-m.dy;hit.wall(m,'t',v);}
+    if(m.y>FLOOR.y1-r&&m.dy>0){m.y=FLOOR.y1-r;m.dy=-m.dy;hit.wall(m,'b',v);}
+    for(const o of objs) {
+      if(o.broken||o===m.self||(m.self&&o.roller))continue;
+      const dx=m.x-o.x, dy=m.y-o.y, min=r+o.r, d2=dx*dx+dy*dy;
+      if(d2>=min*min)continue;
+      const d=Math.sqrt(d2)||1, nx=dx/d, ny=dy/d;
+      if(!o.roller&&v>THR[o.tough]) {
+        // Through it: the mover keeps its speed and is knocked a little off its line.
+        o.broken=true;
+        const a=(hit.rand()-.5)*.6, c=Math.cos(a), sn=Math.sin(a), ex=m.dx*c-m.dy*sn, ey=m.dx*sn+m.dy*c;
+        m.dx=ex;m.dy=ey;hit.smash(o,m,v);continue;
+      }
+      if(o.roller&&!o.rolling&&v>200)hit.launch(o,m,v,nx,ny);
+      m.x=o.x+nx*min;m.y=o.y+ny*min;
+      const dot=m.dx*nx+m.dy*ny;
+      if(dot<0){m.dx-=2*dot*nx;m.dy-=2*dot*ny;}
+      hit.bump(o,m,v);
+    }
+    m.x=Math.max(FLOOR.x0+r,Math.min(FLOOR.x1-r,m.x));m.y=Math.max(FLOOR.y0+r,Math.min(FLOOR.y1-r,m.y));
+    if(m.self){m.self.x=m.x;m.self.y=m.y;}
+  }
+}
+// The ending, from how the die was thrown and what it broke. ids: the things on the floor that broke.
+const ENDINGS=['soft','tap','tsubo','oops','ramp','dis','total','corner'];
+function endingOf(r) {
+  if(r.corner)return 'corner';
+  if(r.tap)return 'tap';
+  const n=r.ids.length;
+  if(n===0)return 'soft';
+  if(n===1&&r.ids[0]==='tsubo')return 'tsubo';
+  if(n>=N_ITEMS)return 'total';
+  return n<=4?'oops':n<=11?'ramp':'dis';
+}
+// 13583000 -> 1,358万3,000円
+function yenText(n) {
+  if(n<10000)return n.toLocaleString('en-US')+'円';
+  const man=Math.floor(n/10000), rest=n%10000;
+  return man.toLocaleString('en-US')+'万'+(rest?rest.toLocaleString('en-US'):'')+'円';
+}
+/* SMASH-MATH-END */
+
+const $=id=>document.getElementById(id);
+const cv=$('cv'), ctx=cv.getContext('2d');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
+const URL_PUBLIC='https://lys-games.github.io/mini-games/dice-smash/';
+const HASHTAG='#全力サイコロ';
+const DISPLAY='X "Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+const ROUND='800 X "M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+const TITLE=[['全力',1],['サイコロ',0]];
+const EYEBROW='じいちゃんちで、すごろく';
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TOUCH=matchMedia('(pointer: coarse)').matches;
+const INK='#2a1a12', RED='#e8452f', GOLD='#ffc83a', CREAM='#fff6dc', BG='#3a2317', WOOD='#9a6436', WOOD2='#7a4a2a', TATAMI='#c7d08a', TATAMI2='#b7c279', HERI='#4f6a43', PINK='#ff7aa8';
+const query=new URLSearchParams(location.search), CARD_MODE=query.has('card'), TEST=query.has('test');
+
+/* ---------- tuning ---------- */
+// Overlay units: 400 wide, 620 tall. From the top: the HUD, the speech bubble's band, then the 3D view (the two
+// who watch in the doorway, the room, the die's corner at the bottom). The 3D camera is framed on VIEW.
+const STAGE_H=620;
+const VIEW={x:0,y:52,w:400,h:568};
+const END={
+  soft:{label:'おりこうさん',sub:'なにもこわさなかった',pill:'#8fd6a0',color:'#ffffff'},
+  tap:{label:'置いただけ',sub:'それは、ふっていない',pill:'#cbbfa8',color:'#d9cdb8'},
+  tsubo:{label:'ツボだけ',sub:'ねらったように、家宝だけ',pill:'#9ec1ff',color:'#ffffff'},
+  oops:{label:'うっかり',sub:'ちょっとだけ、こわした',pill:CREAM,color:'#ffffff'},
+  ramp:{label:'大あばれ',sub:'部屋がだいぶ、ひろくなった',pill:'#ffb14a',color:'#ffb14a'},
+  dis:{label:'大惨事',sub:'ほとんど残っていない',pill:'#ff7a5a',color:GOLD},
+  total:{label:'全壊',sub:'ぜんぶ、こわした！',pill:GOLD,color:'rainbow'},
+  corner:{label:'奇跡の角立ち',sub:'サイコロが、角で立った！',pill:PINK,color:'rainbow'},
+};
+const SHARE_DELAY=1.8;      // seconds from the result to drawing the share picture, past the last confetti
+const CORNER_ODDS=16;      // one real throw in sixteen ends with the die standing on its corner
+// Every spoken line. who: g (じいちゃん) or c (the cat). '|' is where the bubble breaks. Lines with "v":1 have no
+// bubble. Kept as JSON so tools/voices.py reads the same text.
+const SAY = [
+  {"id":"intro1","who":"g","text":"サイコロは、|そっとふるんじゃぞ","mood":"calm"},
+  {"id":"intro2","who":"c","text":"全力で投げろにゃ！","mood":"hot"},
+  {"id":"n1","who":"g","text":"いち。","mood":"call","v":1},
+  {"id":"n2","who":"g","text":"に。","mood":"call","v":1},
+  {"id":"n3","who":"g","text":"さん。","mood":"call","v":1},
+  {"id":"n4","who":"g","text":"よん。","mood":"call","v":1},
+  {"id":"n5","who":"g","text":"ご。","mood":"call","v":1},
+  {"id":"n6","who":"g","text":"ろく。","mood":"call","v":1},
+  {"id":"yell","who":"c","text":"いけにゃあ！","mood":"hot","v":1},
+  {"id":"ow0","who":"g","text":"こ、こら！","mood":"hot"},
+  {"id":"ow1","who":"g","text":"ああっ！","mood":"hot"},
+  {"id":"x_tsubo","who":"g","text":"家宝のツボがぁぁ！","mood":"hot"},
+  {"id":"x_tv","who":"g","text":"テレビがぁ！","mood":"hot"},
+  {"id":"x_bonsai","who":"g","text":"わしの盆栽！","mood":"hot"},
+  {"id":"many0","who":"g","text":"やめてくれぇ！","mood":"hot"},
+  {"id":"many1","who":"g","text":"もうやめんか！","mood":"hot"},
+  {"id":"go0","who":"c","text":"いいぞ、|もっとやれにゃ！","mood":"joy"},
+  {"id":"go1","who":"c","text":"たまらんにゃ！","mood":"joy"},
+  {"id":"go2","who":"c","text":"そこだにゃ！","mood":"hot"},
+  {"id":"tap0","who":"c","text":"…置いただけにゃ","mood":"calm"},
+  {"id":"tap1","who":"g","text":"ふらんのかい","mood":"calm"},
+  {"id":"soft0","who":"g","text":"うむ、お行儀がええ","mood":"joy"},
+  {"id":"soft1","who":"g","text":"そうそう、|そっとじゃ","mood":"joy"},
+  {"id":"softc0","who":"c","text":"つまんにゃい…","mood":"calm"},
+  {"id":"softc1","who":"c","text":"もっと壊せにゃ","mood":"calm"},
+  {"id":"tsubo0","who":"g","text":"なぜ…ツボだけ…","mood":"sad"},
+  {"id":"tsubo1","who":"c","text":"ねらったにゃ？","mood":"joy"},
+  {"id":"oops0","who":"g","text":"まあ…|これくらいなら…","mood":"sad"},
+  {"id":"oops1","who":"g","text":"そっとと|言うたじゃろ！","mood":"hot"},
+  {"id":"oopsc0","who":"c","text":"ものたりにゃい","mood":"calm"},
+  {"id":"ramp0","who":"g","text":"わしの部屋が…","mood":"sad"},
+  {"id":"ramp1","who":"g","text":"片づけるのは|わしなんじゃぞ","mood":"sad"},
+  {"id":"rampc0","who":"c","text":"いい投げっぷりにゃ","mood":"joy"},
+  {"id":"dis0","who":"g","text":"大惨事じゃ…","mood":"sad"},
+  {"id":"dis1","who":"g","text":"ばあさんに|しかられる…","mood":"sad"},
+  {"id":"disc0","who":"c","text":"最高にゃ！","mood":"joy"},
+  {"id":"total0","who":"g","text":"なにも…|残っとらん…","mood":"sad"},
+  {"id":"total1","who":"c","text":"かんぺきにゃ！|全部こわしたにゃ！","mood":"joy"},
+  {"id":"corner0","who":"g","text":"か、角で立っとる！","mood":"hot"},
+  {"id":"corner1","who":"c","text":"奇跡にゃ！","mood":"joy"},
+  {"id":"corner2","who":"g","text":"これを新しい|家宝にする","mood":"joy"},
+  {"id":"six","who":"g","text":"6か…|なら、ゆるす！","mood":"joy"},
+  {"id":"one","who":"g","text":"これだけ壊して、|1…","mood":"sad"}
+];
+const LINE=Object.fromEntries(SAY.map(l=>[l.id,l]));
+const group=prefix=>SAY.filter(l=>l.id.replace(/\d+$/,'')===prefix&&/\d$/.test(l.id)).map(l=>l.id);
+
+/* ---------- record ---------- */
+// Kept in this browser only: how many throws, the highest damage and which endings have come up.
+// Test and card pages never read or write it.
+const KEEP=!CARD_MODE&&!TEST;
+let record={n:0,best:0,ends:{}};
+function loadRecord() {
+  if(!KEEP)return;
+  try {
+    const r=JSON.parse(localStorage.getItem('dicesmash3d.v1')||'null');if(!r)return;
+    record.n=Math.max(0,r.n|0);record.best=Math.max(0,+r.best||0);
+    for(const id of ENDINGS)if(r.ends&&r.ends[id])record.ends[id]=true;
+  } catch(_) {}
+}
+function saveRecord() { if(!KEEP)return;try{localStorage.setItem('dicesmash3d.v1',JSON.stringify(record));}catch(_){} }
+const endCount=()=>ENDINGS.filter(id=>record.ends[id]).length;
+loadRecord();
+if(TEST&&query.get('seen')){ENDINGS.slice(0,+query.get('seen')).forEach(id=>record.ends[id]=true);record.n=12;record.best=1230000;}
+
+/* ---------- audio ---------- */
+// Optional files: a missing or undecodable recording is skipped silently, and its bubble still shows.
+const voiceFiles=SAY.map(l=>'v_'+l.id);
+const AUDIO_NAMES=['k_select_003','k_bong_001','k_confirmation_001','k_maximize_003','k_impactWood_heavy_000','k_impactPunch_heavy_000','k_impactGlass_heavy_000','k_impactGlass_medium_000','k_impactGlass_medium_001','k_impactPlate_medium_000','k_impactMetal_heavy_000','k_impactPlank_medium_000',...voiceFiles];
+const rawAudio={}, buffers={};
+// BUILD goes up whenever a sound changes but keeps its file name, or phones keep the old one.
+const BUILD=1;
+for(const name of AUDIO_NAMES) rawAudio[name]=fetch('sfx/'+name+'.mp3?v='+BUILD).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+let ac=null, master=null, noise=null;
+function initAudio() {
+  try {
+    if(ac){if(ac.state!=='running')ac.resume().catch(()=>{});return;}
+    const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+    ac=new Ctx();master=ac.createGain();master.gain.value=.8;master.connect(ac.destination);
+    for(const name of AUDIO_NAMES) rawAudio[name].then(async b=>{if(b)try{buffers[name]=await ac.decodeAudioData(b);}catch(_){}});
+    const len=ac.sampleRate, d=(noise=ac.createBuffer(1,len,ac.sampleRate)).getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+    ac.resume().catch(()=>{});
+  } catch(_) {}
+}
+function play(name,volume=1,rate=1,delay=0) {
+  if(!ac||!buffers[name])return null;
+  try {
+    const source=ac.createBufferSource(), gain=ac.createGain();source.buffer=buffers[name];source.playbackRate.value=rate;gain.gain.value=volume;
+    source.connect(gain);gain.connect(master);source.start(ac.currentTime+delay);return source;
+  } catch(_) { return null; }
+}
+function tone(type,f0,f1,s,vol=.2,delay=0) {
+  if(!ac)return;
+  try {
+    const t=ac.currentTime+delay, o=ac.createOscillator(), g=ac.createGain();
+    o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+s);
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+s);
+    o.connect(g);g.connect(master);o.start(t);o.stop(t+s+.02);
+  } catch(_) {}
+}
+function hiss(f0,f1,s,vol,q=1.2,delay=0) {
+  if(!ac||!noise)return;
+  try {
+    const t=ac.currentTime+delay, src=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain();
+    src.buffer=noise;f.type='bandpass';f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+s);
+    g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol,t+Math.min(.02,s/3));g.gain.exponentialRampToValueAtTime(.001,t+s);
+    src.connect(f);f.connect(g);g.connect(master);src.start(t,Math.random()*.5);src.stop(t+s+.02);
+  } catch(_) {}
+}
+const HZ=n=>440*2**((n-69)/12);
+function arp(notes,step,vol=.14,type='triangle',len=.22,delay=0) { notes.forEach((n,k)=>tone(type,HZ(n),HZ(n),len,vol,delay+k*step)); }
+const clack=(vol=.6,rate=1)=>{play('k_impactWood_heavy_000',vol,rate*rnd(.92,1.08));};
+const whoosh=S=>hiss(700+900*S,2600+1800*S,.22+.1*S,.25+.3*S,.8);
+const tickSound=u=>tone('square',700-300*u,680-300*u,.035,.07);
+const heartbeat=()=>{tone('sine',70,40,.12,.5);tone('sine',62,38,.12,.4,.16);};
+const bell=()=>{tone('sine',1320,1310,1.8,.22);tone('sine',2650,2630,1.1,.07);};   // チーン
+const vibrate=ms=>{try{navigator.vibrate?.(ms);}catch(_){}};
+// What a thing sounds like when it breaks; k is how many broke before it in this throw (the pitch climbs).
+function smashSound(o,k) {
+  const big=o.yen>=100000, vol=big?.95:.7, rate=rnd(.9,1.1)*(big?.85:1.1);
+  if(o.snd==='glass')play(big?'k_impactGlass_heavy_000':Math.random()<.5?'k_impactGlass_medium_000':'k_impactGlass_medium_001',vol,rate);
+  else if(o.snd==='plate'){play('k_impactPlate_medium_000',vol,rate);play('k_impactGlass_medium_001',.4,1.3);}
+  else if(o.snd==='metal'){play('k_impactMetal_heavy_000',vol,rate);hiss(900,300,.25,.25,.7);}
+  else {play('k_impactPlank_medium_000',vol,rate);play('k_impactWood_heavy_000',.6,.7);}
+  if(big)play('k_impactPunch_heavy_000',.7,.8);
+  hiss(5200,1400,big?.34:.2,big?.3:.2,.7);
+  tone('square',HZ(64+Math.min(24,k)),HZ(64+Math.min(24,k)),.07,.07,.02);
+}
+function endSound(id) {
+  if(id==='total'||id==='corner'){play('k_maximize_003',.9);arp([60,64,67,72,76,79,84],.07,.2,'square',.3,.1);arp([72,76,79,84,88,91,96,91,96],.09,.16,'triangle',.4,.7);arp([84,88,91,96],.12,.14,'triangle',.9,1.6);}
+  else if(id==='dis'){play('k_confirmation_001',.9);arp([64,67,72,76,79,84],.07,.18,'square',.25,.05);arp([79,84,88],.1,.14,'triangle',.5,.55);}
+  else if(id==='ramp'){play('k_confirmation_001',.8);arp([67,72,76],.08,.16,'triangle',.3,.05);}
+  else if(id==='oops'){play('k_select_003',.8);arp([67,65],.12,.13,'triangle',.25);}
+  else if(id==='tsubo'){play('k_bong_001',.9,.75);bell();}
+  else if(id==='soft'){play('k_select_003',.7,1.2);arp([72,76,79,84],.11,.13,'sine',.4);}
+  else {play('k_bong_001',.8);arp([62,58],.16,.13,'triangle',.35);}
+}
+
+/* ---------- voices ---------- */
+// One voice at a time: a line never cuts another. Queued lines wait their turn and are dropped once stale.
+// Time here is the game clock T, which stops while the page is hidden.
+let T=0, voiceUntil=0, speaker=null, bub=null, voiceQueue=[], talker=null;
+const lastSaid={};
+const estimate=text=>clamp(.35+.11*text.replace('|','').length,.6,2.2);
+function speak(who,id) {
+  const l=LINE[id], name='v_'+id, s=buffers[name]?.duration??estimate(l.text);
+  try{speaker?.stop();}catch(_){}
+  speaker=play(name,1);
+  if(!l.v)bub={who,text:l.text,shout:l.mood==='hot',until:T+Math.max(1.3,s+.5)};
+  talker={who,until:T+s};
+  voiceUntil=T+s+.1;
+  window.__marks?.push([`say:${id}:${who}:${s.toFixed(3)}`,Date.now()]);   // promo recording only
+  return s;
+}
+function say(id,{queue=false,ttl=2.5}={}) {
+  const who=LINE[id].who;
+  if(T<voiceUntil){if(queue)voiceQueue.push({who,id,g:generation,exp:T+ttl});return false;}
+  speak(who,id);return true;
+}
+function pumpVoice() {
+  while(voiceQueue.length&&T>=voiceUntil){const q=voiceQueue.shift();if(q.g===generation&&q.exp>=T)speak(q.who,q.id);}
+  if(bub&&T>=bub.until)bub=null;
+}
+function stopVoices() { try{speaker?.stop();}catch(_){} speaker=null;voiceUntil=0;voiceQueue=[];bub=null;talker=null; }
+function pickId(prefix) {
+  const ids=group(prefix), options=ids.length>1?ids.filter(id=>id!==lastSaid[prefix]):ids;
+  return lastSaid[prefix]=options[Math.floor(Math.random()*options.length)];
+}
+
+/* ---------- effects ---------- */
+// Particles are capped; the oldest go first. Reduced motion keeps a third of them and drops the shake and the flash.
+const MAX_PARTS=REDUCED?80:300, FXK=REDUCED?.3:1;
+let parts=[], rings=[], pops=[], shakeAmp=0, flashA=0, flashCol='#fff', glow=0, glowCol=GOLD;
+function part(p) { if(parts.length>=MAX_PARTS)parts.shift();p.max=p.life;parts.push(p); }
+function sparks(x,y,n,col,speed=260) {
+  for(let k=0,m=Math.ceil(n*FXK);k<m;k++){const a=rnd(Math.PI*2),v=rnd(.3,1)*speed;part({kind:'spark',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:300,life:rnd(.25,.5),size:rnd(2.5,5),color:col});}
+}
+// Pieces of a broken thing, thrown mostly the way the die was going.
+function shards(x,y,n,cols,dx,dy,speed) {
+  for(let k=0,m=Math.ceil(n*FXK);k<m;k++){const a=Math.atan2(dy,dx)+rnd(-1.5,1.5),v=rnd(.25,1)*speed;part({kind:'shard',x:x+rnd(-8,8),y:y+rnd(-14,6),vx:Math.cos(a)*v,vy:Math.sin(a)*v-rnd(60,200),g:560,drag:1.8,life:rnd(.5,1),size:rnd(4,9),color:cols[k%cols.length],rot:rnd(6),vr:rnd(-12,12)});}
+}
+function dust(x,y,n) { for(let k=0,m=Math.ceil(n*FXK);k<m;k++)part({kind:'dust',x:x+rnd(-12,12),y:y+rnd(-8,8),vx:rnd(-50,50),vy:rnd(-70,-10),g:-20,drag:2,life:rnd(.4,.8),size:rnd(7,14),color:'#f3ead2'}); }
+const CONFETTI=[RED,'#3d8bea',GOLD,'#ffffff','#5fe0a0',PINK];
+function confetti(x,y,n,up=520,spread=1.3) {
+  for(let k=0,m=Math.ceil(n*FXK);k<m;k++){const a=-Math.PI/2+rnd(-spread,spread),v=rnd(.45,1)*up;part({kind:'shard',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:620,drag:1.6,life:rnd(1.1,2),size:rnd(6,11),color:CONFETTI[k%CONFETTI.length],rot:rnd(6),vr:rnd(-9,9)});}
+}
+function stars(x,y,n,col=GOLD) {
+  for(let k=0,m=Math.ceil(n*FXK);k<m;k++){const a=rnd(Math.PI*2),v=rnd(80,300);part({kind:'star',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:60,drag:1.5,life:rnd(.5,1),size:rnd(6,12),color:col,rot:rnd(6),vr:rnd(-4,4)});}
+}
+const ring=(x,y,r0,r1,life,color,w=5)=>rings.push({x,y,r0,r1,born:T,life,color,w});
+const pop=(text,x,y,size,color,life=.9,o={})=>pops.push({text,x,y,size,color,born:T,life,...o});
+const shake=a=>{if(!REDUCED)shakeAmp=Math.max(shakeAmp,a);};
+const flash=(a,col='#fff')=>{if(!REDUCED){flashA=Math.max(flashA,a);flashCol=col;}};
+function tickFx(dt) {
+  for(const p of parts){if(p.drag){const k=Math.exp(-p.drag*dt);p.vx*=k;p.vy*=k;}p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.vr)p.rot+=p.vr*dt;}
+  parts=parts.filter(p=>p.life>0);
+  rings=rings.filter(r=>T-r.born<r.life);
+  pops=pops.filter(p=>T-p.born<p.life);
+  shakeAmp*=Math.exp(-9*dt);flashA*=Math.exp(-7*dt);glow*=Math.exp(-.9*dt);
+}
+
+/* ---------- three.js: renderer, camera, lights ---------- */
+// Same approach as これはペンです: Lambert materials cached by colour, flat shading only on spheres, one
+// directional light with a shadow map, device pixel ratio capped at 2. Everything is built from unit boxes,
+// balls, cones and a few cached cylinders, scaled, so no geometry is created or freed while playing.
+const renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+renderer.shadowMap.enabled=true;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(32,VIEW.w/VIEW.h,20,4000);
+const hemi=new THREE.HemisphereLight(0xffffff,0x8a7460,2.1), sun=new THREE.DirectionalLight(0xffffff,2.0);
+sun.position.set(-40,620,560);sun.target.position.set(160,0,270);
+sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0006;sun.shadow.normalBias=1;
+Object.assign(sun.shadow.camera,{left:-280,right:280,top:300,bottom:-300,near:200,far:1500});
+scene.add(hemi,sun,sun.target);
+const mats=new Map();
+const M=(c,flat=false)=>{const key=c+flat;if(!mats.has(key))mats.set(key,new THREE.MeshLambertMaterial({color:c,flatShading:flat}));return mats.get(key);};
+const UNIT_BOX=new THREE.BoxGeometry(1,1,1), UNIT_BALL=new THREE.SphereGeometry(1,10,7), UNIT_CONE=new THREE.ConeGeometry(1,1,6);
+const cylGeo=new Map();
+function mesh(geo,c,x=0,y=0,z=0,flat=false) { const m=new THREE.Mesh(geo,typeof c==='string'?M(c,flat):c);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;return m; }
+const box=(w,h,d,c,x,y,z)=>{const m=mesh(UNIT_BOX,c,x,y,z);m.scale.set(w,h,d);return m;};
+const ball=(r,c,x,y,z,sy=1)=>{const m=mesh(UNIT_BALL,c,x,y,z,true);m.scale.set(r,r*sy,r);return m;};
+const cone=(r,h,c,x,y,z)=>{const m=mesh(UNIT_CONE,c,x,y,z,true);m.scale.set(r,h,r);return m;};
+// A cylinder of top radius rt, bottom radius rb and height h; one geometry per taper.
+function cyl(rt,rb,h,c,x,y,z,seg=8) {
+  const key=Math.round(rt/rb*20)+':'+seg;
+  if(!cylGeo.has(key))cylGeo.set(key,new THREE.CylinderGeometry(rt/rb,1,1,seg));
+  const m=mesh(cylGeo.get(key),c,x,y,z);m.scale.set(rb,h,rb);return m;
+}
+// A disc facing the player (+z), for clock faces, screens and the like.
+const disc=(r,c,x,y,z)=>{const m=cyl(r,r,1.2,c,x,y,z,12);m.rotation.x=Math.PI/2;return m;};
+const grp=(x=0,y=0,z=0,...kids)=>{const g=new THREE.Group();g.position.set(x,y,z);if(kids.length)g.add(...kids);return g;};
+// Textures drawn in code: the tatami, the paper screens, the scroll, the die's faces, the すごろく sheet.
+function canvasTex(w,h,paint) { const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t; }
+const texMat=t=>new THREE.MeshLambertMaterial({map:t});
+
+/* ---------- layout ---------- */
+// One layout for every screen: the stage sits above the tallest button panel, so nothing moves between screens.
+// The 3D canvas fills the window; its camera is offset so that its own frame lands exactly on VIEW.
+let scale=1, ox=0, oy=0, dpr=1;
+function panelHeight(el) { const h=el.hidden;el.hidden=false;const r=el.getBoundingClientRect().height;el.hidden=h;return r; }
+function resize() {
+  const box=$('ui').getBoundingClientRect();
+  const panel=Math.max(panelHeight($('home')),panelHeight($('result')));
+  const top=box.top+4, bottom=box.bottom-panel-8;
+  scale=Math.max(.2,Math.min((Math.min(innerWidth,520)-8)/400,(bottom-top)/STAGE_H));
+  ox=(innerWidth-400*scale)/2;oy=top+Math.max(0,(bottom-top)-STAGE_H*scale)*.5;
+  dpr=Math.min(devicePixelRatio||1,2);
+  const w=Math.round(innerWidth*dpr), h=Math.round(innerHeight*dpr);
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
+  renderer.setSize(innerWidth,innerHeight,false);
+  camera.setViewOffset(VIEW.w*scale,VIEW.h*scale,-(ox+VIEW.x*scale),-(oy+VIEW.y*scale),innerWidth,innerHeight);
+}
+addEventListener('resize',resize);
+if(window.ResizeObserver)new ResizeObserver(resize).observe($('ui'));
+document.fonts?.ready.then(resize);
+// A point of the room (floor x, floor y, height) in overlay units.
+const v3=new THREE.Vector3();
+function proj(x,y,h=0) { v3.set(x,h,y).project(camera);return [((v3.x+1)/2*innerWidth-ox)/scale,((1-v3.y)/2*innerHeight-oy)/scale]; }
+
+/* ---------- the room ---------- */
+const room=new THREE.Group(), things=new THREE.Group(), debris=new THREE.Group();
+scene.add(room,things,debris);
+let scrollMesh=null, shoji=[];
+function paintShoji(g,w,h,hole) {
+  g.fillStyle='#fffdf4';g.fillRect(0,0,w,h);g.strokeStyle='#b98a55';g.lineWidth=5;
+  g.beginPath();for(let i=0;i<=2;i++){g.moveTo(i*w/2,0);g.lineTo(i*w/2,h);}for(let i=0;i<=4;i++){g.moveTo(0,i*h/4);g.lineTo(w,i*h/4);}g.stroke();
+  if(hole!==undefined){g.save();g.translate(w/2+hole*8,h*.68);g.rotate(hole);g.beginPath();for(let k=0;k<11;k++){const r=k%2?13:25,a=k*Math.PI*2/11;g.lineTo(Math.cos(a)*r,Math.sin(a)*r*1.3);}g.closePath();g.fillStyle='#2a1a12';g.fill();g.restore();}
+}
+function buildRoom() {
+  const F=FLOOR, W=F.x1-F.x0, Dp=F.y1-F.y0, cx=(F.x0+F.x1)/2, cz=(F.y0+F.y1)/2;
+  // Tatami, drawn once: mats, their dark borders, the grain.
+  const tat=canvasTex(576,684,(g,w,h)=>{
+    g.fillStyle=TATAMI;g.fillRect(0,0,w,h);g.fillStyle=TATAMI2;for(let x=0;x<w;x+=12)g.fillRect(x,0,4,h);
+    g.strokeStyle=HERI;g.lineWidth=9;g.beginPath();
+    for(const y of [h/3,h*2/3]){g.moveTo(0,y);g.lineTo(w,y);}
+    g.moveTo(w/2,0);g.lineTo(w/2,h/3);g.moveTo(w/3,h/3);g.lineTo(w/3,h*2/3);g.moveTo(w*2/3,h/3);g.lineTo(w*2/3,h*2/3);g.moveTo(w/2,h*2/3);g.lineTo(w/2,h);g.stroke();
+    // The すごろく sheet the die waits on.
+    const sx=(START.x-F.x0)*2, sy=(START.y-F.y0)*2;
+    g.fillStyle='#fff8e4';g.strokeStyle=INK;g.lineWidth=4;g.beginPath();g.roundRect(sx-96,sy-30,192,60,8);g.fill();g.stroke();
+    for(let k=0;k<6;k++){g.fillStyle=k===5?GOLD:k%2?'#ffd9cf':'#d9ecff';g.beginPath();g.roundRect(sx-86+k*29,sy-20+(k%2)*14,24,24,5);g.fill();g.lineWidth=2.5;g.stroke();}
+  });
+  const floor=box(W,6,Dp,texMat(tat),cx,-3,cz);floor.castShadow=false;room.add(floor);
+  // A low wooden frame on three sides (the room is cut open towards the player), and the engawa behind the doorway.
+  room.add(box(8,16,Dp+16,WOOD,F.x0-4,4,cz),box(8,16,Dp+16,WOOD,F.x1+4,4,cz),box(W+16,10,8,WOOD,cx,1,F.y1+4));
+  room.add(box(W+16,8,70,WOOD,cx,-4,F.y0-35));
+  // The back wall: the alcove, a post, the open doorway, a post, two paper screens.
+  room.add(box(BACK.alcove-F.x0,96,6,'#d9c79a',(F.x0+BACK.alcove)/2,48,F.y0-3),box(BACK.alcove-F.x0,10,22,WOOD2,(F.x0+BACK.alcove)/2,5,F.y0+2));
+  for(const x of [F.x0-3,BACK.alcove,BACK.door,F.x1+3])room.add(box(7,104,8,WOOD2,x,52,F.y0-3));
+  scrollMesh=grp(58,0,F.y0+1.5,box(30,4,3,WOOD2,0,84,0),box(24,46,1,texMat(canvasTex(96,184,(g,w,h)=>{g.fillStyle='#fff8e4';g.fillRect(0,0,w,h);g.fillStyle=INK;g.font='72px "Dela Gothic One",serif';g.textAlign='center';g.textBaseline='middle';g.fillText('福',w/2,h/2);})),0,60,0));
+  room.add(scrollMesh);
+  shoji=[0,1].map(k=>{
+    const c=document.createElement('canvas');c.width=74;c.height=192;paintShoji(c.getContext('2d'),74,192);
+    const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+    const m=box(BACK.panel-2,94,3,texMat(t),BACK.door+BACK.panel*(k+.5)+(k?-1:2),49,F.y0-3);room.add(m);return {c,t};
+  });
+  // What the doorway opens on: a strip of garden light.
+  const sky=box(BACK.door-BACK.alcove+40,150,2,new THREE.MeshBasicMaterial({color:'#cfeaff'}),(BACK.alcove+BACK.door)/2,60,F.y0-72);sky.castShadow=sky.receiveShadow=false;room.add(sky);
+  room.add(ball(38,'#6fae62',BACK.alcove+12,6,F.y0-74,.9),ball(30,'#5a9a55',BACK.door-10,2,F.y0-74,.9));
+}
+// Each thing, standing on the floor at the origin and facing the player (+z).
+const MAKE={
+  tsubo:g=>g.add(cyl(11,13,5,WOOD2,0,2.5,0),ball(17,'#f6f2e4',0,23,0,1.08),cyl(17.4,17.4,5,'#2f5fb3',0,26,0,10),cyl(15.6,15.6,3,'#2f5fb3',0,15,0,10),cyl(7,9,10,'#f6f2e4',0,43,0),cyl(10,8,3,'#f6f2e4',0,49,0)),
+  bonsai:g=>{const t=cyl(2.6,3.6,22,'#8a5a30',2,20,0);t.rotation.z=-.3;g.add(box(28,10,20,'#7a4a2a',0,5,0),box(24,2,16,'#4a3a2a',0,10.5,0),t,ball(11,'#3f8f4a',-8,30,0,.7),ball(13,'#4aa457',9,39,0,.7),ball(8,'#3f8f4a',13,24,3,.7));},
+  clock:g=>g.add(box(22,60,14,'#7a4a2a',0,30,0),box(26,5,17,'#5e3820',0,61,0),disc(8,'#fff8e4',0,46,7.4),box(1.6,6,1,INK,0,48,8.4),box(5,1.6,1,INK,2,46,8.4),box(12,22,1,'#3a2416',0,20,7.4),ball(3.4,GOLD,0,16,8.2)),
+  tansu:g=>{g.add(box(48,46,26,'#a86a3a',0,23,0),box(50,3,28,'#8a5226',0,47,0),box(46,1.4,1,'#5e3820',0,16,13.3),box(46,1.4,1,'#5e3820',0,31,13.3));for(const y of [8,23,38])for(const x of [-10,10])g.add(ball(2.4,GOLD,x,y,13.6));},
+  chair:g=>g.add(box(34,14,32,'#4a4a58',0,12,2),box(34,38,10,'#3a3a44',0,32,-11),box(8,16,30,'#2c2c34',-20,20,2),box(8,16,30,'#2c2c34',20,20,2),box(24,12,3,'#5a5a6a',0,40,-5)),
+  shogi:g=>{g.add(box(36,10,32,'#ecc777',0,17,0),box(30,.8,26,'#d2a552',0,22.2,0));for(const x of [-13,13])for(const z of [-11,11])g.add(cyl(2.6,2.6,12,'#d2a552',x,6,z,6));for(const [x,z] of [[-6,-4],[3,2],[8,-8]])g.add(box(4,1.6,5,'#fff8e4',x,23.2,z));},
+  tv:g=>{const a=cyl(.8,.8,22,INK,-8,60,0,5), b=cyl(.8,.8,22,INK,8,60,0,5);a.rotation.z=.5;b.rotation.z=-.5;g.add(box(44,36,30,'#8d8f9a',0,26,0),box(28,25,1.5,'#3d6fb0',-5,27,15.4),box(10,4,1,'#bcd6f5',-10,34,16.4),ball(2.6,INK,15,33,15.4),ball(2.6,INK,15,24,15.4),a,b);for(const x of [-16,16])for(const z of [-10,10])g.add(cyl(2,2,8,'#5a5c66',x,4,z,6));},
+  kotatsu:g=>{g.add(box(66,14,56,'#d9543f',0,8,0),box(58,4,48,'#c98a4b',0,20,0));for(const [x,z] of [[-5,2],[6,0],[0,-7]])g.add(ball(5.5,'#ff9a2e',x,27,z,.85));g.add(ball(5.5,'#ffab45',1,35,-2,.85));},
+  vase:g=>g.add(ball(10,'#7fc6c0',0,11,0,1.15),cyl(4,5,11,'#7fc6c0',0,25,0),cyl(1,1,16,'#3f8f4a',1,37,0,5),ball(5.5,PINK,2,46,0,.8),ball(2.2,GOLD,2,47,4)),
+  plates:g=>{for(let k=0;k<5;k++)g.add(cyl(15,11,3,'#ffffff',0,1.5+k*3.6,0,12));g.add(cyl(9,9,.6,'#2f5fb3',0,17.6,0,12));},
+  neko:g=>g.add(ball(12,'#ffffff',0,12,0,1.05),ball(10.5,'#ffffff',0,29,0),cone(4,7,'#ffffff',-6.5,39,0),cone(4,7,'#ffffff',6.5,39,0),ball(4,'#ffffff',12,33,3),cyl(9,9,2.4,RED,0,21,0,10),disc(5,GOLD,0,11,11.6),ball(1.6,INK,-4,30,9.6),ball(1.6,INK,4,30,9.6)),
+  radio:g=>{const a=cyl(.7,.7,24,INK,12,32,0,5);a.rotation.z=-.4;g.add(box(34,22,14,'#b5523a',0,11,0),disc(7,'#3a2a22',-7,11,7.2),box(9,5,1,'#fff8e4',8,15,7.4),ball(2.4,GOLD,8,7,7.4),a);},
+  kyusu:g=>{const s=cyl(2,3,13,'#7a4630',15,13,0,6);s.rotation.z=-1;g.add(ball(13,'#7a4630',0,10,0,.78),cyl(6,7,3,'#5a3220',0,20,0),ball(2.6,'#5a3220',0,23,0),s,box(5,5,13,'#5a3220',-16,12,0));},
+  fan:g=>{const blades=grp(0,34,6);for(let k=0;k<3;k++){const b=box(6,13,1,'#7fb6e0',0,7,0), h=grp();h.rotation.z=k*Math.PI*2/3;h.add(b);blades.add(h);}g.userData.spin=blades;g.add(cyl(10,11,3,'#9aa6b2',0,1.5,0,10),cyl(2,2,26,'#9aa6b2',0,15,0,6),disc(15,'#dfeaf5',0,34,3),blades,ball(3,'#ffffff',0,34,7));},
+  sake:g=>g.add(cyl(7,7,26,'#5a7a3a',0,13,0),cyl(3,6,10,'#5a7a3a',0,31,0),cyl(3.4,3.4,4,GOLD,0,38,0),box(9,13,1,'#fff8e4',0,13,6.8),box(2.4,8,.6,RED,0,13,7.6)),
+  kokeshi:g=>g.add(cyl(6,7.5,22,'#f3d9a8',0,11,0),cyl(7.2,7.4,2.6,RED,0,8,0),cyl(6.6,6.8,2.6,RED,0,15,0),ball(9,'#f6dfb8',0,30,0),ball(9.5,INK,0,32.5,-1.5,.75),ball(1.3,INK,-3,29,8.4),ball(1.3,INK,3,29,8.4)),
+  yunomi:g=>g.add(cyl(9,7,16,'#6aa36f',0,8,0,10),cyl(8,8,.8,'#3f6f48',0,15.8,0,10)),
+  daruma:g=>g.add(ball(15,'#d9372a',0,16,0,1.1),disc(9.5,'#fbe9d2',0,20,12.6),box(7,2.2,1.5,INK,-4.5,24,13.8),box(7,2.2,1.5,INK,4.5,24,13.8),ball(1.9,INK,-4,20,13.8),ball(1.9,INK,4,20,13.8),box(6,1.6,1.5,INK,0,15.5,13.8),box(12,2.4,1.5,GOLD,0,7,14.4)),
+};
+// Loose pieces of broken things: they fly, bounce once or twice and stay where they stop.
+let pieces=[], frags=[];
+const FRAG_MAX=REDUCED?24:90;
+function clearThings() {
+  for(const o of [...things.children])things.remove(o);
+  for(const o of [...debris.children])debris.remove(o);
+  pieces=[];frags=[];
+}
+function buildThings() {
+  clearThings();
+  for(const o of objs){const g=grp(o.x,0,o.y);MAKE[o.id](g);g.rotation.y=o.roller?0:rnd(-.25,.25);o.g=g;things.add(g);}
+}
+// A broken thing comes apart into the pieces it was built from, thrown mostly the way the die was going.
+function scatter(o,dx,dy,v) {
+  const g=o.g;g.updateMatrixWorld(true);
+  for(const k of [...g.children]) {
+    debris.attach(k);
+    const s=k.scale, low=Math.max(1.5,Math.min(s.x,s.y,s.z)*(k.geometry===UNIT_BOX?.5:.8)), u=rnd(.2,.55);
+    pieces.push({m:k,low,vx:dx*v*u+rnd(-70,70),vy:rnd(140,330)+v*.08,vz:dy*v*u+rnd(-70,70),wx:rnd(-9,9),wy:rnd(-6,6),wz:rnd(-9,9),rest:false,hits:0});
+  }
+  things.remove(g);
+  for(let i=0,n=Math.ceil((o.yen>=100000?9:6)*(REDUCED?.3:1));i<n&&frags.length<FRAG_MAX;i++) {
+    const s=rnd(2.5,5.5), m=box(s,s*rnd(.5,1),s,o.cols[i%o.cols.length],o.x+rnd(-o.r,o.r),rnd(6,30),o.y+rnd(-o.r,o.r));
+    debris.add(m);frags.push({m,s,vx:dx*v*rnd(.1,.5)+rnd(-150,150),vy:rnd(160,420),vz:dy*v*rnd(.1,.5)+rnd(-150,150),wx:rnd(-14,14),wz:rnd(-14,14),life:rnd(.7,1.3),t:0});
+  }
+}
+function tickPieces(dt) {
+  const G=1300, F=FLOOR;
+  for(const p of pieces) {
+    if(p.rest)continue;
+    const m=p.m;
+    p.vy-=G*dt;m.position.x+=p.vx*dt;m.position.y+=p.vy*dt;m.position.z+=p.vz*dt;
+    m.rotation.x+=p.wx*dt;m.rotation.y+=p.wy*dt;m.rotation.z+=p.wz*dt;
+    if(m.position.x<F.x0+4&&p.vx<0||m.position.x>F.x1-4&&p.vx>0)p.vx*=-.4;
+    if(m.position.z<F.y0+4&&p.vz<0||m.position.z>F.y1+30&&p.vz>0)p.vz*=-.4;
+    if(m.position.y<p.low&&p.vy<0) {
+      m.position.y=p.low;p.hits++;
+      if(p.hits>=3||Math.abs(p.vy)<120) {
+        // It lies down flat where it stopped.
+        p.rest=true;const q=Math.PI/2;m.rotation.x=Math.round(m.rotation.x/q)*q;m.rotation.z=Math.round(m.rotation.z/q)*q;
+      } else {p.vy*=-.38;p.vx*=.55;p.vz*=.55;p.wx*=.5;p.wy*=.5;p.wz*=.5;}
+    }
+  }
+  for(const f of frags) {
+    f.t+=dt;f.vy-=G*dt;const m=f.m;m.position.x+=f.vx*dt;m.position.y+=f.vy*dt;m.position.z+=f.vz*dt;m.rotation.x+=f.wx*dt;m.rotation.z+=f.wz*dt;
+    if(m.position.y<f.s*.4&&f.vy<0){m.position.y=f.s*.4;f.vy*=-.4;f.vx*=.5;f.vz*=.5;}
+    const k=Math.max(.01,1-Math.max(0,f.t/f.life-.6)/.4);m.scale.setScalar(f.s*k);
+    if(f.t>=f.life)debris.remove(m);
+  }
+  if(frags.length&&frags[0].t>=frags[0].life)frags=frags.filter(f=>f.t<f.life);
+}
+
+/* ---------- the die ---------- */
+// A real cube with a face on each side: 1 opposite 6, 2 opposite 5, 3 opposite 4, and a red 1 like a Japanese die.
+// Its faces in three.js box order (+x, -x, +y, -y, +z, -z):
+const FACES=[2,5,1,6,3,4], AXES=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].map(a=>new THREE.Vector3(...a));
+const PIPS={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]};
+const dieMesh=new THREE.Mesh(new THREE.BoxGeometry(2*DIE_R,2*DIE_R,2*DIE_R),FACES.map(n=>texMat(canvasTex(96,96,(g,w)=>{
+  g.fillStyle='#fffdf2';g.fillRect(0,0,w,w);g.strokeStyle='#cfc5ab';g.lineWidth=6;g.strokeRect(0,0,w,w);
+  for(const [px,py] of PIPS[n]){g.beginPath();g.arc(w/2+px*w*.26,w/2+py*w*.26,n===1?w*.17:w*.085,0,Math.PI*2);g.fillStyle=n===1?RED:INK;g.fill();}
+}))));
+dieMesh.castShadow=true;scene.add(dieMesh);
+const UP=new THREE.Vector3(0,1,0), qa=new THREE.Quaternion(), va=new THREE.Vector3(), vb=new THREE.Vector3();
+// The 24 ways a cube can sit: which face is up, and which way it is turned.
+const SITS=[];
+for(const [ax,an] of [[[1,0,0],0],[[1,0,0],Math.PI/2],[[1,0,0],-Math.PI/2],[[1,0,0],Math.PI],[[0,0,1],Math.PI/2],[[0,0,1],-Math.PI/2]])for(let k=0;k<4;k++)SITS.push(new THREE.Quaternion().setFromAxisAngle(UP,k*Math.PI/2).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(...ax),an)));
+// Which face is up, and how far the cube's centre sits above the floor at this tilt.
+function topFace(q) { let best=0, by=-2;AXES.forEach((a,i)=>{const y=va.copy(a).applyQuaternion(q).y;if(y>by){by=y;best=i;}});return best; }
+function restHeight(q) { let h=0;for(const i of [0,2,4])h+=Math.abs(va.copy(AXES[i]).applyQuaternion(q).y);return h*DIE_R; }
+const die={x:START.x,y:START.y,h:0,vh:0,q:dieMesh.quaternion,w:new THREE.Vector3(),sq:0,face:1,mode:'home',m:null};
+// mode: home (on the すごろく sheet), hand (following the finger), fly (thrown), rock (stopped, settling), rest,
+// corner (standing on a corner).
+
+/* ---------- じいちゃん and the cat ---------- */
+// They sit in the doorway at the back, facing the player. Their faces are a few small parts moved by mood.
+const WHO={g:{name:'じいちゃん',x:128,z:FLOOR.y0-26,top:73,s:1.3},c:{name:'ネコ',x:200,z:FLOOR.y0-22,top:57,s:1.3}};
+const mood={g:'idle',c:'idle'};
+function setMoods(g,c) { mood.g=g;mood.c=c; }
+const gp={}, ct={};
+function buildPeople() {
+  const SKIN='#f2c9a0';
+  gp.g=grp(WHO.g.x,0,WHO.g.z);gp.g.scale.setScalar(WHO.g.s);
+  gp.head=grp(0,50,2);
+  gp.brow=[-1,1].map(s=>box(11,3.2,3,'#ffffff',s*8.5,7,19.5));
+  gp.eye=[-1,1].map(s=>ball(2.5,INK,s*8.5,1,20.6));
+  gp.white=[-1,1].map(s=>ball(4.8,'#ffffff',s*8.5,1,18.2));
+  gp.stache=[-1,1].map(s=>{const m=box(10,4.2,4,'#ffffff',s*5,-8,20.5);m.rotation.z=s*-.3;return m;});
+  gp.mouth=ball(3.6,'#7a1f2c',0,-12.5,19.6);
+  gp.tear=[-1,1].map(s=>ball(2.2,'#9fd4ff',s*9,-4,21,1.4));
+  gp.soul=ball(6,'#ffffff',6,40,0,1.2);
+  gp.head.add(ball(22,SKIN,0,0,0,.98),ball(5,SKIN,-21,-1,0),ball(5,SKIN,21,-1,0),ball(7,'#ffffff',-19,5,-4),ball(7,'#ffffff',19,5,-4),ball(3,'#e8b48c',0,-3,21.5),...gp.brow,...gp.eye,...gp.white,...gp.stache,gp.mouth,...gp.tear,gp.soul);
+  gp.g.add(box(50,30,30,'#41558c',0,15,0),box(36,10,26,'#41558c',0,33,0),box(10,22,2,'#f4e9d0',0,27,15.4),box(5,26,2.4,'#2b3a66',-6,24,16),box(5,26,2.4,'#2b3a66',6,24,16),gp.head);
+  const FUR='#f7b45c', FUR2='#fff6e6';
+  ct.g=grp(WHO.c.x,0,WHO.c.z);ct.g.scale.setScalar(WHO.c.s);
+  ct.head=grp(0,37,2);
+  ct.eye=[-1,1].map(s=>ball(2.7,INK,s*7,2,15.6,1.25));
+  ct.white=[-1,1].map(s=>ball(4.6,'#ffffff',s*7,2,13.6,1.1));
+  ct.mouth=ball(2.6,'#7a1f2c',0,-8,15);
+  ct.tail=grp(13,6,-4);ct.tail.add(cyl(2.6,3.2,26,FUR,0,13,0,6),ball(3.4,FUR,0,27,0));
+  ct.head.add(ball(17,FUR,0,0,0,.9),cone(6,10,FUR,-10,16,0),cone(6,10,FUR,10,16,0),cone(3,5,PINK,-10,15,2.4),cone(3,5,PINK,10,15,2.4),ball(8.5,FUR2,0,-5,10.5,.75),ball(1.8,PINK,0,-2.5,17.6),...ct.eye,...ct.white,ct.mouth);
+  for(const k of [-1,0,1])ct.head.add(box(3,7,4,'#c9772e',k*5,13.5,6));
+  ct.g.add(ball(15,FUR,0,14,0,1),ball(9,FUR2,0,12,9.5,1.1),ball(4.5,FUR2,-7,3,13,.6),ball(4.5,FUR2,7,3,13,.6),ct.tail,ct.head);
+  scene.add(gp.g,ct.g);
+}
+const GM={   // じいちゃん by mood: brow tilt, brow lift, eye width and height, whites, mouth, tears, lean
+  idle:[.1,0,1,1,0,0,0,0],happy:[-.3,1.5,1.7,.35,0,.6,0,0],shock:[.25,4,1,1,1,1.7,0,-.12],wow:[.1,4,1,1,1,1.4,0,0],cry:[.55,0,1.8,.4,0,1.5,1,.06],
+  faint:[.5,2,1.9,.3,0,1.2,0,-.7],worry:[.5,1,1,1,0,0,0,0],flat:[-.2,-.5,1.7,.3,0,0,0,0]};
+const CM={   // the cat: eye width and height, whites, mouth, tail speed, hop
+  idle:[1,1.25,0,0,4,0],bored:[1.5,.4,0,0,1.5,0],grin:[.6,1.3,1,0,11,0],wow:[1.1,1.3,1,1,6,0],joy:[1.7,.35,0,1.3,12,1]};
+function posePeople(t) {
+  const g=GM[mood.g]||GM.idle, talkG=!!talker&&talker.who==='g', talkC=!!talker&&talker.who==='c', beat=REDUCED?0:1;
+  gp.brow.forEach((b,i)=>{const s=i?1:-1;b.rotation.z=s*-g[0];b.position.y=7+g[1];});
+  gp.eye.forEach(e=>e.scale.set(2.5*g[2],2.5*g[3],2.5));
+  gp.white.forEach(w=>w.visible=!!g[4]);
+  const mg=Math.max(g[5],talkG&&Math.sin(t*22)>-.2?1.1:0);gp.mouth.visible=mg>0;gp.mouth.scale.set(3.6,3.6*Math.max(.3,mg),2.4);
+  gp.tear.forEach((d,i)=>{d.visible=!!g[6];d.position.y=-4-((t*26+i*5)%11);});
+  gp.soul.visible=mood.g==='faint';gp.soul.position.y=40+((t*14)%18)*beat;
+  gp.g.rotation.x+=(g[7]-gp.g.rotation.x)*.2;
+  gp.head.rotation.z=mood.g==='cry'||mood.g==='shock'?Math.sin(t*30)*.05*beat:0;
+  gp.head.position.y=50+(mood.g==='faint'?0:Math.sin(t*3)*.8*beat);
+  const c=CM[mood.c]||CM.idle;
+  ct.eye.forEach(e=>e.scale.set(2.7*c[0],2.7*c[1],2.7));
+  ct.white.forEach(w=>w.visible=!!c[2]);
+  const mc=Math.max(c[3],talkC&&Math.sin(t*22)>-.2?1.1:0);ct.mouth.visible=mc>0;ct.mouth.scale.set(2.6,2.6*Math.max(.3,mc),2);
+  ct.tail.rotation.z=-.5+Math.sin(t*c[4])*.4*beat;
+  ct.g.position.y=c[5]?Math.abs(Math.sin(t*9))*7*beat:0;
+  ct.head.rotation.z=mood.c==='bored'?.12:0;
+}
+
+/* ---------- the throw ---------- */
+let state='home', generation=0;
+let objs=makeLayout(Math.random), rollers=[], wall={scroll:false,holes:[]};
+let damage=0, shownYen=0, brokenIds=[], wallBreaks=0, lastSmash=-9;
+function newRoom(poof) {
+  objs=makeLayout(Math.random);rollers=[];wall={scroll:false,holes:[]};
+  damage=0;shownYen=0;brokenIds=[];wallBreaks=0;
+  buildThings();
+  scrollMesh.position.y=0;scrollMesh.rotation.z=0;
+  shoji.forEach(s=>{paintShoji(s.c.getContext('2d'),74,192);s.t.needsUpdate=true;});
+  if(poof&&!REDUCED)for(const o of objs)sparks(...proj(o.x,o.y,20),2,'#fff',120);
+}
+const dirty=()=>brokenIds.length>0||wallBreaks>0||rollers.length>0||die.mode!=='home';
+let hold=null, cur=null, style=null, RC=0, freeze=0, slow=0, events=[], tension=0, revealT=-1, isNew=false, isBest=false, hasThrown=false, forced=null, lastTick=0, lastBeat=0, shareText='', shareFile=null, lastWallSound=-9;
+const next32=()=>{try{return crypto.getRandomValues(new Uint32Array(1))[0];}catch(_){return Math.floor(Math.random()*4294967296);}};
+const show=(id,on)=>{$(id).hidden=!on;};
+function clearRoll() {
+  generation++;events=[];tension=0;revealT=-1;cur=null;freeze=0;slow=0;parts=[];rings=[];pops=[];glow=0;
+  stopVoices();show('home',false);show('result',false);$('tip').style.display='none';
+}
+// Where the finger points on the floor, kept inside the strip the die is thrown from.
+const ray=new THREE.Raycaster(), floorPlane=new THREE.Plane(UP,0);
+function floorPoint(cx,cy) {
+  ray.setFromCamera(new THREE.Vector2(cx/innerWidth*2-1,1-cy/innerHeight*2),camera);
+  return ray.ray.intersectPlane(floorPlane,vb)?{x:vb.x,y:vb.z}:{x:START.x,y:START.y};
+}
+function grab(cx,cy,id) {
+  const wasDirty=dirty();
+  clearRoll();initAudio();
+  if(wasDirty)newRoom(true);
+  const f=floorPoint(cx,cy);
+  state='hold';hold={id,cx,cy,f,moved:0,t0:T,samples:[{t:T,cx,cy,f}]};
+  // How the die sits in the hand is drawn here, from the browser's random numbers: one of the 24 ways a cube
+  // can sit. Whatever face ends up on top after the throw is the result.
+  die.q.copy(SITS[pickN(24,next32)]);
+  die.mode='hand';die.m=null;die.w.set(0,0,0);die.vh=0;
+  setMoods('worry','wow');play('k_select_003',.6,1.3);vibrate(8);
+}
+function moveHold(cx,cy) {
+  const h=hold;h.moved+=Math.hypot(cx-h.cx,cy-h.cy)/scale;h.cx=cx;h.cy=cy;h.f=floorPoint(cx,cy);h.samples.push({t:T,cx,cy,f:h.f});
+  while(h.samples.length>2&&T-h.samples[0].t>.12)h.samples.shift();
+}
+function release() {
+  const h=hold;hold=null;
+  const a=h.samples[0], b=h.samples[h.samples.length-1], dt=Math.max(.016,b.t-a.t);
+  // Strength from the finger's speed on the screen; aim from where it went on the floor.
+  const sp=h.samples.length>1?Math.hypot(b.cx-a.cx,b.cy-a.cy)/scale/dt:0;
+  const tap=h.moved<14&&T-h.t0<.4;
+  const S=tap?0:clamp((sp-200)/2200,0,1);
+  style={S,tap,soft:!tap&&S<.2,hard:S>.7};
+  let corner=!tap&&pickN(CORNER_ODDS,next32)===0, want=0;
+  if(forced){want=forced.face||0;corner=!!forced.corner&&!tap;forced=null;}
+  cur={face:0,corner,want,ending:null};
+  const plan=planThrow(S,tap), fx=b.f.x-a.f.x, fy=b.f.y-a.f.y, ang=sp>120&&Math.hypot(fx,fy)>1?Math.atan2(fy,fx):-Math.PI/2+rnd(-.5,.5);
+  cur.W=tap?.3:corner?1.6:S>.45?1.05:.6;      // how long the stopped die rocks before it settles
+  die.m={x:die.x,y:die.y,dx:Math.cos(ang),dy:Math.sin(ang),V0:plan.V0,D:plan.D,t:0,r:DIE_R,self:null};
+  die.mode='fly';die.vh=tap?0:120+200*S;
+  if(!tap)die.w.set(rnd(-1,1),rnd(-1,1),rnd(-1,1)).multiplyScalar(6+14*S);
+  pops=[];state='roll';RC=0;hasThrown=true;lastTick=0;lastBeat=0;lastSmash=-9;
+  setMoods(tap?'flat':style.hard?'shock':style.soft?'happy':'worry',tap?'bored':style.hard?'grin':style.soft?'bored':'wow');
+  whoosh(S);vibrate(10+20*S);
+  const [px,py]=proj(die.x,die.y,40);
+  if(tap)pop('ぽとっ',px,py-30,26,'#fff',.8);
+  else pop(style.hard?'全力！':style.soft?'そっと…':'えいっ！',px,py-40,style.hard?36:28,style.hard?GOLD:'#fff',.7);
+  if(style.hard){say('yell');sparks(px,py,12,'#fff',420);shake(6);kick=5;}
+  const g=generation, at=(t,f)=>events.push({t,f,g}), D=plan.D, W=cur.W;
+  at(D+W,land);at(D+W+.85,reveal);at(D+W+(corner?2.7:2.2),finish);
+}
+// What broke and what it cost, on a line no other fresh label is using.
+function yenPop(name,yen,x,y) {
+  const big=yen>=100000, [sx,sy]=proj(x,y,46), taken=q=>pops.some(p=>p.yen&&T-p.born<.8&&Math.abs(p.y-q)<20&&Math.abs(p.x-sx)<170);
+  let py=clamp(sy,160,596);
+  for(const off of [0,-21,21,-42,42,-63,63,-84,84]){const q=sy+off;if(q>150&&q<600&&!taken(q)){py=q;break;}}
+  pop(name+' '+yenText(yen),sx,py,big?21:17,big?GOLD:'#fff',big?1.3:.9,{rise:10,round:!big,yen:1});
+}
+const HIT={
+  rand:Math.random,
+  smash(o,m,v) {
+    const k=brokenIds.length, big=o.yen>=100000, top=o.id==='tsubo', [sx,sy]=proj(o.x,o.y,20);
+    brokenIds.push(o.id);damage+=o.yen;
+    scatter(o,m.dx,m.dy,v);dust(sx,sy,big?5:3);
+    ring(sx,sy,o.r*.6,o.r+(big?46:30),.3,'#fff',big?7:5);
+    smashSound(o,k);yenPop(o.name,o.yen,o.x,o.y);lastSmash=RC;
+    shake(top?18:big?10:5);kick=Math.max(kick,top?9:big?4:1.5);vibrate(top?[30,30,60]:big?25:12);
+    if(!REDUCED)freeze=Math.max(freeze,big&&!top?.05:.02);
+    if(!m.self){die.vh=Math.max(die.vh,90+v*.12);die.w.add(va.set(rnd(-1,1),rnd(-1,1),rnd(-1,1)).multiplyScalar(4+v*.008));}
+    // The ツボ goes in slow motion, with the camera leaning in.
+    if(top){flash(.6);glow=1.4;glowCol=GOLD;stars(sx,sy,18);arp([84,79,76,72,67],.07,.14,'square',.2);if(!REDUCED){slow=.55;focus={x:o.x,y:o.y,t:.75};}}
+    if(o.id==='tv')sparks(sx,sy-10,14,'#9fd4ff',340);
+    // The two who watch: じいちゃん falls apart, the cat cheers up.
+    const n=k+1;
+    setMoods(n>=12?'faint':n>=5||top?'cry':'shock',n>=5?'joy':'grin');
+    if(top)say('x_tsubo',{queue:true,ttl:1.5});
+    else if(o.id==='tv'||o.id==='bonsai')say('x_'+o.id,{queue:true,ttl:.5});
+    else if(n===1)say(pickId('ow'),{queue:true,ttl:.4});
+    else if(n===5||n===13)say(pickId('go'),{queue:true,ttl:.6});
+    else if(n===9)say(pickId('many'),{queue:true,ttl:.6});
+  },
+  bump(o,m,v) {
+    if(RC-(o.lastBump||-9)<.12)return;
+    o.lastBump=RC;o.wob=Math.min(.5,.15+v/1200);clack(clamp(v/900,.15,.6),1.2);
+    if(!m.self){die.vh=Math.max(die.vh,40+v*.1);die.w.add(va.set(rnd(-1,1),rnd(-1,1),rnd(-1,1)).multiplyScalar(3+v*.006));}
+    if(v>260)sparks(...proj((o.x+m.x)/2,(o.y+m.y)/2,16),3,'#fff',160);
+  },
+  launch(o,m,v,nx,ny) {
+    o.rolling=true;rollers.push({x:o.x,y:o.y,dx:-nx,dy:-ny,V0:v*.9,D:1.4,t:0,r:o.r,self:o});
+    const [sx,sy]=proj(o.x,o.y,40);pop('ごろん',sx,sy,20,'#fff',.7,{rise:20});play('k_impactPunch_heavy_000',.5,1.3);
+  },
+  wall(m,side,v) {
+    if(m.self||v<60)return;
+    if(RC-lastWallSound>.06){lastWallSound=RC;clack(clamp(v/1000,.15,.7),.9);die.sq=.25;die.vh=Math.max(die.vh,30+v*.08);die.w.add(va.set(rnd(-1,1),rnd(-1,1),rnd(-1,1)).multiplyScalar(3+v*.006));}
+    if(v>300){dust(...proj(m.x,m.y,10),2);shake(Math.min(5,v/260));}
+    if(side!=='t'||v<WALL_THR)return;
+    // The back wall: the scroll in the alcove comes down, a paper screen gets a hole. The doorway is open.
+    if(m.x<BACK.alcove) {
+      if(wall.scroll)return;
+      wall.scroll=true;wallBreaks++;damage+=WALL_YEN.scroll;yenPop('掛け軸',WALL_YEN.scroll,58,FLOOR.y0+30);lastSmash=RC;
+      play('k_impactPlank_medium_000',.8,.8);shake(8);kick=Math.max(kick,4);
+    } else if(m.x>BACK.door) {
+      const k=clamp(Math.floor((m.x-BACK.door)/BACK.panel),0,1);
+      if(wall.holes.includes(k))return;
+      wall.holes.push(k);wallBreaks++;damage+=WALL_YEN.shoji;
+      paintShoji(shoji[k].c.getContext('2d'),74,192,rnd(-.6,.6));shoji[k].t.needsUpdate=true;
+      yenPop('障子',WALL_YEN.shoji,m.x,FLOOR.y0+30);lastSmash=RC;
+      hiss(2400,700,.18,.35,.6);
+      for(let i=0;i<5&&frags.length<FRAG_MAX;i++){const s=rnd(3,6), f=box(s,s,.6,'#fffdf4',m.x+rnd(-8,8),rnd(20,50),FLOOR.y0+4);debris.add(f);frags.push({m:f,s,vx:rnd(-90,90),vy:rnd(60,220),vz:rnd(40,200),wx:rnd(-10,10),wz:rnd(-10,10),life:rnd(.7,1.2),t:0});}
+    }
+  },
+};
+function land() {
+  const d=die;
+  // The face on top is the result. (Only ?test can ask for one: the die is turned to show it.)
+  if(cur.want&&!cur.corner){const i=FACES.indexOf(cur.want);d.q.premultiply(qa.setFromUnitVectors(va.copy(AXES[i]).applyQuaternion(d.q),UP));}
+  cur.face=FACES[topFace(d.q)];d.face=cur.face;
+  d.mode=cur.corner?'corner':'rest';d.h=0;d.sq=.4;d.w.set(0,0,0);
+  cur.ending=endingOf({tap:style.tap,corner:cur.corner,ids:brokenIds});
+  freeze=REDUCED?0:.08;shake(8);kick=Math.max(kick,5);play('k_impactPunch_heavy_000',.8);vibrate(25);
+  const [sx,sy]=proj(d.x,d.y,20);
+  ring(sx,sy,20,110,.45,'#fff',7);sparks(sx,sy,10,GOLD);
+  if(cur.corner){pop('角！？',sx,sy-70,44,PINK,1,{rise:20});stars(sx,sy,24,PINK);arp([72,79,84,91],.07,.16,'square');}
+  else {pop(cur.face+'',sx,sy-76,64,cur.face===1?'#ff6a55':'#fff',.9,{rise:16});say('n'+cur.face,{queue:true,ttl:1.2});}
+}
+function reveal() {
+  const e=cur.ending, x=200, y=380;
+  revealT=T;tension=0;
+  isNew=!record.ends[e];isBest=damage>record.best;
+  record.n++;record.ends[e]=true;record.best=Math.max(record.best,damage);saveRecord();
+  freeze=REDUCED?0:.06;endSound(e);
+  if(e==='total'||e==='corner'){shake(20);flash(.9);glow=1.6;glowCol='#fff';confetti(x,y,70,640,1.5);ring(x,y,30,300,.7,'#fff',10);vibrate([40,40,40,40,120]);
+    const g=generation;for(const t of [.5,1])events.push({t:RC+t,g,f:()=>{confetti(rnd(70,330),rnd(260,460),40,520,3.2);ring(x,y,30,280,.6,GOLD,8);shake(8);}});}
+  else if(e==='dis'){shake(13);flash(.6,GOLD);glow=1.3;glowCol=GOLD;confetti(x,y,40,560);ring(x,y,30,260,.6,GOLD,9);vibrate([30,30,60]);}
+  else if(e==='ramp'){shake(7);flash(.3);glow=.8;glowCol='#ff9f5a';confetti(x,y,20,460);ring(x,y,30,220,.5,'#fff',7);vibrate(30);}
+  else if(e==='tsubo'){shake(6);flash(.35,'#1a1030');ring(x,y,30,200,.7,'#9ec1ff',6);vibrate([20,60,20]);}
+  else if(e==='soft'){stars(x,y,16,'#8fd6a0');ring(x,y,30,180,.5,'#8fd6a0',5);}
+  else {ring(x,y,30,150,.5,'#cbbfa8',5);}
+  setMoods(...END_MOOD[e]);
+}
+const END_MOOD={soft:['happy','bored'],tap:['flat','bored'],tsubo:['shock','grin'],oops:['worry','bored'],ramp:['cry','grin'],dis:['cry','joy'],total:['faint','joy'],corner:['wow','wow']};
+// What the two say once the number is out: the special endings first, then the face against the damage, then
+// じいちゃん and the cat each with their own view of it.
+function reaction() {
+  const e=cur.ending, coin=p=>Math.random()<p;
+  if(e==='corner')return ['corner0','corner1','corner2'];
+  if(e==='tap')return ['tap0','tap1'];
+  if(e==='soft')return [pickId('soft'),pickId('softc')];
+  if(e==='tsubo')return ['tsubo0','tsubo1'];
+  if(e==='total')return ['total0','total1'];
+  if(brokenIds.length>=5&&cur.face===6&&coin(.7))return ['six'];
+  if(brokenIds.length>=5&&cur.face===1&&coin(.7))return ['one'];
+  return [pickId(e),e+'c0'];
+}
+const throwWord=()=>style.tap?'そっと置いたら':style.soft?'そっとふったら':style.hard?'全力でふったら':'ふったら';
+function finish() {
+  state='done';
+  reaction().forEach(id=>say(id,{queue:true,ttl:6}));
+  const E=END[cur.ending];
+  shareText=(cur.corner?`サイコロを${throwWord()}、角で立った！被害総額は${yenText(damage)}。`:`サイコロを${throwWord()}、被害総額${yenText(damage)}。\n出た目は「${cur.face}」でした。`)+`【${E.label}】\nあなたはいくら壊す？ ${HASHTAG}`;
+  $('share').href='https://x.com/intent/post?text='+encodeURIComponent(shareText)+'&url='+encodeURIComponent(URL_PUBLIC+'card/'+cur.ending+'.html');
+  shareFile=null;$('save').style.display='none';
+  show('result',true);
+  // The share picture costs a render, a copy of the 3D view and a PNG encode, a long stall on a phone: it waits
+  // until the ending's effects are over, or the end of a 全壊 or a corner stand stutters.
+  if(KEEP||TEST){const g=generation;setTimeout(()=>{if(g===generation&&state==='done')prepareShare(g);},SHARE_DELAY*1000);}
+}
+// The die in the air and on the floor. Its path across the floor is the plain mover of the maths block; on top
+// of it the cube hops under gravity, rolls the way it travels and is knocked about by what it hits.
+function tickDie(dt) {
+  const d=die, m=d.m;
+  if(d.mode==='fly') {
+    stepMover(m,dt,objs,HIT);
+    d.x=m.x;d.y=m.y;
+    const v=speedOf(m), e=m.V0?v/m.V0:0;
+    d.vh-=1500*dt;d.h+=d.vh*dt;
+    if(d.h<=0) {
+      // A bounce: it keeps hopping while it still has speed.
+      const hit=-d.vh;d.h=0;d.vh=style.tap?0:Math.max(hit*.45,e>.12?50+150*e:0);
+      if(hit>70){d.sq=.3;clack(clamp(hit/700,.12,.5),1+.5*(1-e));d.w.add(va.set(rnd(-1,1),0,rnd(-1,1)).multiplyScalar(2+6*e));}
+    }
+    // Rolling: on the floor the spin is pulled towards the way it travels; in the air it keeps what it has.
+    if(d.h<4){va.set(m.dy,0,-m.dx).multiplyScalar(Math.min(26,v/DIE_R*.3));d.w.lerp(va,Math.min(1,dt*9));}
+    if(!style.tap&&e<.3&&e>0&&RC-lastTick>.07+.2*(1-e/.3)){lastTick=RC;tickSound(1-e/.3);}
+    if(m.t>=m.D&&d.h<=0) {
+      // Stopped: it rocks towards the face (or the corner) nearest to up.
+      d.mode='rock';d.rockT=RC;d.rockK=-1;d.qFrom=d.q.clone();
+      if(cur.corner){let best=null, by=-2;for(const sx of [-1,1])for(const sy of [-1,1])for(const sz of [-1,1]){const y=va.set(sx,sy,sz).normalize().applyQuaternion(d.q).y;if(y>by){by=y;best=[sx,sy,sz];}}va.set(...best).normalize().applyQuaternion(d.q);}
+      else va.copy(AXES[topFace(d.q)]).applyQuaternion(d.q);
+      d.rockA=va.angleTo(UP);d.rockAxis=vb.crossVectors(va,UP).lengthSq()>1e-6?vb.clone().normalize():new THREE.Vector3(1,0,0);
+      clack(.5,.9);
+    }
+    if(!style.tap&&e<.22)tension=Math.min(1,tension+dt*1.4);
+  } else if(d.mode==='rock') {
+    // It teeters past the face it will keep and back, less each time.
+    const u=clamp((RC-d.rockT)/cur.W,0,1), n=cur.corner?5:cur.W>.8?3:2, env=(1-u)**1.4, k=Math.floor(u*n);
+    const off=d.rockA*Math.cos(u*Math.PI*n)*env+(style.tap?.05:.42)*Math.sin(u*Math.PI*n)*env;
+    d.q.copy(d.qFrom).premultiply(qa.setFromAxisAngle(d.rockAxis,d.rockA-off));
+    if(k!==d.rockK&&u<1){d.rockK=k;if(k){tone('square',300+110*k,280+110*k,.05,.12);clack(.3,1.4+.12*k);}}
+    tension=Math.min(1,tension+dt*1.4);
+    if(RC-lastBeat>.5){lastBeat=RC;heartbeat();}
+  }
+  if(d.mode==='fly'){const w=d.w.length();if(w>.01)d.q.premultiply(qa.setFromAxisAngle(va.copy(d.w).multiplyScalar(1/w),w*dt));}
+}
+function tick(dt) {
+  T+=dt;pumpVoice();tickFx(dt);
+  if(talker&&T>=talker.until)talker=null;
+  shownYen+=(damage-shownYen)*Math.min(1,dt*10);if(damage-shownYen<1)shownYen=damage;
+  die.sq*=Math.exp(-9*dt);
+  for(const o of objs)o.wob*=Math.exp(-6*dt);
+  if(state==='hold') {
+    const p={x:clamp(hold.f.x,ZONE.x0,ZONE.x1),y:clamp(hold.f.y-10,ZONE.y0,ZONE.y1)};
+    die.x+=(p.x-die.x)*Math.min(1,dt*30);die.y+=(p.y-die.y)*Math.min(1,dt*30);die.h+=(34-die.h)*Math.min(1,dt*14);
+  }
+  if(state==='roll') {
+    if(freeze>0)freeze-=dt;
+    else {
+      // Slow motion runs the room at a fraction of the clock.
+      const sdt=slow>0?dt*.14:dt;slow-=dt;
+      RC+=sdt;
+      tickDie(sdt);tickPieces(sdt);
+      for(const r of rollers)if(r.t<r.D){
+        const px=r.x, py=r.y;stepMover(r,sdt,objs,HIT);
+        const mv=Math.hypot(r.x-px,r.y-py);if(mv>.01)r.self.g.rotateOnWorldAxis(va.set(r.dy,0,-r.dx),mv/r.r);
+        if(r.t>=r.D){r.self.rolling=false;r.self.g.rotation.set(0,0,0);r.self.wob=.5;const [sx,sy]=proj(r.x,r.y,44);pop('七転び八起き',sx,sy,18,'#fff',1,{rise:16});arp([72,79],.08,.1);}
+      }
+      while(events.length){events.sort((a,b)=>a.t-b.t);if(events[0].t>RC)break;const e=events.shift();if(e.g===generation)e.f();if(state!=='roll')break;}
+    }
+  } else tickPieces(dt);
+}
+function toReady(intro) {
+  clearRoll();state='ready';
+  if(dirty())newRoom(true);
+  die.mode='home';die.x=START.x;die.y=START.y;die.h=0;die.q.identity();die.face=1;
+  setMoods('idle','idle');
+  if(intro){say('intro1');say('intro2',{queue:true,ttl:6});}
+}
+
+/* ---------- camera ---------- */
+// One fixed view of the whole room for aiming. It leans a little after the die while it flies, shakes and kicks
+// on the breaks, leans in on the ツボ, and comes down close to the die while it settles on its face.
+const CAM={pos:new THREE.Vector3(160,700,860),look:new THREE.Vector3(160,0,230)};
+const camPos=CAM.pos.clone(), camLook=CAM.look.clone(), wantPos=new THREE.Vector3(), wantLook=new THREE.Vector3();
+let kick=0, focus=null, close=0, BASE_FOV=32;
+function updateCamera(dt,cut) {
+  wantPos.copy(CAM.pos);wantLook.copy(CAM.look);
+  const flying=state==='roll'&&revealT<0&&(die.mode==='fly'||die.mode==='rock'||die.mode==='rest'||die.mode==='corner');
+  if(flying&&!REDUCED) {
+    const e=die.m&&die.m.V0?speedOf(die.m)/die.m.V0:0;
+    // Close in as it slows, all the way once it has stopped.
+    const want=die.mode==='fly'?(style.tap?.5:clamp((.3-e)/.3,0,.75)):1;
+    close+=(want-close)*Math.min(1,dt*(want>close?2.6:6));
+    wantLook.x+=(die.x-CAM.look.x)*.18;wantLook.z+=(die.y-CAM.look.z)*.18;wantPos.x+=(die.x-CAM.pos.x)*.08;
+    va.set(die.x,290,die.y+380);vb.set(die.x,8,die.y);
+    wantPos.lerp(va,close);wantLook.lerp(vb,close);
+  } else close+=(0-close)*Math.min(1,dt*5);
+  if(focus){focus.t-=dt;const k=clamp(focus.t/.2,0,1)*.45;wantPos.lerp(va.set(focus.x,230,focus.y+300),k);wantLook.lerp(vb.set(focus.x,20,focus.y),k);if(focus.t<=0)focus=null;}
+  const k=cut?1:1-Math.exp(-dt*7);
+  camPos.lerp(wantPos,k);camLook.lerp(wantLook,k);
+  camera.position.copy(camPos);
+  if(shakeAmp>.3){camera.position.x+=rnd(-1,1)*shakeAmp*.9;camera.position.y+=rnd(-1,1)*shakeAmp*.9;}
+  camera.lookAt(camLook);
+  kick*=Math.exp(-dt*5);camera.fov=BASE_FOV+(REDUCED?0:kick);camera.updateProjectionMatrix();
+}
+function updateScene(dt,t) {
+  const d=die;
+  dieMesh.position.set(d.x,(d.mode==='home'?DIE_R:restHeight(d.q))+d.h,d.y);
+  dieMesh.scale.set(1+d.sq*.25,1-d.sq*.3,1+d.sq*.25);
+  if(d.mode==='hand'&&!REDUCED)dieMesh.rotation.y+=dt*1.5;
+  if(d.mode==='corner'&&!REDUCED)d.q.premultiply(qa.setFromAxisAngle(UP,dt*1.2));
+  for(const o of objs)if(!o.broken&&o.g){
+    if(!o.rolling)o.g.rotation.z=o.wob>.01?Math.sin(t*38)*o.wob*.3:0;
+    if(o.rolling||o.roller)o.g.position.set(o.x,0,o.y);
+    if(o.g.userData.spin&&!REDUCED)o.g.userData.spin.rotation.z=t*7;
+  }
+  if(wall.scroll){scrollMesh.position.y+=(-52-scrollMesh.position.y)*Math.min(1,dt*9);scrollMesh.rotation.z+=(.5-scrollMesh.rotation.z)*Math.min(1,dt*9);}
+  posePeople(t);
+  hemi.intensity=2.1-tension*.7;sun.intensity=2.0-tension*.5;
+}
+
+/* ---------- input ---------- */
+// One gesture, the same with a finger and a mouse: press to pick the die up, flick, let go to throw.
+const canGrab=()=>state==='home'||state==='ready'||state==='done'||(state==='roll'&&revealT>=0&&T-revealT>.6);
+cv.addEventListener('pointerdown',e=>{
+  if(CARD_MODE||hold||!canGrab())return;
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  e.preventDefault();
+  try{cv.setPointerCapture(e.pointerId);}catch(_){}
+  if(state!=='home'&&state!=='ready'){die.x=START.x;die.y=START.y;die.h=0;die.mode='rest';}
+  grab(e.clientX,e.clientY,e.pointerId);
+});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointermove',e=>{ if(hold&&e.pointerId===hold.id)moveHold(e.clientX,e.clientY); });
+cv.addEventListener('pointerup',e=>{
+  if(!hold||e.pointerId!==hold.id)return;
+  initAudio();moveHold(e.clientX,e.clientY);release();
+});
+// A lost finger is a throw too: the die never goes back in the hand.
+for(const type of ['pointercancel','lostpointercapture'])cv.addEventListener(type,e=>{if(hold&&e.pointerId===hold.id)release();});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){if(hold)release();ac?.suspend().catch(()=>{});}
+  else if(ac)ac.resume().catch(()=>{});
+  show('paused',document.hidden&&state==='roll');
+});
+// The first press waits a moment for the opening lines to decode, or the first one would be silent.
+$('go').addEventListener('click',()=>{initAudio();play('k_select_003',.8);const first=!hasThrown;toReady(false);if(first)setTimeout(()=>{if(state==='ready'){say('intro1');say('intro2',{queue:true,ttl:6});}},250);});
+$('again').addEventListener('click',()=>{initAudio();play('k_select_003',.8);toReady(false);});
+
+/* ---------- overlay: text, HUD, bubble, result ---------- */
+function txt(c,str,x,y,size,fill,o={}) {
+  str=String(str);c.save();c.translate(x,y);if(o.rot)c.rotate(o.rot);if(o.scale)c.scale(o.scale,o.scale);
+  const font=o.font||DISPLAY;c.font=font.replace('X',size+'px');c.textAlign=o.align||'center';c.textBaseline='middle';c.lineJoin='round';
+  if(o.maxW){const w=c.measureText(str).width;if(w>o.maxW){size*=o.maxW/w;c.font=font.replace('X',size+'px');}}
+  if(o.stroke!==null){c.lineWidth=size*(o.sw??.18);c.strokeStyle=o.stroke||INK;c.strokeText(str,0,0);}
+  c.fillStyle=fill;c.fillText(str,0,0);c.restore();
+}
+function rr(c,x,y,w,h,r) { c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath(); }
+const backOut=u=>{const s=1.9,v=clamp(u,0,1)-1;return 1+(s+1)*v*v*v+s*v*v;};
+// Small shape helpers for the things in the room: fill and outline in one call.
+const fs=(c,f,s=INK,w=2.5)=>{if(f){c.fillStyle=f;c.fill();}if(s){c.lineWidth=w;c.strokeStyle=s;c.stroke();}};
+const el=(c,x,y,rx,ry,f,s,w)=>{c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);fs(c,f,s,w);};
+const bx=(c,x,y,w,h,r,f,s,lw)=>{rr(c,x,y,w,h,r);fs(c,f,s,lw);};
+const poly=(c,pts,f,s,w)=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();fs(c,f,s,w);};
+const ln=(c,pts,s=INK,w=2.5)=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.lineCap='round';c.lineWidth=w;c.strokeStyle=s;c.stroke();};
+// A die face seen from above, for the result: s is half its side.
+function dieFace(c,s,face,thick=true) {
+  if(thick)bx(c,-s,-s+s*.3,2*s,2*s,s*.34,'#cfc5ab',INK,Math.max(2.5,s*.17));
+  bx(c,-s,-s,2*s,2*s,s*.34,'#fffdf2',INK,Math.max(2.5,s*.17));
+  for(const [px,py] of PIPS[face])el(c,px*s*.52,py*s*.52,face===1?s*.34:s*.16,face===1?s*.34:s*.16,face===1?RED:INK,null);
+}
+// The die standing on a corner: three faces around the top corner.
+function dieCorner(c,s) {
+  const h=[0,1,2,3,4,5].map(k=>[Math.cos(-Math.PI/2+k*Math.PI/3)*s*1.3,Math.sin(-Math.PI/2+k*Math.PI/3)*s*1.3]), w=Math.max(2.5,s*.17);
+  poly(c,[h[5],h[0],h[1],[0,0]],'#fffdf2',INK,w);poly(c,[h[1],h[2],h[3],[0,0]],'#cfc5ab',INK,w);poly(c,[h[3],h[4],h[5],[0,0]],'#e9e1cc',INK,w);
+  el(c,0,-s*.65,s*.24,s*.17,RED,null);
+}
+function drawHome(c) {
+  // The title sits over the room until the first throw.
+  bx(c,26,268,348,206,22,'rgba(42,26,18,.88)','#8a6a4a',3);
+  c.font=ROUND.replace('X','17px');const ew=Math.min(300,c.measureText(EYEBROW).width+40);
+  bx(c,200-ew/2,284,ew,32,16,GOLD,INK,3);
+  txt(c,EYEBROW,200,300.5,17,INK,{font:ROUND,stroke:null,maxW:ew-24});
+  drawTitle(c,200,362,62,312);
+  txt(c,'サイコロをつかんで、投げるだけ。',200,418,19,'#fff',{font:ROUND,sw:.28,maxW:320});
+  txt(c,'強く投げるほど、部屋がこわれる！',200,446,20,GOLD,{font:ROUND,sw:.28,maxW:320});
+}
+function drawTitle(c,x,y,size,maxW) {
+  c.font=DISPLAY.replace('X',size+'px');
+  const a=TITLE[0][0], b=TITLE[1][0], ca=TITLE[0][1]?GOLD:'#fff', cb=TITLE[1][1]?GOLD:'#fff';
+  let wa=c.measureText(a).width, wb=c.measureText(b).width;
+  if(maxW&&wa+wb>maxW){const k=maxW/(wa+wb);size*=k;wa*=k;wb*=k;}
+  const x0=x-(wa+wb)/2;
+  c.save();c.translate(x,y);c.rotate(-.035);c.translate(-x,-y);
+  txt(c,a,x0,y+size*.06,size,INK,{align:'left',stroke:INK,sw:.2});txt(c,b,x0+wa,y+size*.06,size,INK,{align:'left',stroke:INK,sw:.2});
+  txt(c,a,x0,y,size,ca,{align:'left',sw:.14});txt(c,b,x0+wa,y,size,cb,{align:'left',sw:.14});
+  c.restore();
+}
+// The hint sits under the die's corner of the room and points up at it.
+function drawHint(c) {
+  const p=REDUCED?0:Math.sin(T*5)*2.5, y=598;
+  c.beginPath();c.moveTo(188,y-17+p);c.lineTo(212,y-17+p);c.lineTo(200,y-30+p);c.closePath();c.fillStyle='rgba(20,10,6,.88)';c.fill();
+  rr(c,54,y-18+p,292,36,18);c.fillStyle='rgba(20,10,6,.88)';c.fill();
+  txt(c,'サイコロをつかんで、投げる！',200,y+p,17.5,'#fff',{font:ROUND,stroke:null,maxW:270});
+}
+function rainbow(c,x0,x1,t) { const g=c.createLinearGradient(x0,0,x1,0);for(let k=0;k<=6;k++)g.addColorStop(k/6,`hsl(${(k*60+t*200)%360},100%,66%)`);return g; }
+// The endings as a row of lamps: lit once seen, with a ring on the one just reached.
+function drawEndings(c,x,y,cw,ch,now) {
+  ENDINGS.forEach((id,k)=>{
+    const on=record.ends[id];
+    rr(c,x+k*cw+2,y,cw-4,ch,Math.min(6,ch/3));c.fillStyle=on?END[id].pill:'rgba(20,10,6,.6)';c.fill();
+    if(id===now){c.lineWidth=Math.max(3,ch/5);c.strokeStyle='#fff';c.stroke();c.lineWidth=Math.max(1.4,ch/10);c.strokeStyle=INK;c.stroke();}
+    else {c.lineWidth=Math.max(1.5,ch/9);c.strokeStyle=INK;c.stroke();}
+    if(!on)txt(c,'?',x+k*cw+cw/2,y+ch/2+1,ch*.7,'#8a6a4a',{stroke:null});
+  });
+}
+function drawResult(c) {
+  if(!cur||revealT<0)return;
+  const t=T-revealT, E=END[cur.ending], k=REDUCED?1:backOut(t/.34);
+  // A veil over the room, from under the two who watch down to the bottom of the window: the wreck stays visible.
+  const a=Math.min(.66,t*3.5), top=oy+226*scale;
+  c.save();c.setTransform(dpr,0,0,dpr,0,0);
+  const g=c.createLinearGradient(0,top,0,top+30*scale);g.addColorStop(0,'rgba(30,16,8,0)');g.addColorStop(1,'rgba(30,16,8,'+a+')');
+  c.fillStyle=g;c.fillRect(0,top,innerWidth,innerHeight-top);c.restore();
+  const fill=E.color==='rainbow'?rainbow(c,-150,150,REDUCED?0:T):E.color;
+  if(t>.12) {
+    const s=REDUCED?1:backOut((t-.12)/.25);
+    c.save();c.translate(200,268);c.rotate(-.05);c.scale(s,s);
+    c.font=DISPLAY.replace('X','28px');const w=c.measureText(E.label).width+48;
+    rr(c,-w/2+2,-21+4,w,42,21);c.fillStyle=INK;c.fill();
+    bx(c,-w/2,-21,w,42,21,E.pill,INK,3.5);
+    txt(c,E.label,0,1,28,INK,{stroke:null});
+    c.restore();
+  }
+  // The face, as the die and as a number.
+  txt(c,'出た目',200,308,18,'#fff',{font:ROUND,sw:.3});
+  c.save();c.translate(124,372);c.scale(k,k);c.rotate(-.08);
+  if(cur.corner)dieCorner(c,40);else dieFace(c,42,cur.face);
+  c.restore();
+  const num=cur.corner?'？':cur.face+'';
+  txt(c,num,266,380,120,INK,{scale:k,stroke:INK,sw:.14});txt(c,num,266,372,120,fill,{scale:k,stroke:INK,sw:.1});
+  if(t>.3) {
+    const u=clamp((t-.3)/.6,0,1), v=Math.round(damage*(1-(1-u)**3)/1000)*1000;
+    txt(c,'被害総額',200,446,18,'#fff',{font:ROUND,sw:.3});
+    txt(c,yenText(u>=1?damage:v),200,482,44,damage?GOLD:'#8fd6a0',{sw:.16,maxW:340,scale:u>=1&&!REDUCED?1+.06*Math.max(0,1-(t-.9)*5):1});
+  }
+  if(t>.5) {
+    txt(c,'こわした数',34,522,15,'#fff',{font:ROUND,align:'left',sw:.3});
+    txt(c,brokenIds.length+'/'+N_ITEMS,114,522,17,GOLD,{align:'left',sw:.25});
+    txt(c,'エンディング',232,522,15,'#fff',{font:ROUND,align:'left',sw:.3});
+    txt(c,endCount()+'/'+ENDINGS.length,328,522,17,GOLD,{align:'left',sw:.25});
+    drawEndings(c,32,538,42,26,cur.ending);
+    if(isNew){const s=REDUCED?1:backOut((t-.5)/.25);txt(c,'NEW!',ENDINGS.indexOf(cur.ending)*42+58,537,15,'#ff5fb0',{stroke:'#fff',sw:.3,scale:s,rot:-.08});}
+  }
+}
+// Bubble band: the strip between the HUD and the heads of the two who watch. Nothing else is drawn there, so a
+// bubble never covers a face, the room, the HUD or the result. It sits on the speaker's side with its tail
+// coming down onto his head; while the camera is away from them it has no tail.
+const BUB={top:56,bottom:140,left:12,right:388,pad:20};
+function bubbleBox(c,b) {
+  const lines=b.text.split('|'), font=b.shout?DISPLAY:ROUND, room=BUB.right-BUB.left-2*BUB.pad;
+  let size=b.shout?23:22;
+  c.font=font.replace('X',size+'px');
+  let tw=Math.max(...lines.map(l=>c.measureText(l).width));
+  const natural=tw;
+  if(tw>room){size*=room/tw;tw=room;}
+  const lh=size*1.25, w=Math.max(136,tw+2*BUB.pad), h=lines.length*lh+22, D=WHO[b.who], s=b.who==='g'?-1:1;
+  const [hx,hy]=proj(D.x,D.z,D.top*D.s), x=clamp(hx-w/2+s*34,BUB.left,BUB.right-w);
+  return {lines,font,size,lh,w,h,tw,natural,room,s,x,y:BUB.bottom-h,tx:hx,tipY:hy};
+}
+function drawBubble(c) {
+  if(!bub)return;
+  const b=bubbleBox(c,bub), bb=b.y+b.h, tail=b.tipY>bb+4&&b.tipY<bb+90&&b.tx>b.x+24&&b.tx<b.x+b.w-24;
+  c.lineJoin='round';c.lineCap='round';
+  rr(c,b.x+1,b.y+5,b.w,b.h,18);c.fillStyle=INK;c.fill();
+  rr(c,b.x,b.y,b.w,b.h,18);c.fillStyle='#fff';c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
+  if(tail) {
+    // The tail is cut into the body: white over the outline where it joins, then only its two sides are drawn.
+    c.beginPath();c.moveTo(b.tx-12,bb-6);c.lineTo(b.tx,b.tipY);c.lineTo(b.tx+12,bb-6);c.closePath();c.fillStyle='#fff';c.fill();
+    c.beginPath();c.moveTo(b.tx-11,bb);c.lineTo(b.tx,b.tipY);c.lineTo(b.tx+11,bb);c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
+  }
+  b.lines.forEach((l,i)=>txt(c,l,b.x+b.w/2,b.y+11+b.lh*(i+.5),b.size,bub.shout?'#d93a2b':INK,{font:b.font,stroke:null}));
+}
+function drawHud(c) {
+  bx(c,10,8,380,40,14,'rgba(20,10,6,.72)','#8a6a4a',2.5);
+  txt(c,'被害総額',20,28.5,14,'#e6d3b3',{font:ROUND,align:'left',stroke:null});
+  const live=state==='hold'||state==='roll'||state==='done';
+  txt(c,yenText(live?Math.round(shownYen/1000)*1000:0),82,29,24,damage&&live?GOLD:'#fff',{align:'left',stroke:null,maxW:150});
+  txt(c,record.best?yenText(record.best):'-',382,29,16,'#fff',{align:'right',stroke:null,maxW:112});
+  txt(c,'最高',264,29,12,'#e6d3b3',{font:ROUND,align:'right',stroke:null});
+  if(TEST)txt(c,'テスト',200,53,10,PINK,{font:ROUND,stroke:null});
+  if(isBest&&revealT>=0&&T-revealT>.5&&T-revealT<2.8)txt(c,'最高更新！',330,246,15,GOLD,{sw:.3,rot:-.06,scale:REDUCED?1:backOut((T-revealT-.5)/.25)});
+}
+function drawParts(c) {
+  for(const r of rings){const u=(T-r.born)/r.life;c.beginPath();c.arc(r.x,r.y,r.r0+(r.r1-r.r0)*(1-(1-u)**2),0,Math.PI*2);c.globalAlpha=1-u;c.lineWidth=r.w*(1-u)+1;c.strokeStyle=r.color;c.stroke();}
+  for(const p of parts) {
+    const a=Math.min(1,p.life/p.max*2.5);c.globalAlpha=a;c.fillStyle=p.color;
+    if(p.kind==='spark'){c.beginPath();c.arc(p.x,p.y,p.size*a,0,Math.PI*2);c.fill();}
+    else if(p.kind==='dust'){c.globalAlpha=a*.5;c.beginPath();c.arc(p.x,p.y,p.size*(1.4-a*.4),0,Math.PI*2);c.fill();}
+    else if(p.kind==='shard'){c.save();c.translate(p.x,p.y);c.rotate(p.rot);c.beginPath();c.moveTo(-p.size*.6,-p.size*.4);c.lineTo(p.size*.6,-p.size*.25);c.lineTo(0,p.size*.5);c.closePath();c.fill();c.lineWidth=1.2;c.strokeStyle=INK;c.stroke();c.restore();}
+    else {c.save();c.translate(p.x,p.y);c.rotate(p.rot);c.beginPath();for(let k=0;k<8;k++){const r=k%2?p.size*.42:p.size,an=k*Math.PI/4;c.lineTo(Math.cos(an)*r,Math.sin(an)*r);}c.closePath();c.fill();c.restore();}
+  }
+  c.globalAlpha=1;
+}
+function drawPops(c) {
+  for(const p of pops) {
+    const u=(T-p.born)/p.life, s=REDUCED?1:backOut(u*4), font=p.round?ROUND:DISPLAY;
+    c.font=font.replace('X',p.size+'px');const half=Math.min(186,c.measureText(p.text).width/2+8);
+    c.globalAlpha=clamp((1-u)*3,0,1);txt(c,p.text,clamp(p.x,half+6,394-half),p.y-(p.rise||0)*u,p.size,p.color,{scale:s,sw:p.round?.3:.22,font,maxW:372});
+  }
+  c.globalAlpha=1;
+}
+const stageTransform=c=>c.setTransform(dpr*scale,0,0,dpr*scale,ox*dpr,oy*dpr);
+function drawOverlay() {
+  const c=ctx;
+  c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,innerWidth,innerHeight);
+  // A good ending or a big break lights the edges of the window.
+  if(glow>.02&&!REDUCED){const g=c.createRadialGradient(innerWidth/2,innerHeight*.45,innerHeight*.25,innerWidth/2,innerHeight*.45,innerHeight*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,glowCol);c.globalAlpha=Math.min(.45,glow*.3);c.fillStyle=g;c.fillRect(0,0,innerWidth,innerHeight);c.globalAlpha=1;}
+  stageTransform(c);
+  if(state==='home')drawHome(c);
+  drawResult(c);
+  drawParts(c);
+  drawPops(c);
+  if(bub)drawBubble(c);
+  if((state==='home'||state==='ready')&&!hold)drawHint(c);
+  drawHud(c);
+  if(flashA>.02){c.setTransform(dpr,0,0,dpr,0,0);c.globalAlpha=Math.min(.85,flashA);c.fillStyle=flashCol;c.fillRect(0,0,innerWidth,innerHeight);c.globalAlpha=1;}
+}
+// For tools: the last few hundred frames' milliseconds, and how long the page's own work took in each (game, three.js
+// calls and the overlay; not the GPU's time).
+const frameLog=[], workLog=[];
+let lastFrame=0;
+function frame(now) {
+  const raw=(now-lastFrame)/1000||.016, dt=Math.min(.05,raw);lastFrame=now;
+  frameLog.push(raw*1000);if(frameLog.length>600)frameLog.shift();
+  if(!document.hidden&&!CARD_MODE)tick(dt);
+  if(!document.hidden||CARD_MODE){updateScene(dt,T);updateCamera(dt);renderer.render(scene,camera);drawOverlay();}
+  workLog.push(performance.now()-now);if(workLog.length>600)workLog.shift();
+  requestAnimationFrame(frame);
+}
+
+/* ---------- share picture ---------- */
+// 1200x675. On the left, the room as it is now, taken from the 3D view; on the right the text. kind 'result': the
+// player's own throw (face, damage, ending). 'thumb': the title. Any ending id: that ending's link preview.
+const ASK='あなたはいくら壊す？';
+async function drawShareImage(kind) {
+  const LATIN='0123456789,.!?/NEW ';
+  await document.fonts?.load('60px "Dela Gothic One"','全力サイコロあなたはいくら壊す？出た目被害総額万円福角'+Object.values(END).map(e=>e.label).join('')+LATIN);
+  await document.fonts?.load('800 30px "M PLUS Rounded 1c"','じいちゃんちで、すごろくサイコロをつかんで投げるだけ。強くほど部屋がこわれる！出た目被害総額こわした数エンディングふったら全力そっと置いた…'+Object.values(END).map(e=>e.sub).join('')+LATIN);
+  // Drawn over a few frames (big outlined text is slow to draw the first time), so the throw is read now: a new
+  // throw may start before the picture is done.
+  const R=kind==='result'?{ending:cur.ending,corner:cur.corner,face:cur.face,damage,broken:brokenIds.length,word:throwWord(),ends:endCount()}:null;
+  const nextFrame=()=>new Promise(requestAnimationFrame);
+  const c=document.createElement('canvas');c.width=1200;c.height=675;
+  const x=c.getContext('2d');
+  x.fillStyle=BG;x.fillRect(0,0,1200,675);
+  x.fillStyle='rgba(255,220,160,.05)';x.beginPath();
+  for(let i=0;i<12;i++){const a=i*Math.PI/6+.1;x.moveTo(820,330);x.lineTo(820+Math.cos(a)*1400,330+Math.sin(a)*1400);x.lineTo(820+Math.cos(a+.26)*1400,330+Math.sin(a+.26)*1400);}
+  x.fill();
+  // The 3D view, rendered now from the fixed camera and copied in the same task.
+  updateScene(0,T);close=0;focus=null;shakeAmp=0;kick=0;updateCamera(0,true);renderer.render(scene,camera);
+  // Only the part of the view the room is in.
+  const gl=renderer.domElement, kx=gl.width/innerWidth, CUT=[.06,.83], PW=456, PH=PW*VIEW.h*(CUT[1]-CUT[0])/VIEW.w, px=36, py=(675-PH)/2;
+  rr(x,px+4,py+9,PW,PH,30);x.fillStyle=INK;x.fill();
+  x.save();rr(x,px,py,PW,PH,30);x.clip();x.fillStyle='#4a2f20';x.fillRect(px,py,PW,PH);
+  x.drawImage(gl,(ox+VIEW.x*scale)*kx,(oy+(VIEW.y+VIEW.h*CUT[0])*scale)*kx,VIEW.w*scale*kx,VIEW.h*(CUT[1]-CUT[0])*scale*kx,px,py,PW,PH);x.restore();
+  rr(x,px,py,PW,PH,30);x.lineWidth=7;x.strokeStyle=INK;x.stroke();
+  const cx=838;
+  const pill=(label,color,qx,qy,size)=>{x.save();x.translate(qx,qy);x.rotate(-.04);x.font=DISPLAY.replace('X',size+'px');const w=Math.min(600,x.measureText(label).width+size*1.5), h=size*1.5;
+    rr(x,-w/2+3,-h/2+7,w,h,h/2);x.fillStyle=INK;x.fill();bx(x,-w/2,-h/2,w,h,h/2,color,INK,6);txt(x,label,0,2,size,INK,{stroke:null,maxW:w-size});x.restore();};
+  if(kind==='result') {
+    const E=END[R.ending];
+    await nextFrame();
+    drawTitle(x,cx,60,46,330);
+    txt(x,'サイコロを'+R.word+'…',cx,122,30,'#fff',{font:ROUND,sw:.28,maxW:620});
+    await nextFrame();
+    pill(E.label,E.pill,cx,196,60);
+    x.save();x.translate(cx-150,330);x.rotate(-.08);if(R.corner)dieCorner(x,58);else dieFace(x,62,R.face);x.restore();
+    await nextFrame();
+    const num=R.corner?'？':R.face+'', fill=E.color==='rainbow'?rainbow(x,-120,120,0):'#fff';
+    txt(x,'出た目',cx-20,330,32,'#fff',{font:ROUND,sw:.28});
+    txt(x,num,cx+130,340,170,INK,{stroke:INK,sw:.14});txt(x,num,cx+130,330,170,fill,{stroke:INK,sw:.1});
+    await nextFrame();
+    txt(x,'被害総額',cx,438,32,'#fff',{font:ROUND,sw:.28});
+    txt(x,yenText(R.damage),cx,500,74,R.damage?GOLD:'#8fd6a0',{sw:.16,maxW:640});
+    await nextFrame();
+    txt(x,'こわした数 '+R.broken+'/'+N_ITEMS+'　エンディング '+R.ends+'/'+ENDINGS.length,cx,564,26,'#fff',{font:ROUND,sw:.28,maxW:620});
+    txt(x,ASK,cx,620,40,'#fff',{sw:.2,maxW:620});
+  } else if(kind==='thumb') {
+    x.font=ROUND.replace('X','31px');const ew=x.measureText(EYEBROW).width+70;
+    bx(x,cx-ew/2,120,ew,58,29,GOLD,INK,5);txt(x,EYEBROW,cx,150,31,INK,{font:ROUND,stroke:null});
+    drawTitle(x,cx,290,118,640);
+    txt(x,'サイコロをつかんで、投げるだけ。',cx,420,34,'#fff',{font:ROUND,sw:.26,maxW:620});
+    txt(x,'強く投げるほど、部屋がこわれる！',cx,474,36,GOLD,{font:ROUND,sw:.26,maxW:620});
+  } else {
+    const E=END[kind];
+    drawTitle(x,cx,120,64,520);
+    pill(E.label,E.pill,cx,280,100);
+    txt(x,E.sub,cx,400,40,'#fff',{font:ROUND,sw:.28,maxW:640});
+    txt(x,ASK,cx,520,48,'#fff',{sw:.2,maxW:640});
+  }
+  return encodePng(c);
+}
+// PNG encoding takes a few hundred milliseconds on a phone. A worker does it off the main thread where the browser
+// can; elsewhere it falls back to toBlob.
+let pngWorker=null, pngJobs=0;
+const pngWaiting=new Map();
+function encodePng(c) {
+  const plain=()=>new Promise(res=>c.toBlob(res,'image/png'));
+  if(!window.Worker||!window.OffscreenCanvas||!window.createImageBitmap)return plain();
+  try {
+    if(!pngWorker) {
+      pngWorker=new Worker(URL.createObjectURL(new Blob([`onmessage=async e=>{const {id,bmp}=e.data;let blob=null;
+        try{const o=new OffscreenCanvas(bmp.width,bmp.height);o.getContext('2d').drawImage(bmp,0,0);bmp.close();blob=await o.convertToBlob({type:'image/png'});}catch(_){}
+        postMessage({id,blob});};`],{type:'text/javascript'})));
+      pngWorker.onmessage=e=>{pngWaiting.get(e.data.id)?.(e.data.blob);pngWaiting.delete(e.data.id);};
+    }
+  } catch(_) { return plain(); }
+  const id=++pngJobs;
+  return createImageBitmap(c).then(bmp=>new Promise(res=>{pngWaiting.set(id,res);pngWorker.postMessage({id,bmp},[bmp]);}))
+    .then(b=>b||plain()).catch(plain);
+}
+async function prepareShare(g) {
+  try {
+    const blob=await drawShareImage('result');
+    if(g!==generation||!blob)return;
+    shareFile=new File([blob],'zenryoku-saikoro.png',{type:'image/png'});
+    // Phones that can share files: the picture is the main way to post, so its button leads.
+    const sheet=canShareFile();
+    $('save').textContent=sheet?'画像でシェア':'画像を保存';
+    $('save').className=sheet?'':'alt';
+    $('save').style.display=TOUCH?'inline-flex':'none';
+  } catch(err) { console.warn('share image',err); }
+}
+const canShareFile=()=>!!(TOUCH&&shareFile&&navigator.canShare&&navigator.share&&navigator.canShare({files:[shareFile]}));
+function download() {
+  const a=document.createElement('a'), url=URL.createObjectURL(shareFile);
+  a.href=url;a.download=shareFile.name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+function note(text) { const el=$('tip');el.textContent=text;el.style.display='block'; }
+// On PC the picture goes to the clipboard first (⌘V / Ctrl+V into the post), falling back to a download;
+// X opens after the copy, while the page still has focus.
+if(!TOUCH)$('share').innerHTML='Xでポスト<small>画像もコピー</small>';
+$('share').addEventListener('click',async e=>{
+  if(TOUCH||!shareFile)return;
+  e.preventDefault();
+  const href=$('share').href, paste=/Mac/.test(navigator.platform)?'⌘V':'Ctrl+V';
+  try {
+    await navigator.clipboard.write([new ClipboardItem({'image/png':shareFile})]);
+    note(`リンクにカードが付きます。自分の結果の画像も付けるなら ${paste}`);
+  } catch(err) { console.warn('clipboard',err);download();note('画像を保存しました。投稿に添付してください'); }
+  window.open(href,'_blank','noopener');
+});
+$('save').addEventListener('click',e=>{
+  e.currentTarget.blur();
+  if(!shareFile)return;
+  if(!canShareFile())return download();
+  navigator.share({files:[shareFile],text:shareText,url:URL_PUBLIC}).catch(err=>{
+    if(err.name!=='AbortError'){console.warn('share',err);download();}   // AbortError: the sheet was closed
+  });
+});
+function showPicture(blob) {
+  const i=new Image();i.id='preview';i.src=URL.createObjectURL(blob);
+  i.style.cssText='position:fixed;left:0;top:0;width:1200px;height:675px;z-index:99';document.body.append(i);
+}
+
+/* ---------- boot ---------- */
+// ?card draws the thumbnail, ?card=<ending id> that ending's link preview, ?card=result&e=<ending id>&face=3 a
+// sample result picture. ?test keeps the record in memory and gives the tools hooks on window.__t: force({face,
+// corner}) for the next throw, stage(ending, face) to set up a finished throw with that ending, and frames() for
+// the recent frame times. Neither touches the saved record, and without ?test nothing can be forced.
+function stage(e,face=3) {
+  clearRoll();newRoom(false);state='roll';hasThrown=true;
+  const n={soft:0,tap:0,tsubo:1,oops:3,ramp:9,dis:14,total:N_ITEMS,corner:12}[e], list=e==='tsubo'?['tsubo']:ITEMS.map(i=>i.id).filter((id,k)=>(k*7+3)%N_ITEMS<n&&(e!=='oops'||id!=='tsubo'));
+  for(const o of objs)if(list.includes(o.id)){o.broken=true;scatter(o,rnd(-1,1),rnd(-1,0),500);brokenIds.push(o.id);damage+=o.yen;}
+  for(let i=0;i<200;i++)tickPieces(1/60);
+  if(n>=9){wall.scroll=true;scrollMesh.position.y=-52;scrollMesh.rotation.z=.5;wall.holes=[0];paintShoji(shoji[0].c.getContext('2d'),74,192,.4);shoji[0].t.needsUpdate=true;damage+=WALL_YEN.scroll+WALL_YEN.shoji;wallBreaks=2;}
+  style={S:e==='tap'?0:e==='soft'?.1:n<=3?.4:1,tap:e==='tap',soft:e==='soft',hard:n>3};
+  cur={face,corner:e==='corner',want:0,ending:e,W:.5};
+  die.q.copy(SITS[[0,16,8,12,20,4][face-1]]);
+  if(e==='corner')die.q.premultiply(qa.setFromUnitVectors(va.set(1,1,1).normalize().applyQuaternion(die.q),UP));
+  Object.assign(die,{x:e==='tap'||e==='soft'?170:120,y:e==='tap'?410:e==='soft'?350:300,h:0,sq:0,face,mode:e==='corner'?'corner':'rest',m:null});
+  shownYen=damage;RC=0;reveal();events.push({t:.01,g:generation,f:finish});
+}
+buildRoom();buildPeople();buildThings();
+resize();updateScene(0,0);updateCamera(0,true);
+// What the tools read. Nothing here changes the game.
+window.__g={get state(){return state;},get die(){return die;},get bub(){return bub;},get T(){return T;},get revealT(){return revealT;},get voiceUntil(){return voiceUntil;},get voiceQueue(){return voiceQueue;},get cur(){return cur;},get style(){return style;},get brokenIds(){return brokenIds;},get damage(){return damage;},get shareText(){return shareText;},get scale(){return scale;},get ox(){return ox;},get oy(){return oy;},
+  get info(){return {calls:renderer.info.render.calls,tris:renderer.info.render.triangles,pieces:pieces.length,frags:frags.length};},frames:()=>frameLog.slice(),work:()=>workLog.slice(),proj};
+if(TEST)window.__t={force:v=>{forced=v;},stage,cam:(py,pz,lz,fov)=>{CAM.pos.set(160,py,pz);CAM.look.set(160,0,lz);BASE_FOV=fov;updateCamera(0,true);},bubbleBox:b=>bubbleBox(ctx,b),SAY,BUB,ENDINGS,END};
+bub={who:'g',text:LINE.intro1.text,shout:false,until:Infinity};
+requestAnimationFrame(frame);
+if(CARD_MODE) {
+  show('home',false);bub=null;
+  const kind=query.get('card')||'thumb';
+  if(kind==='result'||ENDINGS.includes(kind)) {
+    const e=kind==='result'?(ENDINGS.includes(query.get('e'))?query.get('e'):'dis'):kind;
+    record.ends={soft:true,oops:true,ramp:true};record.n=9;
+    stage(e,clamp(+(query.get('face')||(e==='total'?6:e==='dis'?1:3))|0,1,6));
+  }
+  setTimeout(()=>drawShareImage(kind==='result'?'result':ENDINGS.includes(kind)?kind:'thumb').then(showPicture),400);
+}
+</script>
+</body>
+</html>
