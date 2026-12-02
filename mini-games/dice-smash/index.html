@@ -951,13 +951,17 @@ function updateScene(dt,t) {
 
 /* ---------- input ---------- */
 // One gesture, the same with a finger and a mouse: press to pick the die up, flick, let go to throw.
-const canGrab=()=>state==='home'||state==='ready'||state==='done'||(state==='roll'&&revealT>=0&&T-revealT>.6);
+// On the result (the ending shown, then the panel) a press anywhere on the room is the もう一回 button.
+const canGrab=()=>state==='home'||state==='ready';
+const onResult=()=>state==='done'||(state==='roll'&&revealT>=0&&T-revealT>.6);
+function again(){initAudio();play('k_select_003',.8);toReady(false);}
 cv.addEventListener('pointerdown',e=>{
-  if(CARD_MODE||hold||!canGrab())return;
+  if(CARD_MODE||hold||e.target!==cv)return;
   if(e.pointerType==='mouse'&&e.button!==0)return;
+  if(onResult()){e.preventDefault();again();return;}
+  if(!canGrab())return;
   e.preventDefault();
   try{cv.setPointerCapture(e.pointerId);}catch(_){}
-  if(state!=='home'&&state!=='ready'){die.x=START.x;die.y=START.y;die.h=0;die.mode='rest';}
   grab(e.clientX,e.clientY,e.pointerId);
 });
 cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -975,7 +979,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 // The first press waits a moment for the opening lines to decode, or the first one would be silent.
 $('go').addEventListener('click',()=>{initAudio();play('k_select_003',.8);const first=!hasThrown;toReady(false);if(first)setTimeout(()=>{if(state==='ready'){say('intro1');say('intro2',{queue:true,ttl:6});}},250);});
-$('again').addEventListener('click',()=>{initAudio();play('k_select_003',.8);toReady(false);});
+$('again').addEventListener('click',again);
 
 /* ---------- overlay: text, HUD, bubble, result ---------- */
 function txt(c,str,x,y,size,fill,o={}) {
