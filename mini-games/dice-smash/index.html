@@ -47,6 +47,9 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:4px solid var(--
 #result .credit{margin-top:6px;font-size:11px}
 #paused{position:fixed;inset:0;display:grid;place-items:center;background:var(--ink);z-index:20;color:#fff;font-size:24px;pointer-events:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+/* Korean (?hl=ko): the web fonts have no Hangul, so Hangul falls back to a heavy local system face. */
+@font-face{font-family:"KoDisplay";src:local("AppleSDGothicNeo-Heavy"),local("Apple SD Gothic Neo Heavy"),local("AppleSDGothicNeo-ExtraBold"),local("Malgun Gothic Bold"),local("MalgunGothicBold"),local("NotoSansKR-Black"),local("Noto Sans KR Black"),local("NotoSansCJKkr-Black"),local("Noto Sans CJK KR Black");unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7FF}
+html:lang(ko) body{font-family:"M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;word-break:keep-all}
 </style>
 </head>
 <body>
@@ -170,12 +173,49 @@ const $=id=>document.getElementById(id);
 const cv=$('cv'), ctx=cv.getContext('2d');
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
+/* ---------- language ---------- */
+// ?hl=ja, ?hl=ko or ?hl=en picks the language; without it Korean browsers get Korean, English browsers English and
+// everyone else Japanese. じいちゃん and the cat keep their Japanese voices in every language.
+const HL=(()=>{const q=new URLSearchParams(location.search).get('hl');if(q==='ja'||q==='ko'||q==='en')return q;const n=navigator.language||'';return /^ko/i.test(n)?'ko':/^en/i.test(n)?'en':'ja';})();
+const KO=HL==='ko', EN=HL==='en';
+const LG=(ja,ko,en)=>KO?ko:EN?en:ja;
+// Dela Gothic One's space is very narrow and the outline closes it up, so English canvas text gets a wider one.
+// The fonts' ellipsis sits mid-line, as in Japanese: English gets three dots.
+const SP=str=>EN?String(str).replace(/ /g,'\u2004').replace(/…/g,'...'):String(str);
 const URL_PUBLIC='https://lys-games.github.io/mini-games/dice-smash/';
-const HASHTAG='#全力サイコロ';
-const DISPLAY='X "Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
-const ROUND='800 X "M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
-const TITLE=[['全力',1],['サイコロ',0]];
-const EYEBROW='じいちゃんちで、すごろく';
+const HASHTAG=LG('#全力サイコロ','#전력주사위','#DiceSmash');
+const DISPLAY=KO?'X "Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'X "Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+const ROUND=KO?'800 X "M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'800 X "M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+// The title in two colours: the gold part and the white part.
+const TITLE=LG([['全力',1],['サイコロ',0]],[['전력 ',1],['주사위',0]],[['Dice ',0],['Smash',1]]);
+const EYEBROW=LG('じいちゃんちで、すごろく','할아버지 댁에서 주사위 놀이','Board games at Grandpa\'s');
+// Money stays in yen (the room is in Japan): 1,358万3,000円, 1,358만 3,000엔, ¥13,583,000.
+const YEN=n=>KO?(n<10000?n.toLocaleString('en-US')+'엔':Math.floor(n/10000).toLocaleString('en-US')+'만'+(n%10000?' '+(n%10000).toLocaleString('en-US'):' ')+'엔'):EN?'¥'+n.toLocaleString('en-US'):yenText(n);
+// The names that pop up when a thing breaks, by id.
+const NAME_KO={tsubo:'가보 항아리',bonsai:'분재',clock:'괘종시계',tansu:'서랍장',chair:'안마의자',shogi:'장기판',tv:'TV',kotatsu:'코타츠',vase:'꽃병',plates:'접시',neko:'복고양이',radio:'라디오',kyusu:'찻주전자',fan:'선풍기',sake:'사케병',kokeshi:'코케시 인형',yunomi:'찻잔',daruma:'오뚝이',scroll:'족자',shoji:'장지문'};
+const NAME_EN={tsubo:'Heirloom urn',bonsai:'Bonsai',clock:'Pendulum clock',tansu:'Dresser',chair:'Massage chair',shogi:'Shogi board',tv:'TV',kotatsu:'Kotatsu',vase:'Flower vase',plates:'Plates',neko:'Lucky cat',radio:'Radio',kyusu:'Teapot',fan:'Fan',sake:'Sake bottle',kokeshi:'Kokeshi doll',yunomi:'Teacup',daruma:'Daruma',scroll:'Hanging scroll',shoji:'Paper screen'};
+const WALL_NAME={scroll:'掛け軸',shoji:'障子'};
+if(KO||EN) {
+  const t=LG(null,NAME_KO,NAME_EN);
+  for(const it of [...ITEMS,DARUMA])it.name=t[it.id];
+  WALL_NAME.scroll=t.scroll;WALL_NAME.shoji=t.shoji;
+  document.documentElement.lang=HL;document.title=LG('','전력 주사위','Dice Smash');
+  const desc=LG('',
+    '할아버지의 다다미방에서 주사위를 잡고 던지기만 하면 끝. 세게 던질수록 방이 부서지고 피해 총액이 늘어난다. 마지막에 나오는 숫자는 그냥 1부터 6. 살살 굴릴까, 있는 힘껏 던질까? 무료 미니게임.',
+    'Grab a die in Grandpa\'s tatami room and throw it. The harder you throw, the more you break and the bigger the damage bill. The roll at the end is just a plain 1 to 6. Gentle or all out? A free mini game.');
+  document.querySelector('meta[name=description]').content=desc;
+  const steam=`<a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=dice-smash_${HL}" target="_blank" rel="noopener">${LG('','『Gopher It』 Steam에서 판매 중','Gopher It, out now on Steam')}</a>`;
+  for(const el of document.querySelectorAll('.credit'))el.innerHTML=LG('','제작 ','Made by ')+steam;
+  for(const el of document.querySelectorAll('.voice-credit'))el.textContent=el.textContent.replace('音声',LG('','음성','Voices'));
+  $('cv').setAttribute('aria-label',LG('',
+    '할아버지의 다다미방과 주사위 하나. 손가락이나 마우스로 주사위를 잡고 던지면 방 안을 튀어 다니며 물건을 부수고, 마지막에 1부터 6 중 하나가 나온다.',
+    'Grandpa\'s tatami room and a single die. Grab the die with a finger or the mouse and throw it: it bounces around the room breaking things, and lands on a number from 1 to 6.'));
+  document.querySelector('h1.sr').textContent=LG('','전력 주사위: 주사위를 던지기만 하면 끝','Dice Smash: just throw the die');
+  $('go').textContent=LG('','시작!','Play!');
+  $('result').setAttribute('aria-label',LG('','결과','Result'));
+  $('again').textContent=LG('','한 번 더','Throw again');$('share').textContent=LG('','X에 올리기','Post on X');$('save').textContent=LG('','이미지 저장','Save picture');
+  $('paused').textContent=LG('','잠깐 쉬는 중','Paused');
+}
 const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TOUCH=matchMedia('(pointer: coarse)').matches;
 const INK='#2a1a12', RED='#e8452f', GOLD='#ffc83a', CREAM='#fff6dc', BG='#3a2317', WOOD='#9a6436', WOOD2='#7a4a2a', TATAMI='#c7d08a', TATAMI2='#b7c279', HERI='#4f6a43', PINK='#ff7aa8';
@@ -187,14 +227,14 @@ const query=new URLSearchParams(location.search), CARD_MODE=query.has('card'), T
 const STAGE_H=620;
 const VIEW={x:0,y:52,w:400,h:568};
 const END={
-  soft:{label:'おりこうさん',sub:'なにもこわさなかった',pill:'#8fd6a0',color:'#ffffff'},
-  tap:{label:'置いただけ',sub:'それは、ふっていない',pill:'#cbbfa8',color:'#d9cdb8'},
-  tsubo:{label:'ツボだけ',sub:'ねらったように、家宝だけ',pill:'#9ec1ff',color:'#ffffff'},
-  oops:{label:'うっかり',sub:'ちょっとだけ、こわした',pill:CREAM,color:'#ffffff'},
-  ramp:{label:'大あばれ',sub:'部屋がだいぶ、ひろくなった',pill:'#ffb14a',color:'#ffb14a'},
-  dis:{label:'大惨事',sub:'ほとんど残っていない',pill:'#ff7a5a',color:GOLD},
-  total:{label:'全壊',sub:'ぜんぶ、こわした！',pill:GOLD,color:'rainbow'},
-  corner:{label:'奇跡の角立ち',sub:'サイコロが、角で立った！',pill:PINK,color:'rainbow'},
+  soft:{label:LG('おりこうさん','착한 아이','Angel'),sub:LG('なにもこわさなかった','아무것도 안 부쉈다','Nothing broken'),pill:'#8fd6a0',color:'#ffffff'},
+  tap:{label:LG('置いただけ','내려놓기만','Just set it down'),sub:LG('それは、ふっていない','그건 던진 게 아니야','That\'s not a throw'),pill:'#cbbfa8',color:'#d9cdb8'},
+  tsubo:{label:LG('ツボだけ','항아리만','Only the urn'),sub:LG('ねらったように、家宝だけ','노린 것처럼, 가보만','Just the heirloom. On purpose?'),pill:'#9ec1ff',color:'#ffffff'},
+  oops:{label:LG('うっかり','앗, 실수','Oops'),sub:LG('ちょっとだけ、こわした','조금만 부쉈다','Broke just a little'),pill:CREAM,color:'#ffffff'},
+  ramp:{label:LG('大あばれ','대난동','Rampage'),sub:LG('部屋がだいぶ、ひろくなった','방이 꽤 넓어졌다','The room got a lot roomier'),pill:'#ffb14a',color:'#ffb14a'},
+  dis:{label:LG('大惨事','대참사','Disaster'),sub:LG('ほとんど残っていない','남은 게 거의 없다','Hardly anything left'),pill:'#ff7a5a',color:GOLD},
+  total:{label:LG('全壊','완파','Total wreck'),sub:LG('ぜんぶ、こわした！','전부 부숴 버렸다!','You broke it all!'),pill:GOLD,color:'rainbow'},
+  corner:{label:LG('奇跡の角立ち','기적의 모서리 서기','Corner miracle'),sub:LG('サイコロが、角で立った！','주사위가 모서리로 섰다!','The die stood on its corner!'),pill:PINK,color:'rainbow'},
 };
 const SHARE_DELAY=1.8;      // seconds from the result to drawing the share picture, past the last confetti
 const CORNER_ODDS=16;      // one real throw in sixteen ends with the die standing on its corner
@@ -245,6 +285,39 @@ const SAY = [
   {"id":"six","who":"g","text":"6か…|なら、ゆるす！","mood":"joy"},
   {"id":"one","who":"g","text":"これだけ壊して、|1…","mood":"sad"}
 ];
+// Bubble text for the same lines by id (?hl=ko, ?hl=en); the voices stay the Japanese recordings, and the lines
+// with no bubble (the number calls, the cat's yell) are never written. The cat ends its lines with 냥 / meow.
+const SAY_KO={
+  intro1:'주사위는|살살 굴리거라',intro2:'있는 힘껏 던져라냥!',
+  ow0:'이, 이놈!',ow1:'아이고!',x_tsubo:'가보 항아리가아아!',x_tv:'TV가아!',x_bonsai:'내 분재!',
+  many0:'제발 그만!',many1:'그만하지 못하겠느냐!',
+  go0:'좋아,|더 부숴라냥!',go1:'짜릿하다냥!',go2:'바로 거기다냥!',
+  tap0:'…내려놓기만 했다냥',tap1:'안 굴리는 게냐',
+  soft0:'음, 얌전하구나',soft1:'그렇지,|살살 해야지',softc0:'재미없다냥…',softc1:'더 부숴라냥',
+  tsubo0:'어째서…|항아리만…',tsubo1:'노린 거냥?',
+  oops0:'뭐…|이 정도면야…',oops1:'살살 하라고|했잖느냐!',oopsc0:'아쉽다냥',
+  ramp0:'내 방이…',ramp1:'치우는 건|나란 말이다',rampc0:'잘 던졌다냥',
+  dis0:'대참사로구나…',dis1:'할멈한테|혼나겠구나…',disc0:'최고다냥!',
+  total0:'남은 게…|하나도 없구나…',total1:'완벽하다냥!|다 부쉈다냥!',
+  corner0:'모, 모서리로|서 있구나!',corner1:'기적이다냥!',corner2:'이걸 새 가보로|삼아야겠다',
+  six:'6이냐…|그럼 용서하마!',one:'이렇게 부숴 놓고|1이라니…'
+};
+const SAY_EN={
+  intro1:'Roll it gently,|you hear?',intro2:'Throw it with all|you\'ve got, meow!',
+  ow0:'H-hey!',ow1:'Aaah!',x_tsubo:'My heirloom urn!!',x_tv:'My TV!',x_bonsai:'My bonsai!',
+  many0:'Please, stop!',many1:'That\'s enough!',
+  go0:'Yes! Smash more,|meow!',go1:'I love this, meow!',go2:'Right there, meow!',
+  tap0:'…You just set it|down, meow',tap1:'Aren\'t you going|to roll it?',
+  soft0:'Mm, such|good manners',soft1:'That\'s it,|nice and gentle',softc0:'So boring… meow',softc1:'Break more stuff,|meow',
+  tsubo0:'Why…|only the urn…',tsubo1:'Did you aim|for it, meow?',
+  oops0:'Well…|if that\'s all…',oops1:'I said|gently!',oopsc0:'Not enough, meow',
+  ramp0:'My room…',ramp1:'And guess who|cleans this up!',rampc0:'Nice throw, meow',
+  dis0:'What a disaster…',dis1:'Grandma\'s going|to be furious…',disc0:'The best, meow!',
+  total0:'Nothing…|there\'s nothing left…',total1:'Flawless, meow!|You broke it all!',
+  corner0:'It\'s s-standing|on its corner!',corner1:'A miracle, meow!',corner2:'That\'s our new|family heirloom',
+  six:'A 6…|Then I forgive you!',one:'All that damage…|for a 1…'
+};
+if(KO||EN){const t=LG(null,SAY_KO,SAY_EN);for(const l of SAY)if(!l.v)l.text=t[l.id];}
 const LINE=Object.fromEntries(SAY.map(l=>[l.id,l]));
 const group=prefix=>SAY.filter(l=>l.id.replace(/\d+$/,'')===prefix&&/\d$/.test(l.id)).map(l=>l.id);
 
@@ -714,8 +787,8 @@ function release() {
   setMoods(tap?'flat':style.hard?'shock':style.soft?'happy':'worry',tap?'bored':style.hard?'grin':style.soft?'bored':'wow');
   whoosh(S);vibrate(10+20*S);
   const [px,py]=proj(die.x,die.y,40);
-  if(tap)pop('ぽとっ',px,py-30,26,'#fff',.8);
-  else pop(style.hard?'全力！':style.soft?'そっと…':'えいっ！',px,py-40,style.hard?36:28,style.hard?GOLD:'#fff',.7);
+  if(tap)pop(LG('ぽとっ','툭','Plop'),px,py-30,26,'#fff',.8);
+  else pop(style.hard?LG('全力！','있는 힘껏!','Full power!'):style.soft?LG('そっと…','살살…','Gently…'):LG('えいっ！','에잇!','Hup!'),px,py-40,style.hard?36:28,style.hard?GOLD:'#fff',.7);
   if(style.hard){say('yell');sparks(px,py,12,'#fff',420);shake(6);kick=5;}
   const g=generation, at=(t,f)=>events.push({t,f,g}), D=plan.D, W=cur.W;
   at(D+W,land);at(D+W+.85,reveal);at(D+W+(corner?2.7:2.2),finish);
@@ -725,7 +798,7 @@ function yenPop(name,yen,x,y) {
   const big=yen>=100000, [sx,sy]=proj(x,y,46), taken=q=>pops.some(p=>p.yen&&T-p.born<.8&&Math.abs(p.y-q)<20&&Math.abs(p.x-sx)<170);
   let py=clamp(sy,160,596);
   for(const off of [0,-21,21,-42,42,-63,63,-84,84]){const q=sy+off;if(q>150&&q<600&&!taken(q)){py=q;break;}}
-  pop(name+' '+yenText(yen),sx,py,big?21:17,big?GOLD:'#fff',big?1.3:.9,{rise:10,round:!big,yen:1});
+  pop(name+' '+YEN(yen),sx,py,big?21:17,big?GOLD:'#fff',big?1.3:.9,{rise:10,round:!big,yen:1});
 }
 const HIT={
   rand:Math.random,
@@ -758,7 +831,7 @@ const HIT={
   },
   launch(o,m,v,nx,ny) {
     o.rolling=true;rollers.push({x:o.x,y:o.y,dx:-nx,dy:-ny,V0:v*.9,D:1.4,t:0,r:o.r,self:o});
-    const [sx,sy]=proj(o.x,o.y,40);pop('ごろん',sx,sy,20,'#fff',.7,{rise:20});play('k_impactPunch_heavy_000',.5,1.3);
+    const [sx,sy]=proj(o.x,o.y,40);pop(LG('ごろん','데굴','Roll!'),sx,sy,20,'#fff',.7,{rise:20});play('k_impactPunch_heavy_000',.5,1.3);
   },
   wall(m,side,v) {
     if(m.self||v<60)return;
@@ -768,14 +841,14 @@ const HIT={
     // The back wall: the scroll in the alcove comes down, a paper screen gets a hole. The doorway is open.
     if(m.x<BACK.alcove) {
       if(wall.scroll)return;
-      wall.scroll=true;wallBreaks++;damage+=WALL_YEN.scroll;yenPop('掛け軸',WALL_YEN.scroll,58,FLOOR.y0+30);lastSmash=RC;
+      wall.scroll=true;wallBreaks++;damage+=WALL_YEN.scroll;yenPop(WALL_NAME.scroll,WALL_YEN.scroll,58,FLOOR.y0+30);lastSmash=RC;
       play('k_impactPlank_medium_000',.8,.8);shake(8);kick=Math.max(kick,4);
     } else if(m.x>BACK.door) {
       const k=clamp(Math.floor((m.x-BACK.door)/BACK.panel),0,1);
       if(wall.holes.includes(k))return;
       wall.holes.push(k);wallBreaks++;damage+=WALL_YEN.shoji;
       paintShoji(shoji[k].c.getContext('2d'),74,192,rnd(-.6,.6));shoji[k].t.needsUpdate=true;
-      yenPop('障子',WALL_YEN.shoji,m.x,FLOOR.y0+30);lastSmash=RC;
+      yenPop(WALL_NAME.shoji,WALL_YEN.shoji,m.x,FLOOR.y0+30);lastSmash=RC;
       hiss(2400,700,.18,.35,.6);
       for(let i=0;i<5&&frags.length<FRAG_MAX;i++){const s=rnd(3,6), f=box(s,s,.6,'#fffdf4',m.x+rnd(-8,8),rnd(20,50),FLOOR.y0+4);debris.add(f);frags.push({m:f,s,vx:rnd(-90,90),vy:rnd(60,220),vz:rnd(40,200),wx:rnd(-10,10),wz:rnd(-10,10),life:rnd(.7,1.2),t:0});}
     }
@@ -791,7 +864,7 @@ function land() {
   freeze=REDUCED?0:.08;shake(8);kick=Math.max(kick,5);play('k_impactPunch_heavy_000',.8);vibrate(25);
   const [sx,sy]=proj(d.x,d.y,20);
   ring(sx,sy,20,110,.45,'#fff',7);sparks(sx,sy,10,GOLD);
-  if(cur.corner){pop('角！？',sx,sy-70,44,PINK,1,{rise:20});stars(sx,sy,24,PINK);arp([72,79,84,91],.07,.16,'square');}
+  if(cur.corner){pop(LG('角！？','모서리!?','Corner!?'),sx,sy-70,44,PINK,1,{rise:20});stars(sx,sy,24,PINK);arp([72,79,84,91],.07,.16,'square');}
   else {pop(cur.face+'',sx,sy-76,64,cur.face===1?'#ff6a55':'#fff',.9,{rise:16});say('n'+cur.face,{queue:true,ttl:1.2});}
 }
 function reveal() {
@@ -823,13 +896,15 @@ function reaction() {
   if(brokenIds.length>=5&&cur.face===1&&coin(.7))return ['one'];
   return [pickId(e),e+'c0'];
 }
-const throwWord=()=>style.tap?'そっと置いたら':style.soft?'そっとふったら':style.hard?'全力でふったら':'ふったら';
+const throwWord=()=>style.tap?LG('そっと置いたら','살짝 내려놓았더니','I set the die down'):style.soft?LG('そっとふったら','살살 굴렸더니','I rolled the die gently'):style.hard?LG('全力でふったら','있는 힘껏 던졌더니','I threw the die as hard as I could'):LG('ふったら','던졌더니','I threw the die');
 function finish() {
   state='done';
   reaction().forEach(id=>say(id,{queue:true,ttl:6}));
   const E=END[cur.ending];
-  shareText=(cur.corner?`サイコロを${throwWord()}、角で立った！被害総額は${yenText(damage)}。`:`サイコロを${throwWord()}、被害総額${yenText(damage)}。\n出た目は「${cur.face}」でした。`)+`【${E.label}】\nあなたはいくら壊す？ ${HASHTAG}`;
-  $('share').href='https://x.com/intent/post?text='+encodeURIComponent(shareText)+'&url='+encodeURIComponent(URL_PUBLIC+'card/'+cur.ending+'.html');
+  shareText=LG((cur.corner?`サイコロを${throwWord()}、角で立った！被害総額は${yenText(damage)}。`:`サイコロを${throwWord()}、被害総額${yenText(damage)}。\n出た目は「${cur.face}」でした。`)+`【${E.label}】\nあなたはいくら壊す？ ${HASHTAG}`,
+    (cur.corner?`주사위를 ${throwWord()} 모서리로 섰다! 피해 총액은 ${YEN(damage)}.`:`주사위를 ${throwWord()} 피해 총액 ${YEN(damage)}.\n나온 숫자는 「${cur.face}」.`)+` 【${E.label}】\n넌 얼마나 부술래? ${HASHTAG}`,
+    (cur.corner?`${throwWord()} and it stood on its corner! Damage: ${YEN(damage)}.`:`${throwWord()} and did ${YEN(damage)} in damage.\nIt came up ${cur.face}.`)+` [${E.label}]\nHow much will you break? ${HASHTAG}`);
+  $('share').href='https://x.com/intent/post?text='+encodeURIComponent(shareText)+'&url='+encodeURIComponent(URL_PUBLIC+'card/'+LG('','ko/','en/')+cur.ending+'.html');
   shareFile=null;$('save').style.display='none';
   show('result',true);
   // The share picture costs a render, a copy of the 3D view and a PNG encode, a long stall on a phone: it waits
@@ -893,7 +968,7 @@ function tick(dt) {
       for(const r of rollers)if(r.t<r.D){
         const px=r.x, py=r.y;stepMover(r,sdt,objs,HIT);
         const mv=Math.hypot(r.x-px,r.y-py);if(mv>.01)r.self.g.rotateOnWorldAxis(va.set(r.dy,0,-r.dx),mv/r.r);
-        if(r.t>=r.D){r.self.rolling=false;r.self.g.rotation.set(0,0,0);r.self.wob=.5;const [sx,sy]=proj(r.x,r.y,44);pop('七転び八起き',sx,sy,18,'#fff',1,{rise:16});arp([72,79],.08,.1);}
+        if(r.t>=r.D){r.self.rolling=false;r.self.g.rotation.set(0,0,0);r.self.wob=.5;const [sx,sy]=proj(r.x,r.y,44);pop(LG('七転び八起き','칠전팔기','Down seven, up eight'),sx,sy,18,'#fff',1,{rise:16});arp([72,79],.08,.1);}
       }
       while(events.length){events.sort((a,b)=>a.t-b.t);if(events[0].t>RC)break;const e=events.shift();if(e.g===generation)e.f();if(state!=='roll')break;}
     }
@@ -983,7 +1058,7 @@ $('again').addEventListener('click',again);
 
 /* ---------- overlay: text, HUD, bubble, result ---------- */
 function txt(c,str,x,y,size,fill,o={}) {
-  str=String(str);c.save();c.translate(x,y);if(o.rot)c.rotate(o.rot);if(o.scale)c.scale(o.scale,o.scale);
+  str=SP(str);c.save();c.translate(x,y);if(o.rot)c.rotate(o.rot);if(o.scale)c.scale(o.scale,o.scale);
   const font=o.font||DISPLAY;c.font=font.replace('X',size+'px');c.textAlign=o.align||'center';c.textBaseline='middle';c.lineJoin='round';
   if(o.maxW){const w=c.measureText(str).width;if(w>o.maxW){size*=o.maxW/w;c.font=font.replace('X',size+'px');}}
   if(o.stroke!==null){c.lineWidth=size*(o.sw??.18);c.strokeStyle=o.stroke||INK;c.strokeText(str,0,0);}
@@ -1012,16 +1087,16 @@ function dieCorner(c,s) {
 function drawHome(c) {
   // The title sits over the room until the first throw.
   bx(c,26,268,348,206,22,'rgba(42,26,18,.88)','#8a6a4a',3);
-  c.font=ROUND.replace('X','17px');const ew=Math.min(300,c.measureText(EYEBROW).width+40);
+  c.font=ROUND.replace('X','17px');const ew=Math.min(330,c.measureText(SP(EYEBROW)).width+40);
   bx(c,200-ew/2,284,ew,32,16,GOLD,INK,3);
   txt(c,EYEBROW,200,300.5,17,INK,{font:ROUND,stroke:null,maxW:ew-24});
   drawTitle(c,200,362,62,312);
-  txt(c,'サイコロをつかんで、投げるだけ。',200,418,19,'#fff',{font:ROUND,sw:.28,maxW:320});
-  txt(c,'強く投げるほど、部屋がこわれる！',200,446,20,GOLD,{font:ROUND,sw:.28,maxW:320});
+  txt(c,GRAB,200,418,19,'#fff',{font:ROUND,sw:.28,maxW:320});
+  txt(c,HARDER,200,446,20,GOLD,{font:ROUND,sw:.28,maxW:320});
 }
 function drawTitle(c,x,y,size,maxW) {
   c.font=DISPLAY.replace('X',size+'px');
-  const a=TITLE[0][0], b=TITLE[1][0], ca=TITLE[0][1]?GOLD:'#fff', cb=TITLE[1][1]?GOLD:'#fff';
+  const a=SP(TITLE[0][0]), b=SP(TITLE[1][0]), ca=TITLE[0][1]?GOLD:'#fff', cb=TITLE[1][1]?GOLD:'#fff';
   let wa=c.measureText(a).width, wb=c.measureText(b).width;
   if(maxW&&wa+wb>maxW){const k=maxW/(wa+wb);size*=k;wa*=k;wb*=k;}
   const x0=x-(wa+wb)/2;
@@ -1035,7 +1110,7 @@ function drawHint(c) {
   const p=REDUCED?0:Math.sin(T*5)*2.5, y=598;
   c.beginPath();c.moveTo(188,y-17+p);c.lineTo(212,y-17+p);c.lineTo(200,y-30+p);c.closePath();c.fillStyle='rgba(20,10,6,.88)';c.fill();
   rr(c,54,y-18+p,292,36,18);c.fillStyle='rgba(20,10,6,.88)';c.fill();
-  txt(c,'サイコロをつかんで、投げる！',200,y+p,17.5,'#fff',{font:ROUND,stroke:null,maxW:270});
+  txt(c,LG('サイコロをつかんで、投げる！','주사위를 잡고 던져!','Grab the die and throw!'),200,y+p,17.5,'#fff',{font:ROUND,stroke:null,maxW:270});
 }
 function rainbow(c,x0,x1,t) { const g=c.createLinearGradient(x0,0,x1,0);for(let k=0;k<=6;k++)g.addColorStop(k/6,`hsl(${(k*60+t*200)%360},100%,66%)`);return g; }
 // The endings as a row of lamps: lit once seen, with a ring on the one just reached.
@@ -1060,14 +1135,14 @@ function drawResult(c) {
   if(t>.12) {
     const s=REDUCED?1:backOut((t-.12)/.25);
     c.save();c.translate(200,268);c.rotate(-.05);c.scale(s,s);
-    c.font=DISPLAY.replace('X','28px');const w=c.measureText(E.label).width+48;
+    c.font=DISPLAY.replace('X','28px');const w=Math.min(360,c.measureText(SP(E.label)).width+48);
     rr(c,-w/2+2,-21+4,w,42,21);c.fillStyle=INK;c.fill();
     bx(c,-w/2,-21,w,42,21,E.pill,INK,3.5);
-    txt(c,E.label,0,1,28,INK,{stroke:null});
+    txt(c,E.label,0,1,28,INK,{stroke:null,maxW:w-40});
     c.restore();
   }
   // The face, as the die and as a number.
-  txt(c,'出た目',200,308,18,'#fff',{font:ROUND,sw:.3});
+  txt(c,ROLLED,200,308,18,'#fff',{font:ROUND,sw:.3});
   c.save();c.translate(124,372);c.scale(k,k);c.rotate(-.08);
   if(cur.corner)dieCorner(c,40);else dieFace(c,42,cur.face);
   c.restore();
@@ -1075,14 +1150,15 @@ function drawResult(c) {
   txt(c,num,266,380,120,INK,{scale:k,stroke:INK,sw:.14});txt(c,num,266,372,120,fill,{scale:k,stroke:INK,sw:.1});
   if(t>.3) {
     const u=clamp((t-.3)/.6,0,1), v=Math.round(damage*(1-(1-u)**3)/1000)*1000;
-    txt(c,'被害総額',200,446,18,'#fff',{font:ROUND,sw:.3});
-    txt(c,yenText(u>=1?damage:v),200,482,44,damage?GOLD:'#8fd6a0',{sw:.16,maxW:340,scale:u>=1&&!REDUCED?1+.06*Math.max(0,1-(t-.9)*5):1});
+    txt(c,DAMAGE,200,446,18,'#fff',{font:ROUND,sw:.3});
+    txt(c,YEN(u>=1?damage:v),200,482,44,damage?GOLD:'#8fd6a0',{sw:.16,maxW:340,scale:u>=1&&!REDUCED?1+.06*Math.max(0,1-(t-.9)*5):1});
   }
   if(t>.5) {
-    txt(c,'こわした数',34,522,15,'#fff',{font:ROUND,align:'left',sw:.3});
-    txt(c,brokenIds.length+'/'+N_ITEMS,114,522,17,GOLD,{align:'left',sw:.25});
-    txt(c,'エンディング',232,522,15,'#fff',{font:ROUND,align:'left',sw:.3});
-    txt(c,endCount()+'/'+ENDINGS.length,328,522,17,GOLD,{align:'left',sw:.25});
+    c.font=ROUND.replace('X','15px');const wb=c.measureText(SP(BROKE)).width, we=c.measureText(SP(ENDS)).width;
+    txt(c,BROKE,34,522,15,'#fff',{font:ROUND,align:'left',sw:.3});
+    txt(c,brokenIds.length+'/'+N_ITEMS,KO||EN?Math.max(114,34+wb+8):114,522,17,GOLD,{align:'left',sw:.25});
+    txt(c,ENDS,232,522,15,'#fff',{font:ROUND,align:'left',sw:.3});
+    txt(c,endCount()+'/'+ENDINGS.length,KO||EN?Math.max(328,232+we+8):328,522,17,GOLD,{align:'left',sw:.25});
     drawEndings(c,32,538,42,26,cur.ending);
     if(isNew){const s=REDUCED?1:backOut((t-.5)/.25);txt(c,'NEW!',ENDINGS.indexOf(cur.ending)*42+58,537,15,'#ff5fb0',{stroke:'#fff',sw:.3,scale:s,rot:-.08});}
   }
@@ -1092,7 +1168,7 @@ function drawResult(c) {
 // coming down onto his head; while the camera is away from them it has no tail.
 const BUB={top:56,bottom:140,left:12,right:388,pad:20};
 function bubbleBox(c,b) {
-  const lines=b.text.split('|'), font=b.shout?DISPLAY:ROUND, room=BUB.right-BUB.left-2*BUB.pad;
+  const lines=SP(b.text).split('|'), font=b.shout?DISPLAY:ROUND, room=BUB.right-BUB.left-2*BUB.pad;
   let size=b.shout?23:22;
   c.font=font.replace('X',size+'px');
   let tw=Math.max(...lines.map(l=>c.measureText(l).width));
@@ -1117,13 +1193,17 @@ function drawBubble(c) {
 }
 function drawHud(c) {
   bx(c,10,8,380,40,14,'rgba(20,10,6,.72)','#8a6a4a',2.5);
-  txt(c,'被害総額',20,28.5,14,'#e6d3b3',{font:ROUND,align:'left',stroke:null});
-  const live=state==='hold'||state==='roll'||state==='done';
-  txt(c,yenText(live?Math.round(shownYen/1000)*1000:0),82,29,24,damage&&live?GOLD:'#fff',{align:'left',stroke:null,maxW:150});
-  txt(c,record.best?yenText(record.best):'-',382,29,16,'#fff',{align:'right',stroke:null,maxW:112});
-  txt(c,'最高',264,29,12,'#e6d3b3',{font:ROUND,align:'right',stroke:null});
-  if(TEST)txt(c,'テスト',200,53,10,PINK,{font:ROUND,stroke:null});
-  if(isBest&&revealT>=0&&T-revealT>.5&&T-revealT<2.8)txt(c,'最高更新！',330,246,15,GOLD,{sw:.3,rot:-.06,scale:REDUCED?1:backOut((T-revealT-.5)/.25)});
+  txt(c,DAMAGE,20,28.5,14,'#e6d3b3',{font:ROUND,align:'left',stroke:null});
+  c.font=ROUND.replace('X','14px');const hx=KO||EN?Math.max(82,20+c.measureText(SP(DAMAGE)).width+8):82;
+  const live=state==='hold'||state==='roll'||state==='done', best=record.best?YEN(record.best):'-', bl=LG('最高','최고','Best');
+  // Korean and English amounts run longer: the best gets what it needs (up to 130) and the live total the rest.
+  let bw=112, br=264, dw=150;
+  if(KO||EN){c.font=DISPLAY.replace('X','16px');bw=Math.min(130,c.measureText(SP(best)).width);br=382-bw-6;c.font=ROUND.replace('X','12px');dw=br-c.measureText(SP(bl)).width-10-hx;}
+  txt(c,YEN(live?Math.round(shownYen/1000)*1000:0),hx,29,24,damage&&live?GOLD:'#fff',{align:'left',stroke:null,maxW:dw});
+  txt(c,best,382,29,16,'#fff',{align:'right',stroke:null,maxW:bw});
+  txt(c,bl,br,29,12,'#e6d3b3',{font:ROUND,align:'right',stroke:null});
+  if(TEST)txt(c,LG('テスト','테스트','TEST'),200,53,10,PINK,{font:ROUND,stroke:null});
+  if(isBest&&revealT>=0&&T-revealT>.5&&T-revealT<2.8)txt(c,LG('最高更新！','최고 기록!','New best!'),330,246,15,GOLD,{sw:.3,rot:-.06,scale:REDUCED?1:backOut((T-revealT-.5)/.25)});
 }
 function drawParts(c) {
   for(const r of rings){const u=(T-r.born)/r.life;c.beginPath();c.arc(r.x,r.y,r.r0+(r.r1-r.r0)*(1-(1-u)**2),0,Math.PI*2);c.globalAlpha=1-u;c.lineWidth=r.w*(1-u)+1;c.strokeStyle=r.color;c.stroke();}
@@ -1139,7 +1219,7 @@ function drawParts(c) {
 function drawPops(c) {
   for(const p of pops) {
     const u=(T-p.born)/p.life, s=REDUCED?1:backOut(u*4), font=p.round?ROUND:DISPLAY;
-    c.font=font.replace('X',p.size+'px');const half=Math.min(186,c.measureText(p.text).width/2+8);
+    c.font=font.replace('X',p.size+'px');const half=Math.min(186,c.measureText(SP(p.text)).width/2+8);
     c.globalAlpha=clamp((1-u)*3,0,1);txt(c,p.text,clamp(p.x,half+6,394-half),p.y-(p.rise||0)*u,p.size,p.color,{scale:s,sw:p.round?.3:.22,font,maxW:372});
   }
   c.globalAlpha=1;
@@ -1176,9 +1256,12 @@ function frame(now) {
 /* ---------- share picture ---------- */
 // 1200x675. On the left, the room as it is now, taken from the 3D view; on the right the text. kind 'result': the
 // player's own throw (face, damage, ending). 'thumb': the title. Any ending id: that ending's link preview.
-const ASK='あなたはいくら壊す？';
+const ASK=LG('あなたはいくら壊す？','넌 얼마나 부술래?','How much will you break?');
+const GRAB=LG('サイコロをつかんで、投げるだけ。','주사위를 잡고 던지기만 하면 끝.','Grab the die. Throw it. That\'s it.');
+const HARDER=LG('強く投げるほど、部屋がこわれる！','세게 던질수록 방이 부서진다!','The harder you throw, the more breaks!');
+const ROLLED=LG('出た目','나온 숫자','You rolled'), DAMAGE=LG('被害総額','피해 총액','Damage'), BROKE=LG('こわした数','부순 개수','Broken'), ENDS=LG('エンディング','엔딩','Endings');
 async function drawShareImage(kind) {
-  const LATIN='0123456789,.!?/NEW ';
+  const LATIN=EN||KO?'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789,.:!?¥\'…/- ':'0123456789,.!?/NEW ';
   await document.fonts?.load('60px "Dela Gothic One"','全力サイコロあなたはいくら壊す？出た目被害総額万円福角'+Object.values(END).map(e=>e.label).join('')+LATIN);
   await document.fonts?.load('800 30px "M PLUS Rounded 1c"','じいちゃんちで、すごろくサイコロをつかんで投げるだけ。強くほど部屋がこわれる！出た目被害総額こわした数エンディングふったら全力そっと置いた…'+Object.values(END).map(e=>e.sub).join('')+LATIN);
   // Drawn over a few frames (big outlined text is slow to draw the first time), so the throw is read now: a new
@@ -1200,32 +1283,32 @@ async function drawShareImage(kind) {
   x.drawImage(gl,(ox+VIEW.x*scale)*kx,(oy+(VIEW.y+VIEW.h*CUT[0])*scale)*kx,VIEW.w*scale*kx,VIEW.h*(CUT[1]-CUT[0])*scale*kx,px,py,PW,PH);x.restore();
   rr(x,px,py,PW,PH,30);x.lineWidth=7;x.strokeStyle=INK;x.stroke();
   const cx=838;
-  const pill=(label,color,qx,qy,size)=>{x.save();x.translate(qx,qy);x.rotate(-.04);x.font=DISPLAY.replace('X',size+'px');const w=Math.min(600,x.measureText(label).width+size*1.5), h=size*1.5;
+  const pill=(label,color,qx,qy,size)=>{x.save();x.translate(qx,qy);x.rotate(-.04);x.font=DISPLAY.replace('X',size+'px');const w=Math.min(600,x.measureText(SP(label)).width+size*1.5), h=size*1.5;
     rr(x,-w/2+3,-h/2+7,w,h,h/2);x.fillStyle=INK;x.fill();bx(x,-w/2,-h/2,w,h,h/2,color,INK,6);txt(x,label,0,2,size,INK,{stroke:null,maxW:w-size});x.restore();};
   if(kind==='result') {
     const E=END[R.ending];
     await nextFrame();
     drawTitle(x,cx,60,46,330);
-    txt(x,'サイコロを'+R.word+'…',cx,122,30,'#fff',{font:ROUND,sw:.28,maxW:620});
+    txt(x,LG('サイコロを'+R.word+'…','주사위를 '+R.word+'…',R.word+'…'),cx,122,30,'#fff',{font:ROUND,sw:.28,maxW:620});
     await nextFrame();
     pill(E.label,E.pill,cx,196,60);
     x.save();x.translate(cx-150,330);x.rotate(-.08);if(R.corner)dieCorner(x,58);else dieFace(x,62,R.face);x.restore();
     await nextFrame();
     const num=R.corner?'？':R.face+'', fill=E.color==='rainbow'?rainbow(x,-120,120,0):'#fff';
-    txt(x,'出た目',cx-20,330,32,'#fff',{font:ROUND,sw:.28});
+    txt(x,ROLLED,cx-20,330,32,'#fff',{font:ROUND,sw:.28});
     txt(x,num,cx+130,340,170,INK,{stroke:INK,sw:.14});txt(x,num,cx+130,330,170,fill,{stroke:INK,sw:.1});
     await nextFrame();
-    txt(x,'被害総額',cx,438,32,'#fff',{font:ROUND,sw:.28});
-    txt(x,yenText(R.damage),cx,500,74,R.damage?GOLD:'#8fd6a0',{sw:.16,maxW:640});
+    txt(x,DAMAGE,cx,438,32,'#fff',{font:ROUND,sw:.28});
+    txt(x,YEN(R.damage),cx,500,74,R.damage?GOLD:'#8fd6a0',{sw:.16,maxW:640});
     await nextFrame();
-    txt(x,'こわした数 '+R.broken+'/'+N_ITEMS+'　エンディング '+R.ends+'/'+ENDINGS.length,cx,564,26,'#fff',{font:ROUND,sw:.28,maxW:620});
+    txt(x,BROKE+' '+R.broken+'/'+N_ITEMS+LG('　','   ','   ')+ENDS+' '+R.ends+'/'+ENDINGS.length,cx,564,26,'#fff',{font:ROUND,sw:.28,maxW:620});
     txt(x,ASK,cx,620,40,'#fff',{sw:.2,maxW:620});
   } else if(kind==='thumb') {
-    x.font=ROUND.replace('X','31px');const ew=x.measureText(EYEBROW).width+70;
+    x.font=ROUND.replace('X','31px');const ew=x.measureText(SP(EYEBROW)).width+70;
     bx(x,cx-ew/2,120,ew,58,29,GOLD,INK,5);txt(x,EYEBROW,cx,150,31,INK,{font:ROUND,stroke:null});
     drawTitle(x,cx,290,118,640);
-    txt(x,'サイコロをつかんで、投げるだけ。',cx,420,34,'#fff',{font:ROUND,sw:.26,maxW:620});
-    txt(x,'強く投げるほど、部屋がこわれる！',cx,474,36,GOLD,{font:ROUND,sw:.26,maxW:620});
+    txt(x,GRAB,cx,420,34,'#fff',{font:ROUND,sw:.26,maxW:620});
+    txt(x,HARDER,cx,474,36,GOLD,{font:ROUND,sw:.26,maxW:620});
   } else {
     const E=END[kind];
     drawTitle(x,cx,120,64,520);
@@ -1258,10 +1341,10 @@ async function prepareShare(g) {
   try {
     const blob=await drawShareImage('result');
     if(g!==generation||!blob)return;
-    shareFile=new File([blob],'zenryoku-saikoro.png',{type:'image/png'});
+    shareFile=new File([blob],LG('zenryoku-saikoro.png','jeollyeok-jusawi.png','dice-smash.png'),{type:'image/png'});
     // Phones that can share files: the picture is the main way to post, so its button leads.
     const sheet=canShareFile();
-    $('save').textContent=sheet?'画像でシェア':'画像を保存';
+    $('save').textContent=sheet?LG('画像でシェア','이미지로 공유','Share picture'):LG('画像を保存','이미지 저장','Save picture');
     $('save').className=sheet?'':'alt';
     $('save').style.display=TOUCH?'inline-flex':'none';
   } catch(err) { console.warn('share image',err); }
@@ -1275,15 +1358,15 @@ function download() {
 function note(text) { const el=$('tip');el.textContent=text;el.style.display='block'; }
 // On PC the picture goes to the clipboard first (⌘V / Ctrl+V into the post), falling back to a download;
 // X opens after the copy, while the page still has focus.
-if(!TOUCH)$('share').innerHTML='Xでポスト<small>画像もコピー</small>';
+if(!TOUCH)$('share').innerHTML=LG('Xでポスト<small>画像もコピー</small>','X에 올리기<small>이미지도 복사</small>','Post on X<small>Copies the picture too</small>');
 $('share').addEventListener('click',async e=>{
   if(TOUCH||!shareFile)return;
   e.preventDefault();
   const href=$('share').href, paste=/Mac/.test(navigator.platform)?'⌘V':'Ctrl+V';
   try {
     await navigator.clipboard.write([new ClipboardItem({'image/png':shareFile})]);
-    note(`リンクにカードが付きます。自分の結果の画像も付けるなら ${paste}`);
-  } catch(err) { console.warn('clipboard',err);download();note('画像を保存しました。投稿に添付してください'); }
+    note(LG(`リンクにカードが付きます。自分の結果の画像も付けるなら ${paste}`,`링크에 카드가 붙어요. 내 결과 이미지도 넣으려면 ${paste}`,`Your link comes with a preview card. Want your result's picture in the post too? Press ${paste}`));
+  } catch(err) { console.warn('clipboard',err);download();note(LG('画像を保存しました。投稿に添付してください','이미지를 저장했어요. 게시물에 첨부해 주세요','Picture saved. Attach it to your post!')); }
   window.open(href,'_blank','noopener');
 });
 $('save').addEventListener('click',e=>{
@@ -1322,7 +1405,7 @@ resize();updateScene(0,0);updateCamera(0,true);
 // What the tools read. Nothing here changes the game.
 window.__g={get state(){return state;},get die(){return die;},get bub(){return bub;},get T(){return T;},get revealT(){return revealT;},get voiceUntil(){return voiceUntil;},get voiceQueue(){return voiceQueue;},get cur(){return cur;},get style(){return style;},get brokenIds(){return brokenIds;},get damage(){return damage;},get shareText(){return shareText;},get scale(){return scale;},get ox(){return ox;},get oy(){return oy;},
   get info(){return {calls:renderer.info.render.calls,tris:renderer.info.render.triangles,pieces:pieces.length,frags:frags.length};},frames:()=>frameLog.slice(),work:()=>workLog.slice(),proj};
-if(TEST)window.__t={force:v=>{forced=v;},stage,cam:(py,pz,lz,fov)=>{CAM.pos.set(160,py,pz);CAM.look.set(160,0,lz);BASE_FOV=fov;updateCamera(0,true);},bubbleBox:b=>bubbleBox(ctx,b),SAY,BUB,ENDINGS,END};
+if(TEST)window.__t={force:v=>{forced=v;},stage,cam:(py,pz,lz,fov)=>{CAM.pos.set(160,py,pz);CAM.look.set(160,0,lz);BASE_FOV=fov;updateCamera(0,true);},bubbleBox:b=>bubbleBox(ctx,b),SAY,BUB,ENDINGS,END,ITEMS,WALL_NAME,WALL_YEN,YEN,SP,DISPLAY,ROUND,HL};
 bub={who:'g',text:LINE.intro1.text,shout:false,until:Infinity};
 requestAnimationFrame(frame);
 if(CARD_MODE) {
