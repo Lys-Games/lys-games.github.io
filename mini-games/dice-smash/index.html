@@ -76,7 +76,7 @@ const BACK={alcove:100,door:230,panel:37};
 // A thing breaks when what hits it is faster than its toughness allows (floor units per second); slower, it bounces.
 const THR=[300,460,640], WALL_THR=560;
 const ITEMS=[
-  {id:'tsubo',name:'家宝のツボ',yen:10000000,tough:0,r:17,snd:'glass',cols:['#f6f2e4','#2f5fb3','#f6f2e4']},
+  {id:'tsubo',name:'家宝のツボ',yen:10000000,tough:0,r:17,stops:true,snd:'glass',cols:['#f6f2e4','#2f5fb3','#f6f2e4']},
   {id:'bonsai',name:'盆栽',yen:1200000,tough:1,r:17,snd:'wood',cols:['#3f8f4a','#7a4a2a','#4aa457']},
   {id:'clock',name:'柱時計',yen:800000,tough:2,r:17,snd:'wood',cols:['#7a4a2a','#fff8e4','#ffc83a']},
   {id:'tansu',name:'タンス',yen:500000,tough:2,r:24,snd:'wood',cols:['#a86a3a','#8a5226','#ffc83a']},
@@ -118,7 +118,7 @@ function makeLayout(rand) {
   }
   return out;
 }
-// Moves m (the die, or a rolling だるま) by dt in small steps. m: {x,y,dx,dy,V0,D,t,r,self}. hit gets the events:
+// Moves m (the die, or a rolling だるま) by dt in small steps. m: {x,y,dx,dy,V0,D,t,r,self}; a stop ends the throw early (m.D). hit gets the events:
 // smash(o,m,v) a thing broke, bump(o,m,v) it held, launch(o,m,v,nx,ny) a だるま was sent rolling, wall(m,side,v).
 function stepMover(m,dt,objs,hit) {
   const n=Math.max(1,Math.ceil(dt*120)), h=dt/n;
@@ -135,8 +135,11 @@ function stepMover(m,dt,objs,hit) {
       if(d2>=min*min)continue;
       const d=Math.sqrt(d2)||1, nx=dx/d, ny=dy/d;
       if(!o.roller&&v>THR[o.tough]) {
-        // Through it: the mover keeps its speed and is knocked a little off its line.
         o.broken=true;
+        // The ツボ stops the die dead when it is the first thing the die breaks: the throw ends there.
+        if(o.stops&&!m.self&&!m.broke){m.broke=true;m.D=m.t;hit.smash(o,m,v);break;}
+        m.broke=true;
+        // Through it: the mover keeps its speed and is knocked a little off its line.
         const a=(hit.rand()-.5)*.6, c=Math.cos(a), sn=Math.sin(a), ex=m.dx*c-m.dy*sn, ey=m.dx*sn+m.dy*c;
         m.dx=ex;m.dy=ey;hit.smash(o,m,v);continue;
       }
@@ -777,7 +780,7 @@ function release() {
   style={S,tap,soft:!tap&&S<.2,hard:S>.7};
   let corner=!tap&&pickN(CORNER_ODDS,next32)===0, want=0;
   if(forced){want=forced.face||0;corner=!!forced.corner&&!tap;forced=null;}
-  cur={face:0,corner,want,ending:null};
+  cur={face:0,corner,want,ending:null,D:planThrow(S,tap).D};
   const plan=planThrow(S,tap), fx=b.f.x-a.f.x, fy=b.f.y-a.f.y, ang=sp>120&&Math.hypot(fx,fy)>1?Math.atan2(fy,fx):-Math.PI/2+rnd(-.5,.5);
   cur.W=tap?.3:corner?1.6:S>.45?1.05:.6;      // how long the stopped die rocks before it settles
   die.m={x:die.x,y:die.y,dx:Math.cos(ang),dy:Math.sin(ang),V0:plan.V0,D:plan.D,t:0,r:DIE_R,self:null};
@@ -931,6 +934,8 @@ function tickDie(dt) {
     if(m.t>=m.D&&d.h<=0) {
       // Stopped: it rocks towards the face (or the corner) nearest to up.
       d.mode='rock';d.rockT=RC;d.rockK=-1;d.qFrom=d.q.clone();
+      // Stopped before its time (the ツボ): what was due when it settles comes forward.
+      if(RC<cur.D){const early=cur.D-RC;for(const e of events)e.t-=early;}
       if(cur.corner){let best=null, by=-2;for(const sx of [-1,1])for(const sy of [-1,1])for(const sz of [-1,1]){const y=va.set(sx,sy,sz).normalize().applyQuaternion(d.q).y;if(y>by){by=y;best=[sx,sy,sz];}}va.set(...best).normalize().applyQuaternion(d.q);}
       else va.copy(AXES[topFace(d.q)]).applyQuaternion(d.q);
       d.rockA=va.angleTo(UP);d.rockAxis=vb.crossVectors(va,UP).lengthSq()>1e-6?vb.clone().normalize():new THREE.Vector3(1,0,0);
@@ -1405,7 +1410,7 @@ resize();updateScene(0,0);updateCamera(0,true);
 // What the tools read. Nothing here changes the game.
 window.__g={get state(){return state;},get die(){return die;},get bub(){return bub;},get T(){return T;},get revealT(){return revealT;},get voiceUntil(){return voiceUntil;},get voiceQueue(){return voiceQueue;},get cur(){return cur;},get style(){return style;},get brokenIds(){return brokenIds;},get damage(){return damage;},get shareText(){return shareText;},get scale(){return scale;},get ox(){return ox;},get oy(){return oy;},
   get info(){return {calls:renderer.info.render.calls,tris:renderer.info.render.triangles,pieces:pieces.length,frags:frags.length};},frames:()=>frameLog.slice(),work:()=>workLog.slice(),proj};
-if(TEST)window.__t={force:v=>{forced=v;},stage,cam:(py,pz,lz,fov)=>{CAM.pos.set(160,py,pz);CAM.look.set(160,0,lz);BASE_FOV=fov;updateCamera(0,true);},bubbleBox:b=>bubbleBox(ctx,b),SAY,BUB,ENDINGS,END,ITEMS,WALL_NAME,WALL_YEN,YEN,SP,DISPLAY,ROUND,HL};
+if(TEST)window.__t={proj,objs:()=>objs,force:v=>{forced=v;},stage,cam:(py,pz,lz,fov)=>{CAM.pos.set(160,py,pz);CAM.look.set(160,0,lz);BASE_FOV=fov;updateCamera(0,true);},bubbleBox:b=>bubbleBox(ctx,b),SAY,BUB,ENDINGS,END,ITEMS,WALL_NAME,WALL_YEN,YEN,SP,DISPLAY,ROUND,HL};
 bub={who:'g',text:LINE.intro1.text,shout:false,until:Infinity};
 requestAnimationFrame(frame);
 if(CARD_MODE) {
