@@ -1,0 +1,1260 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>サイコロ、たたきつけろ！</title>
+<meta name="description" content="画面をこすって、連打して、パワーをためろ。サイコロを真下にたたきつけたら、あとは見ているだけ。どこまで落ちるかは、あなたしだい。止まったところで、やっと出目がわかります。その出目、割に合う？無料ミニゲーム。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="サイコロ、たたきつけろ！">
+<meta property="og:description" content="サイコロを全力でたたきつけると、どうなる？その出目、割に合う？">
+<meta property="og:url" content="https://lys-games.github.io/mini-games/dice-core/">
+<meta property="og:image" content="https://lys-games.github.io/mini-games/dice-core/thumb.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lys-games.github.io/mini-games/dice-core/thumb.jpg">
+<meta name="theme-color" content="#1d1535">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d1535;--red:#f0503f;--gold:#ffc83a;--cream:#fff8e4;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--toolbar:calc(16vh + var(--safe-bottom))}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-synthesis:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8fd3ff;color:#fff}
+body{font-family:"M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif;font-size:16px;font-weight:800;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#cv{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+.ui-box{position:fixed;top:var(--safe-top);bottom:var(--toolbar);left:50%;width:min(420px,100%);transform:translateX(-50%);pointer-events:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.d{font-family:"Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif;font-weight:400}
+.st{-webkit-text-stroke:.3em var(--ink);paint-order:stroke fill}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;flex-direction:column;min-height:44px;text-decoration:none;font:inherit;font-size:20px;font-weight:800;color:#fff;background:var(--red);border:3px solid var(--ink);border-radius:16px;padding:10px 14px;box-shadow:0 4px 0 var(--ink);cursor:pointer;pointer-events:auto;touch-action:manipulation}
+button:active,.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:focus-visible,.btn:focus-visible,a:focus-visible{outline:4px solid var(--gold);outline-offset:4px}
+.alt{background:var(--ink);color:#fff;border-color:#6f62a8;box-shadow:0 4px 0 #120c24}
+.gold{background:var(--gold);color:var(--ink)}
+.panel{position:absolute;left:8px;right:8px;bottom:0;text-align:center}
+#go{font-size:24px;min-width:250px;min-height:54px;padding:6px 16px;background:var(--gold);color:var(--ink)}
+.credit{font-size:12px;font-weight:700;line-height:1.5;text-align:center;margin:8px 0 0;pointer-events:auto;color:#fff;text-shadow:0 1px 0 var(--ink),0 -1px 0 var(--ink),1px 0 0 var(--ink),-1px 0 0 var(--ink)}
+.credit a{color:inherit}
+.voice-credit{font-size:10px;line-height:1.5;text-align:center;margin-top:2px;color:#fff;text-shadow:0 1px 0 var(--ink),0 -1px 0 var(--ink),1px 0 0 var(--ink),-1px 0 0 var(--ink)}
+.actions{display:flex;justify-content:center;gap:6px}
+.actions .btn,.actions button{font-size:15px;white-space:nowrap;flex:1;padding:5px 3px;min-height:48px;border-radius:12px}
+.actions small{font-size:11px;font-weight:700;line-height:1.3}
+#ask .actions button{font-size:18px;min-height:54px}
+#ask .q{font-size:24px;line-height:1.2;margin:0 0 8px}
+#save{display:none}
+#tip{display:none;margin:6px 0 0;padding:6px;font-size:13px;font-weight:800;line-height:1.4;background:var(--cream);color:var(--ink);border-radius:10px}
+#result .credit{margin-top:6px;font-size:11px}
+/* Top band: power, time and the gauge while charging, depth and the power left while falling; the title at home;
+   the ending and the number at the end. */
+#hud{position:absolute;left:10px;right:10px;top:8px}
+#depth{font-size:27px;line-height:1.15;text-align:left}
+#time{position:absolute;right:0;top:3px;font-size:21px}
+#zone{font-size:21px;line-height:1.3;text-align:left;color:var(--gold);transform-origin:0 50%}
+#zone.pop{animation:stamp .32s cubic-bezier(.2,1.7,.4,1)}
+@keyframes stamp{0%{transform:scale(1.9)}100%{transform:scale(1)}}
+#gauge{position:relative;height:24px;margin-top:4px;border:3px solid var(--ink);border-radius:10px;background:#3a2f5e;overflow:hidden}
+#gauge i{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#ffc83a,#ff8a3a 60%,#f0503f)}
+#gauge.max i{animation:maxb .12s linear infinite alternate}
+@keyframes maxb{to{filter:brightness(1.7)}}
+#clock{height:9px;margin:4px 30% 0;border:3px solid var(--ink);border-radius:6px;background:#3a2f5e;overflow:hidden}
+#clock i{display:block;height:100%;transform-origin:50% 50%;background:#fff}
+#count{position:absolute;left:0;right:0;top:54%;text-align:center;font-size:150px;line-height:1;color:var(--gold);-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill;filter:drop-shadow(0 7px 0 var(--ink))}
+#count.pop{animation:pop .3s cubic-bezier(.2,1.6,.4,1)}
+#gauge b{position:absolute;inset:0;font-size:13px;line-height:18px;text-align:center;color:#fff;text-shadow:0 1px 0 var(--ink),0 -1px 0 var(--ink),1px 0 0 var(--ink),-1px 0 0 var(--ink)}
+#title{position:absolute;left:0;right:0;top:10px;text-align:center}
+#title .eb{display:inline-block;font-size:15px;line-height:1.3;color:var(--ink);background:var(--gold);border:3px solid var(--ink);border-radius:99px;padding:2px 14px}
+#title h1{margin:6px 0 0;font-size:min(50px,12.6vw);white-space:nowrap;line-height:1.12;transform:rotate(-2deg);-webkit-text-stroke:.24em var(--ink);paint-order:stroke fill;filter:drop-shadow(0 5px 0 var(--ink))}
+#title .g{color:var(--gold)}
+#verdict{position:absolute;left:0;right:0;top:6px;text-align:center}
+#vpill{display:inline-block;font-size:22px;line-height:1.25;color:var(--ink);background:var(--gold);border:3px solid var(--ink);border-radius:99px;padding:1px 18px;box-shadow:0 3px 0 var(--ink)}
+#vnum{line-height:.98;margin-top:2px;white-space:nowrap}
+#vnum small{font-size:24px;margin-right:10px;vertical-align:.9em;-webkit-text-stroke:.3em var(--ink);paint-order:stroke fill}
+#vnum span{display:inline-block;font-size:min(84px,10.6vh);-webkit-text-stroke:.2em var(--ink);paint-order:stroke fill;filter:drop-shadow(0 5px 0 var(--ink));animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+#vsub{font-size:17px;line-height:1.3;margin-top:2px}
+@keyframes pop{0%{transform:scale(.2)}100%{transform:scale(1)}}
+/* Speech bubbles: the die's sits just above it, the Earth's beside its face in the band above the buttons. Body and
+   tail are one SVG path with one stroke (drawBub), painted by ::before over the bubble box plus a 20px margin, so the
+   tail is part of the outline at any size. --tail picks the side: b (bottom, centred) or l (left, 27px from the
+   bottom edge, or from the top edge with --tail-from:top). The transparent border keeps the text box unchanged. */
+.bub{position:absolute;isolation:isolate;color:var(--ink);border:4px solid transparent;padding:7px 15px;font-size:21px;font-weight:800;line-height:1.28;white-space:nowrap;text-align:center}
+.bub::before{content:"";position:absolute;inset:-24px;z-index:-1;background:var(--shape) 0 0/100% 100% no-repeat}
+#kbub{--tail:b;position:fixed;left:50%;transform:translateX(-50%);z-index:3;pointer-events:none}
+#erow{position:absolute;left:8px;right:8px;height:66px}
+#erow.top{top:124px;bottom:auto!important}
+#erow.top #ebub{--tail-from:top;top:0;bottom:auto}
+#eface{position:absolute;left:0;bottom:0;width:66px;height:66px;overflow:visible}
+#ebub{--tail:l;left:84px;bottom:6px;text-align:left}
+#eface .f,#eface .halo{display:none}
+#eface.calm .calm,#eface.ouch .ouch,#eface.panic .panic,#eface.happy .happy,#eface.ghost .ghost,#eface.ghost .halo{display:block}
+#eface.ghost .body{opacity:.62}
+#eface.ghost{animation:float 2.4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-5px)}}
+#hint{position:absolute;left:0;right:0;bottom:18px;text-align:center;font-size:27px;line-height:1.25}
+#hint.mash{font-size:46px;color:var(--gold);animation:beat .28s ease-in-out infinite alternate}
+@keyframes beat{to{transform:scale(1.12)}}
+#chips{display:flex;gap:3px;margin:0 0 6px}
+#chips span{flex:1;font-size:12px;line-height:20px;border:2px solid var(--ink);border-radius:8px;background:#3a2f5e;color:#9d94bd;white-space:nowrap;overflow:hidden}
+#chips .on{background:var(--cream);color:var(--ink)}
+#chips .now{background:var(--gold);color:var(--ink)}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:5}
+.ring{position:fixed;left:0;top:0;width:70px;height:70px;margin:-35px 0 0 -35px;border:6px solid var(--gold);border-radius:50%;box-shadow:0 0 0 3px var(--ink),inset 0 0 0 3px var(--ink);opacity:0;pointer-events:none;z-index:4}
+.ring.go{animation:ring .32s ease-out}
+@keyframes ring{0%{opacity:.95;transform:translate(var(--x),var(--y)) scale(.4)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.25)}}
+#paused{position:fixed;inset:0;display:grid;place-items:center;background:var(--ink);z-index:20;color:#fff;font-size:24px;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+/* Korean (?hl=ko): the web fonts have no Hangul, so Hangul falls back to a heavy local system face. */
+@font-face{font-family:"KoDisplay";src:local("AppleSDGothicNeo-Heavy"),local("Apple SD Gothic Neo Heavy"),local("AppleSDGothicNeo-ExtraBold"),local("Malgun Gothic Bold"),local("MalgunGothicBold"),local("NotoSansKR-Black"),local("Noto Sans KR Black"),local("NotoSansCJKkr-Black"),local("Noto Sans CJK KR Black");unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7FF}
+html:lang(ko) body{font-family:"M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;word-break:keep-all}
+html:lang(ko) .d{font-family:"Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="ビルのいちばん上の部屋のテーブルに、サイコロがひとつ。3秒のあいだ画面をこすったり連打したりしてパワーをためると、サイコロが真下にたたきつけられ、床をぶちぬいて下へ下へ落ちていく。止まったところで1から6の目が出る。"></canvas>
+<div id="flash"></div>
+<div id="kbub" class="bub" hidden></div>
+<div id="ui" class="ui-box">
+  <div id="title"><span class="eb">全力でふると、どうなる？</span><h1 class="d"><span class="g">サイコロ、</span><br>たたきつけろ！</h1></div>
+  <div id="hud" hidden><div id="depth" class="d st"></div><div id="time" class="d st"></div><div id="zone" class="d st"></div><div id="gauge"><i></i><b>パワー</b></div><div id="clock"><i></i></div></div>
+  <div id="count" class="d" hidden></div>
+  <div id="verdict" hidden><div id="vpill" class="d"></div><div id="vnum" class="d"><small>出目</small><span></span></div><div id="vsub" class="st"></div></div>
+  <div id="erow" hidden>
+    <svg id="eface" class="calm" viewBox="0 0 66 66" aria-hidden="true">
+      <defs><clipPath id="ec"><circle cx="33" cy="36" r="25"/></clipPath></defs>
+      <ellipse class="halo" cx="33" cy="6" rx="15" ry="4.5" fill="none" stroke="#ffd84a" stroke-width="3.5"/>
+      <g class="body"><circle cx="33" cy="36" r="27" fill="#1d1535"/><circle cx="33" cy="36" r="24" fill="#3d8bea"/><g clip-path="url(#ec)" fill="#5fd08a"><path d="M8 26q8-14 20-8q6 7-5 11q-9 8-15-3z"/><path d="M40 50q9-8 18-1q-2 12-13 12z"/><path d="M46 14q8-2 12 6q-6 4-12-6z"/></g></g>
+      <g class="f calm" fill="#1d1535"><circle cx="24" cy="35" r="3.2"/><circle cx="42" cy="35" r="3.2"/><path d="M27 44q6 5 12 0" fill="none" stroke="#1d1535" stroke-width="3" stroke-linecap="round"/></g>
+      <g class="f ouch" fill="none" stroke="#1d1535" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 31l7 4l-7 4"/><path d="M46 31l-7 4l7 4"/><path d="M27 47q3-4 6 0q3 4 6 0"/></g>
+      <g class="f panic"><circle cx="23" cy="34" r="6.5" fill="#fff" stroke="#1d1535" stroke-width="2.5"/><circle cx="43" cy="34" r="6.5" fill="#fff" stroke="#1d1535" stroke-width="2.5"/><circle cx="23" cy="34" r="2" fill="#1d1535"/><circle cx="43" cy="34" r="2" fill="#1d1535"/><ellipse cx="33" cy="49" rx="5" ry="6" fill="#1d1535"/><path d="M56 14q5 8 0 11q-5-3 0-11z" fill="#bfe9ff" stroke="#1d1535" stroke-width="2"/></g>
+      <g class="f happy" fill="none" stroke="#1d1535" stroke-width="3" stroke-linecap="round"><path d="M19 36q5-6 10 0"/><path d="M37 36q5-6 10 0"/><path d="M26 43q7 9 14 0z" fill="#f0503f"/><circle cx="17" cy="43" r="3.5" fill="#ff9db0" stroke="none"/><circle cx="49" cy="43" r="3.5" fill="#ff9db0" stroke="none"/></g>
+      <g class="f ghost" fill="none" stroke="#1d1535" stroke-width="3" stroke-linecap="round"><path d="M19 35h9"/><path d="M38 35h9"/><path d="M28 46h10"/></g>
+    </svg>
+    <div id="ebub" class="bub" hidden></div>
+  </div>
+  <div id="hint" class="d st" hidden></div>
+  <h1 class="sr">サイコロ、たたきつけろ！ 全力でふると、どうなる？</h1>
+  <section id="home" class="panel"><button id="go">はじめる</button><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=dice-core" target="_blank" rel="noopener">『Gopher It』Steamで発売中</a></div><div class="voice-credit">音声 VOICEVOX:ずんだもん　VOICEVOX:九州そら</div></section>
+  <section id="ask" class="panel" aria-label="質問" hidden><p class="q d st">これ、割に合った？</p><div class="actions"><button id="yes" class="gold">割に合った！</button><button id="no" class="alt">合わなかった…</button></div></section>
+  <section id="result" class="panel" aria-label="結果" hidden><div id="chips" aria-label="見つけたエンディング"></div><div class="actions"><button id="again" class="gold">もう一回</button><a id="share" class="btn alt" target="_blank" rel="noopener">Xでポスト</a><button id="save" class="alt">画像を保存</button></div><p id="tip" role="status"></p><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=dice-core" target="_blank" rel="noopener">『Gopher It』Steamで発売中</a></div><div class="voice-credit">音声 VOICEVOX:ずんだもん　VOICEVOX:九州そら</div></section>
+</div>
+<div id="paused" hidden>ひと休み中</div>
+<script type="module">
+import * as THREE from './three.module.min.js';
+/* CORE-MATH-BEGIN */
+// Plain functions shared with tools/check.js: no DOM, no three.js. The die is an honest d6; how deep it goes is a
+// separate matter of power (P, 0 to 1), and all of it is charged before the throw: rubbing and tapping both add to
+// it and nothing takes it back. Once the die is on its way the player only watches. NEED[b] is the power barrier b
+// takes to break (0 the table, 1 to 12 the floors of cells 0 to 11, 13 the core).
+const GEOM={P:4,TH:.5,TABLE_H:1.15,R:.36,CORE_P:7,CORE_R:1.6,LIFT:1.5};
+const TUNE={CHARGE:3,COUNT:.6,FULL:{touch:58,desk:32},RUB:.107,RATE:.4,BURST:.12,IDLE:.8,MAXHOLD:.3,WIND:.3,
+  NEED:[.06,.10,.14,.18,.23,.31,.36,.41,.46,.56,.66,.75,.85,.94],
+  V:[13,13,13,13,13,10.5,10.5,10.5,10.5,8.5,8.5,8.5,8.5,3.2],HIT:[.04,.04,.04,.04,.05,.07,.07,.07,.08,.11,.11,.12,.13,0],SOFT_V:5};
+function pick(n,next32) { const lim=4294967296-4294967296%n;let r;do{r=next32()>>>0;}while(r>=lim);return r%n; }
+// Where the die's centre is when it touches each barrier.
+function barriers() {
+  const y=[-GEOM.P+GEOM.TH+GEOM.TABLE_H+GEOM.R];
+  for(let i=0;i<12;i++)y.push(-(i+1)*GEOM.P+GEOM.TH+GEOM.R);
+  y.push(-12*GEOM.P-GEOM.CORE_P+.3+2*GEOM.CORE_R+GEOM.R);
+  return y;
+}
+// Charging. A tap is worth 1/FULL.touch of the gauge on a touch screen and 1/FULL.desk with a mouse or the keyboard
+// (clicking is slower than two thumbs), and a screen height of rubbing RUB on both. The bucket lets at most RATE a
+// second through (BURST at once), so a shaken mouse fills no faster than the fastest thumbs.
+function chargeStep(c,taps,rub,dt,full=TUNE.FULL.touch) {
+  c.bucket=Math.min(TUNE.BURST,c.bucket+TUNE.RATE*dt);
+  const gain=Math.min(taps/full+rub*TUNE.RUB,c.bucket,1-c.P);
+  c.bucket-=gain;c.P=gain>0&&c.P+gain>.9995?1:c.P+gain;return gain;
+}
+// The barrier that holds for a power (14: none, the core gives way).
+const stopOf=P=>{for(let b=0;b<14;b++)if(P<TUNE.NEED[b])return b;return 14;};
+// The die falls fast through the building, slower and heavier the deeper it is, loses pace on its last two barriers,
+// and takes the last stretch to a core it will break in slow motion.
+const speedOf=(bar,stop)=>stop===0?TUNE.SOFT_V:bar===13?(stop===14?TUNE.V[13]:6):TUNE.V[bar]*(bar===stop?.6:bar===stop-1?.8:1);
+// The ending a stop at each barrier gives (a stop at barrier b leaves the die in cell b-1).
+const ZONE=['peace','nbr','nbr','nbr','nbr','train','find','find','find','onsen','erupt','erupt','erupt','erupt'];
+// A whole fall for a power: {stop, time from the slam to the stop or to the core giving way}.
+function simulate(P) {
+  const Y=barriers(), stop=stopOf(P), dt=1/240;
+  let y=Y[0]+GEOM.LIFT*(.35+.65*P), t=stop?TUNE.WIND:0, bar=0;
+  for(;;) {
+    t+=dt;y-=speedOf(bar,stop)*dt;
+    if(y<=Y[bar]) {
+      if(bar===stop)return {stop,time:t};
+      if(bar===13)return {stop:14,time:t};
+      t+=TUNE.HIT[bar];y=Y[bar];bar++;
+    }
+  }
+}
+/* CORE-MATH-END */
+
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
+const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
+const ease=t=>t*t*(3-2*t);
+/* ---------- language ---------- */
+// ?hl=ja or ?hl=ko picks the language; without it Korean browsers get Korean and everyone else Japanese. コロ and the
+// Earth keep their Japanese voices in both; only the text changes.
+const HL=(()=>{const q=new URLSearchParams(location.search).get('hl');if(q==='ja'||q==='ko')return q;return /^ko/i.test(navigator.language||'')?'ko':'ja';})();
+const KO=HL==='ko';
+const LG=(ja,ko)=>KO?ko:ja;
+const URL_PUBLIC='https://lys-games.github.io/mini-games/dice-core/';
+const HASHTAG=LG('#サイコロたたきつけろ','#주사위내리꽂아라');
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TOUCH=matchMedia('(pointer: coarse)').matches;
+const INK='#1d1535', GOLD='#ffc83a', RED='#f0503f', CREAM='#fff8e4';
+const query=new URLSearchParams(location.search), CARD_MODE=query.has('card'), TEST=query.has('test');
+const DISPLAY=KO?'X "Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'X "Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+const ROUND=KO?'800 X "M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'800 X "M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+const SEC=LG('秒','초'), POWER=LG('パワー','파워'), UNDER=LG('地下','지하');
+// The title in two parts (gold, then white), and the line above it.
+const TITLE=LG(['サイコロ、','たたきつけろ！'],['주사위,','내리꽂아라!']);
+const EYEBROW=LG('全力でふると、どうなる？','있는 힘껏 던지면 어떻게 될까?');
+const WORTH=LG('その出目、割に合う？','그 숫자, 남는 장사야?');
+if(KO) {
+  document.documentElement.lang='ko';document.title=TITLE.join(' ');
+  document.querySelector('meta[name=description]').content='화면을 문지르고 연타해서 파워를 모아라. 주사위를 바로 아래로 내리꽂고 나면 지켜보기만 하면 된다. 어디까지 떨어질지는 당신에게 달렸다. 멈춘 곳에서야 숫자가 나온다. 그 숫자, 남는 장사야? 무료 미니게임.';
+  document.getElementById('cv').setAttribute('aria-label','빌딩 꼭대기 방의 테이블 위에 주사위 하나. 3초 동안 화면을 문지르거나 연타해서 파워를 모으면 주사위가 바로 아래로 내리꽂혀 바닥을 뚫고 아래로 아래로 떨어진다. 멈춘 곳에서 1부터 6 중 하나가 나온다.');
+  const t=document.getElementById('title');t.querySelector('.eb').textContent=EYEBROW;t.querySelector('h1').innerHTML=`<span class="g">${TITLE[0]}</span><br>${TITLE[1]}`;
+  document.querySelector('h1.sr').textContent=TITLE.join(' ')+' '+EYEBROW;
+  document.querySelector('#vnum small').textContent='숫자';
+  document.getElementById('go').textContent='시작!';
+  document.getElementById('ask').setAttribute('aria-label','질문');
+  document.querySelector('#ask .q').textContent='이거, 남는 장사였어?';
+  document.getElementById('yes').textContent='남는 장사였어!';document.getElementById('no').textContent='손해였어…';
+  document.getElementById('result').setAttribute('aria-label','결과');document.getElementById('chips').setAttribute('aria-label','찾은 엔딩');
+  document.getElementById('again').textContent='한 번 더';document.getElementById('share').textContent='X에 올리기';document.getElementById('save').textContent='이미지 저장';
+  document.getElementById('paused').textContent='잠깐 쉬는 중';
+  const steam=`<a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=dice-core_ko" target="_blank" rel="noopener">『Gopher It』 Steam에서 판매 중</a>`;
+  for(const el of document.querySelectorAll('.credit'))el.innerHTML='제작 '+steam;
+  for(const el of document.querySelectorAll('.voice-credit'))el.textContent=el.textContent.replace('音声','음성');
+}
+
+/* ---------- the layers ---------- */
+// Thirteen cells from the top-floor room down to the core. depth is the real-ish depth in metres at the cell's floor
+// (for the last one, at the core itself).
+const CELLS=[
+  {name:'自分の部屋',depth:3,wall:'#f6e7c8',slab:'#c99a66',wing:'#8fd3ff',sky:1},
+  {name:'下の階',depth:6,wall:'#bfe6f2',slab:'#c99a66',wing:'#8fd3ff',sky:1},
+  {name:'その下の階',depth:9,wall:'#cfe8b8',slab:'#c99a66',wing:'#8fd3ff',sky:1},
+  {name:'1階 ラーメン屋',depth:12,wall:'#f0c088',slab:'#9aa0a8',wing:'#8fd3ff',sky:1},
+  {name:'地下鉄',depth:18,wall:'#5a6070',slab:'#3f4450',wing:'#6b4a34'},
+  {name:'土の中',depth:40,wall:'#8a5a3a',slab:'#6f452b',wing:'#7a4d30'},
+  {name:'化石の層',depth:250,wall:'#a8793f',slab:'#8a5f2f',wing:'#94682f'},
+  {name:'宝石の層',depth:900,wall:'#4a5068',slab:'#3a3f55',wing:'#40455c'},
+  {name:'温泉',depth:1500,wall:'#6f8296',slab:'#566779',wing:'#5d6f82'},
+  {name:'マグマ',depth:30000,wall:'#4a1f16',slab:'#2a100c',wing:'#38160f'},
+  {name:'マントル',depth:1000000,wall:'#c8401c',slab:'#8f2410',wing:'#a83214',glow:1},
+  {name:'外核',depth:5100000,wall:'#f08a1c',slab:'#d06410',wing:'#dc7614',glow:1},
+  {name:'コア',depth:6371000,wall:'#ffb63a',slab:'#f5a52a',wing:'#f5a52a',glow:1},
+];
+const CELL_KO=['내 방','아래층','그 아래층','1층 라멘집','지하철','땅속','화석층','보석층','온천','마그마','맨틀','외핵','핵'];
+if(KO)CELLS.forEach((c,i)=>{c.name=CELL_KO[i];});
+const CORE_DEPTH=CELLS[12].depth;
+const ENDS={
+  peace:{name:'平和',chip:'平和',pill:'#8be0a8',face:'happy'},
+  nbr:{name:'ご近所トラブル',chip:'近所',pill:CREAM,face:'ouch'},
+  train:{name:'地下鉄ストップ',chip:'電車',pill:CREAM,face:'ouch'},
+  find:{name:'大発見',chip:'発見',pill:'#9fe3ff',face:'ouch'},
+  onsen:{name:'温泉わいた',chip:'温泉',pill:'#9fe3ff',face:'happy'},
+  erupt:{name:'大噴火',chip:'噴火',pill:'#ff9f5a',face:'panic'},
+  boom:{name:'地球爆発',chip:'爆発',pill:RED,face:'ghost'},
+  pierce:{name:'地球貫通',chip:'貫通',pill:GOLD,face:'panic'},
+};
+const END_KO={peace:['평화','평화'],nbr:['층간 소음','이웃'],train:['지하철 운행 중단','지하철'],find:['대발견','발견'],onsen:['온천이 솟았다','온천'],erupt:['대분화','분화'],boom:['지구 폭발','폭발'],pierce:['지구 관통','관통']};
+if(KO)for(const id in ENDS)[ENDS[id].name,ENDS[id].chip]=END_KO[id];
+const END_IDS=Object.keys(ENDS);
+// Card pages (card/e<k>.html, card/ko/) are numbered by the ending; each card shows that ending's name.
+const CARD_ID=id=>'e'+(END_IDS.indexOf(id)+1);
+const JACKPOT=16;   // one core hit in sixteen goes straight through instead
+
+/* ---------- lines ---------- */
+// who: k is コロ (the die), e is the Earth. v: a voice with no bubble. | is a line break in the bubble.
+const SAY = [
+{"id":"intro1","who":"k","mood":"scared","text":"や、やさしく投げてね？"},
+{"id":"intro2","who":"e","mood":"calm","text":"わたしは|関係ないよね？"},
+{"id":"ch0","who":"k","mood":"scared","text":"ちょ、ためすぎ！"},
+{"id":"ch1","who":"k","mood":"scared","text":"そんなにためる！？"},
+{"id":"ch2","who":"k","mood":"scared","text":"あつい、あつい！"},
+{"id":"mx0","who":"e","mood":"calm","text":"いやな予感…"},
+{"id":"mx1","who":"e","mood":"calm","text":"え、なにその力"},
+{"id":"yell0","who":"k","mood":"hot","text":"うわああああ！","v":true},
+{"id":"yell1","who":"k","mood":"hot","text":"ぎゃあああ！","v":true},
+{"id":"b0","who":"k","mood":"scared","text":"床！床ぬけた！"},
+{"id":"b1","who":"k","mood":"scared","text":"下の階の人、ごめん！"},
+{"id":"s0","who":"e","mood":"calm","text":"いたっ。|なにか刺さった？"},
+{"id":"s1","who":"e","mood":"calm","text":"ん？ちくっとした"},
+{"id":"d0","who":"k","mood":"scared","text":"どこまで行くの！？"},
+{"id":"d1","who":"k","mood":"scared","text":"もうやめよう？ね？"},
+{"id":"c0","who":"e","mood":"hot","text":"コアだけは、|やめて！"},
+{"id":"c1","who":"k","mood":"scared","text":"この先はマズいって！"},
+{"id":"c2","who":"e","mood":"hot","text":"止まって！|おねがい！"},
+{"id":"hit","who":"e","mood":"hot","text":"あっ","v":true},
+{"id":"n1","who":"k","mood":"tired","text":"いち。","v":true},
+{"id":"n2","who":"k","mood":"calm","text":"に。","v":true},
+{"id":"n3","who":"k","mood":"calm","text":"さん。","v":true},
+{"id":"n4","who":"k","mood":"calm","text":"よん。","v":true},
+{"id":"n5","who":"k","mood":"calm","text":"ご。","v":true},
+{"id":"n6","who":"k","mood":"joy","text":"ろく！","v":true},
+{"id":"r_peace_k","who":"k","mood":"calm","text":"え、それだけ？"},
+{"id":"r_peace_e","who":"e","mood":"sweet","text":"ありがとう。|平和がいちばん"},
+{"id":"r_nbr_k","who":"k","mood":"scared","text":"下の階の人、|すごい見てる…"},
+{"id":"r_nbr_e","who":"e","mood":"calm","text":"あーあ、|怒られるよ"},
+{"id":"r_train_k","who":"k","mood":"scared","text":"電車、止めちゃった…"},
+{"id":"r_train_e","who":"e","mood":"calm","text":"通勤の人たち、|かわいそう"},
+{"id":"r_find_k","who":"k","mood":"joy","text":"大発見！|…ってことにしよう"},
+{"id":"r_find_e","who":"e","mood":"calm","text":"それ、わたしの|宝物なんだけど"},
+{"id":"r_onsen_k","who":"k","mood":"joy","text":"温泉、掘り当てた！"},
+{"id":"r_onsen_e","who":"e","mood":"sweet","text":"あ〜、いいお湯。|これはアリ"},
+{"id":"r_erupt_k","who":"k","mood":"tired","text":"ぼく、こげてる…"},
+{"id":"r_erupt_e","who":"e","mood":"hot","text":"熱が出てきた|んだけど！"},
+{"id":"r_boom_lo","who":"k","mood":"tired","text":"地球とひきかえに、|これ…"},
+{"id":"r_boom_mid","who":"k","mood":"tired","text":"…地球、|なくなっちゃった"},
+{"id":"r_boom_hi","who":"k","mood":"joy","text":"出た！|…だれに見せるの？"},
+{"id":"r_pierce_k","who":"k","mood":"joy","text":"反対側まで|来ちゃった！"},
+{"id":"r_pierce_e","who":"e","mood":"hot","text":"スースーする…"},
+{"id":"askg","who":"e","mood":"whisper","text":"…で、割に合った？"},
+{"id":"askl","who":"e","mood":"hot","text":"で、割に合ったの？"},
+{"id":"yesg","who":"e","mood":"whisper","text":"…そう。|よかったね"},
+{"id":"nog","who":"e","mood":"whisper","text":"だよね。|返して、わたし"},
+{"id":"yesl","who":"e","mood":"hot","text":"へえ、|そうなんだ"},
+{"id":"nol","who":"e","mood":"calm","text":"でしょ？|反省して"}
+];
+// Bubble text for the same lines by id (?hl=ko); the voices stay the Japanese recordings, and the lines with no
+// bubble (the yells, the number calls, the Earth's 「あっ」) are never written.
+const SAY_KO={
+  intro1:'사, 살살 던질 거지?',intro2:'나는|상관없는 거지?',
+  ch0:'잠깐, 너무 모으잖아!',ch1:'그렇게나 모아!?',ch2:'뜨거워, 뜨거워!',mx0:'불길한 예감이…',mx1:'어, 뭐야 그 힘',
+  b0:'바닥! 바닥 뚫렸어!',b1:'아랫집, 미안해!',s0:'아얏.|뭐가 박혔나?',s1:'응? 따끔했는데',
+  d0:'어디까지 가는 거야!?',d1:'이제 그만하자? 응?',c0:'핵만은|건드리지 마!',c1:'더 가면 큰일 나!',c2:'멈춰!|제발!',
+  r_peace_k:'어, 이게 끝이야?',r_peace_e:'고마워.|평화가 최고야',
+  r_nbr_k:'아랫집 사람이|엄청 쳐다봐…',r_nbr_e:'아이고,|혼나겠다',
+  r_train_k:'지하철을 세워 버렸어…',r_train_e:'출근길 사람들,|불쌍해',
+  r_find_k:'대발견!|…이라고 해 두자',r_find_e:'그거, 내|보물인데',
+  r_onsen_k:'온천이 솟았어!',r_onsen_e:'아~ 물 좋다.|이건 인정',
+  r_erupt_k:'나, 다 그을렸어…',r_erupt_e:'열이|나잖아!',
+  r_boom_lo:'지구랑 맞바꾼 게|이거…',r_boom_mid:'…지구가|없어져 버렸어',r_boom_hi:'나왔다!|…누구한테 자랑하지?',
+  r_pierce_k:'반대편까지|와 버렸어!',r_pierce_e:'바람이 숭숭 들어와…',
+  askg:'…그래서,|남는 장사였어?',askl:'그래서,|남는 장사였어?',
+  yesg:'…그래.|잘됐네',nog:'그치?|나 돌려내',yesl:'흐음,|그렇구나',nol:'그렇지?|반성해'
+};
+if(KO)for(const l of SAY)if(!l.v)l.text=SAY_KO[l.id];
+const LINE=Object.fromEntries(SAY.map(l=>[l.id,l]));
+const group=p=>SAY.filter(l=>l.id.startsWith(p)&&/^\d$/.test(l.id.slice(p.length))).map(l=>l.id);
+
+/* ---------- record ---------- */
+// Kept in this browser only: throws, the endings found and the fastest explosion. Test and card pages never touch it.
+const KEEP=!CARD_MODE&&!TEST;
+const record={n:0,best:0,seen:{}};
+try{if(KEEP){const r=JSON.parse(localStorage.getItem('dicecore.v1')||'null');if(r){record.n=Math.max(0,r.n|0);record.best=+r.best||0;for(const id of END_IDS)if(r.seen&&r.seen[id])record.seen[id]=1;}}}catch(_){}
+const saveRecord=()=>{if(KEEP)try{localStorage.setItem('dicecore.v1',JSON.stringify(record));}catch(_){}};
+const seenCount=()=>END_IDS.filter(id=>record.seen[id]).length;
+
+/* ---------- audio ---------- */
+// Optional files: a missing or undecodable recording is skipped silently, and its bubble still shows.
+const AUDIO_NAMES=['k_select_003','k_bong_001','k_confirmation_001','k_maximize_003','k_impactWood_heavy_000','k_impactPunch_heavy_000',...SAY.map(l=>'v_'+l.id)];
+const rawAudio={}, buffers={};
+// BUILD goes up whenever a sound changes but keeps its file name, or phones keep the old one.
+const BUILD=3;
+for(const name of AUDIO_NAMES)rawAudio[name]=fetch('sfx/'+name+'.mp3?v='+BUILD).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+let ac=null, master=null, noise=null, wind=null;
+function initAudio() {
+  try {
+    if(ac){if(ac.state!=='running')ac.resume().catch(()=>{});return;}
+    const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+    ac=new Ctx();master=ac.createGain();master.gain.value=.8;master.connect(ac.destination);
+    for(const name of AUDIO_NAMES)rawAudio[name].then(async b=>{if(b)try{buffers[name]=await ac.decodeAudioData(b);}catch(_){}});
+    const len=ac.sampleRate, d=(noise=ac.createBuffer(1,len,ac.sampleRate)).getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+    ac.resume().catch(()=>{});
+  } catch(_) {}
+}
+function play(name,volume=1,rate=1,delay=0) {
+  if(!ac||!buffers[name])return null;
+  try {
+    const source=ac.createBufferSource(), gain=ac.createGain();source.buffer=buffers[name];source.playbackRate.value=rate;gain.gain.value=volume;
+    source.connect(gain);gain.connect(master);source.start(ac.currentTime+delay);return source;
+  } catch(_) { return null; }
+}
+function tone(type,f0,f1,s,vol=.2,delay=0) {
+  if(!ac)return;
+  try {
+    const t=ac.currentTime+delay, o=ac.createOscillator(), g=ac.createGain();
+    o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+s);
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+s);
+    o.connect(g);g.connect(master);o.start(t);o.stop(t+s+.02);
+  } catch(_) {}
+}
+function hiss(f0,f1,s,vol,q=1.2,delay=0,type='bandpass') {
+  if(!ac||!noise)return;
+  try {
+    const t=ac.currentTime+delay, src=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain();
+    src.buffer=noise;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+s);
+    g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol,t+Math.min(.02,s/3));g.gain.exponentialRampToValueAtTime(.001,t+s);
+    src.connect(f);f.connect(g);g.connect(master);src.start(t,Math.random()*.5);src.stop(t+s+.02);
+  } catch(_) {}
+}
+const HZ=n=>440*2**((n-69)/12);
+function arp(notes,step,vol=.14,type='triangle',len=.22,delay=0) { notes.forEach((n,k)=>tone(type,HZ(n),HZ(n),len,vol,delay+k*step)); }
+const bell=()=>{tone('sine',1320,1310,1.8,.22);tone('sine',2650,2630,1.1,.07);};   // チーン
+const vibrate=ms=>{try{navigator.vibrate?.(ms);}catch(_){}};
+// The rush of air while falling: one looping noise whose level and colour follow the speed.
+function windStart() {
+  if(!ac||!noise||wind)return;
+  try {
+    const src=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain();
+    src.buffer=noise;src.loop=true;f.type='bandpass';f.Q.value=.7;f.frequency.value=500;g.gain.value=0;
+    src.connect(f);f.connect(g);g.connect(master);src.start();wind={src,f,g};
+  } catch(_) {}
+}
+function windSet(k) { if(wind)try{wind.g.gain.setTargetAtTime(.05+.2*k,ac.currentTime,.05);wind.f.frequency.setTargetAtTime(400+1500*k,ac.currentTime,.05);}catch(_){} }
+function windStop() { if(wind){try{wind.g.gain.setTargetAtTime(0,ac.currentTime,.04);wind.src.stop(ac.currentTime+.3);}catch(_){}wind=null;} }
+// A barrier giving way: wood for the building, heavier and lower the deeper it is, with a note that climbs.
+function smashSound(bar) {
+  if(bar<=3){play('k_impactWood_heavy_000',.9,rnd(.8,1));hiss(2600,500,.16,.3,1);}
+  else {play('k_impactPunch_heavy_000',.9,clamp(1.05-bar*.035,.55,1));hiss(1400,200,.22,.4,.8);tone('sine',130,38,.22,.5);}
+  tone('triangle',HZ(45+bar*2),HZ(45+bar*2),.12,.1);
+}
+const bonkSound=()=>{play('k_impactWood_heavy_000',.7,1.5);tone('sine',300,180,.1,.2);};
+function boomSound() {
+  hiss(1800,50,2.6,.95,.4,0,'lowpass');tone('sine',95,22,2.4,.8);tone('sawtooth',64,20,1.5,.28);
+  for(let k=0;k<7;k++)hiss(rnd(1500,4000),600,.18,.25,2,rnd(.1,1.6));
+}
+
+/* ---------- voices ---------- */
+// One voice at a time: a line never cuts another. Queued lines wait their turn and are dropped once stale.
+// Time here is the game clock T, which stops while the page is hidden.
+let T=0, voiceUntil=0, voiceQueue=[], generation=0;
+// A bubble's outline: a rounded box and its tail as one closed path, stroked once. Measured on the stroke's centre line
+// (2px inside the box edge); where the tail's base falls on a rounded corner, it starts on that corner's arc.
+const BUB_R=20, TAIL_D=15, TAIL_HB=13, TAIL_FROM_EDGE=27, BUB_M=20;
+function bubPath(w,h,side,fromTop) {
+  const L=BUB_M+2, T=BUB_M+2, R=BUB_M+w-2, B=BUB_M+h-2, r=Math.min(BUB_R,(B-T)/2,(R-L)/2), f=v=>+v.toFixed(2);
+  const A=(x,y)=>`A${f(r)} ${f(r)} 0 0 1 ${f(x)} ${f(y)}`;
+  // Where a line across the side at offset u (from the side's start corner) meets the outline: on the arc near either end.
+  const along=(u,len)=>{const a=Math.min(u,len-u);return a>=r?0:r-Math.sqrt(r*r-(r-a)*(r-a));};
+  let d=`M${f(L+r)} ${T}H${f(R-r)}${A(R,T+r)}V${f(B-r)}`;
+  if(side==='b'){
+    const len=R-L, c=len/2, hb=Math.min(TAIL_HB,c-2), u1=c+hb, u0=c-hb;
+    d+=(u1>len-r?A(L+u1,B-along(u1,len)):A(R-r,B)+`H${f(L+u1)}`)+`L${f(L+c)} ${f(B+TAIL_D)}L${f(L+u0)} ${f(B-along(u0,len))}`;
+    d+=(u0<r?A(L,B-r):`H${f(L+r)}`+A(L,B-r))+`V${f(T+r)}`;
+  } else {
+    d+=A(R-r,B)+`H${f(L+r)}`;
+    const len=B-T, hb=Math.min(TAIL_HB,len/2-2), c=Math.min(Math.max(fromTop?TAIL_FROM_EDGE-2:len-(TAIL_FROM_EDGE-2),hb+2),len-hb-2);
+    const u1=c+hb, u0=c-hb;   // offsets from the top
+    d+=(u1>len-r?A(L+along(u1,len),T+u1):A(L,B-r)+`V${f(T+u1)}`)+`L${f(L-TAIL_D)} ${f(T+c)}L${f(L+along(u0,len))} ${f(T+u0)}`;
+    d+=u0<r?'':`V${f(T+r)}`;
+  }
+  return d+A(L+r,T)+'Z';
+}
+function drawBub(el,w,h) {
+  if(!w||!h)return;
+  const cs=getComputedStyle(el), side=cs.getPropertyValue('--tail').trim(), fromTop=cs.getPropertyValue('--tail-from').trim()==='top';
+  const key=`${w}|${h}|${side}|${fromTop}`;if(el._bubKey===key)return;el._bubKey=key;
+  const W=w+2*BUB_M, H=h+2*BUB_M, ink=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><path d="${bubPath(w,h,side,fromTop)}" fill="#fff" stroke="${ink}" stroke-width="4" stroke-linejoin="miter" stroke-miterlimit="6"/></svg>`;
+  el.style.setProperty('--shape',`url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+}
+const bubs={k:{el:$('kbub'),until:0},e:{el:$('ebub'),until:0}};
+// Redrawn whenever a bubble's size changes (new text, fonts loading) and when the Earth's moves above or below.
+const bubSize=new ResizeObserver(es=>{for(const e of es){const b=e.borderBoxSize?.[0];e.target._bubSz=b?[b.inlineSize,b.blockSize]:[e.target.offsetWidth,e.target.offsetHeight];drawBub(e.target,...e.target._bubSz);}});
+for(const b of Object.values(bubs))bubSize.observe(b.el);
+new MutationObserver(()=>{const el=bubs.e.el;if(el._bubSz)drawBub(el,...el._bubSz);}).observe($('erow'),{attributes:true,attributeFilter:['class']});
+const lastSaid={};
+const estimate=text=>clamp(.35+.11*text.replace('|','').length,.6,2.2);
+function speak(who,id) {
+  const l=LINE[id], name='v_'+id, s=buffers[name]?.duration??estimate(l.text);
+  play(name,1);
+  if(!l.v){const b=bubs[who];b.el.innerHTML=l.text.replace('|','<br>');b.el.hidden=false;b.until=T+Math.max(1.5,s+.6);}
+  voiceUntil=T+s+.1;
+  window.__marks?.push([`say:${id}:${who}:${s.toFixed(3)}`,Date.now()]);   // the promo recording's log; absent otherwise
+  return s;
+}
+function say(id,{queue=false,ttl=2.5}={}) {
+  const who=LINE[id].who;
+  if(T<voiceUntil){if(queue)voiceQueue.push({who,id,g:generation,exp:T+ttl});return false;}
+  speak(who,id);return true;
+}
+function pumpVoice() {
+  while(voiceQueue.length&&T>=voiceUntil){const q=voiceQueue.shift();if(q.g===generation&&q.exp>=T)speak(q.who,q.id);}
+  for(const b of Object.values(bubs))if(!b.el.hidden&&T>=b.until)b.el.hidden=true;
+}
+function hush() { voiceQueue=[];for(const b of Object.values(bubs)){b.el.hidden=true;b.until=0;} }
+function pickId(prefix) {
+  const ids=group(prefix), options=ids.length>1?ids.filter(id=>id!==lastSaid[prefix]):ids;
+  return lastSaid[prefix]=options[Math.floor(Math.random()*options.length)];
+}
+const face=mood=>{$('eface').setAttribute('class',mood);};
+
+/* ---------- scene ---------- */
+const cv=$('cv');
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+const scene=new THREE.Scene();scene.background=new THREE.Color(CELLS[0].wing);
+const camera=new THREE.PerspectiveCamera(36,1,.5,400);
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a8070,2.1));
+const sun=new THREE.DirectionalLight(0xffffff,1.9);sun.position.set(3,7,9);scene.add(sun);
+const V3=THREE.Vector3, W=4.2, DZ=2.6, HW=.85, P=GEOM.P, TH=GEOM.TH, R=GEOM.R, SPY=400;
+const BARY=barriers(), REST=BARY[0];
+const mats=new Map();
+const mat=(c,kind)=>{const key=c+kind;if(!mats.has(key))mats.set(key,kind==='b'?new THREE.MeshBasicMaterial({color:c}):new THREE.MeshLambertMaterial({color:c,flatShading:kind==='f'}));return mats.get(key);};
+const glass=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false});
+const G_BOX=new THREE.BoxGeometry(1,1,1), G_SPH=new THREE.SphereGeometry(.5,14,10), G_CYL=new THREE.CylinderGeometry(.5,.5,1,14), G_CONE=new THREE.ConeGeometry(.5,1,10), G_ICO=new THREE.IcosahedronGeometry(.5,0);
+const put=(g,geo,m,sx,sy,sz,x,y,z)=>{const o=new THREE.Mesh(geo,typeof m==='string'?mat(m):m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);g.add(o);return o;};
+const box=(g,w,h,d,c,x,y,z)=>put(g,G_BOX,c,w,h,d,x,y,z);
+const sph=(g,r,c,x,y,z)=>put(g,G_SPH,c,r*2,r*2,r*2,x,y,z);
+const cyl=(g,r,h,c,x,y,z)=>put(g,G_CYL,c,r*2,h,r*2,x,y,z);
+const cone=(g,r,h,c,x,y,z)=>put(g,G_CONE,c,r*2,h,r*2,x,y,z);
+const world=new THREE.Group();scene.add(world);
+const cellGroups=[], slabs=[], anims=[], BACK=-DZ/2;
+let tableG, train, bathHead, cat, chef, mole, monkey, coreBall, coreFace, coreGlow, geyser, lava;
+function person(g,x,z,shirt,hair='#3a2a20') {
+  const p=new THREE.Group();p.position.set(x,0,z);g.add(p);
+  box(p,.5,.62,.34,shirt,0,.31,0);sph(p,.25,'#f6c9a0',0,.86,0);box(p,.44,.16,.44,hair,0,1.04,-.02);
+  box(p,.05,.05,.03,INK,-.09,.88,.24);box(p,.05,.05,.03,INK,.09,.88,.24);
+  return p;
+}
+// What stands in each cell, on its floor (y = 0 is the floor's top). The middle stays clear: the die comes through.
+const PROPS=[
+  f=>{   // the top-floor room: the table the die starts on
+    tableG=new THREE.Group();f.add(tableG);
+    box(tableG,1.8,.12,1.15,'#a86a3c',0,GEOM.TABLE_H-.06,0);
+    for(const sx of [-1,1])for(const sz of [-1,1])box(tableG,.1,GEOM.TABLE_H-.12,.1,'#8a5430',sx*.78,(GEOM.TABLE_H-.12)/2,sz*.45);
+    box(f,1.1,1,.08,'#ffffff',-1.3,2.3,BACK+.04);box(f,.94,.84,.1,'#bfe9ff',-1.3,2.3,BACK+.05);box(f,.05,.84,.12,'#ffffff',-1.3,2.3,BACK+.05);
+    box(f,.8,1.9,.4,'#8a5430',1.6,.95,-.95);
+    ['#f0503f','#3d8bea','#ffc83a','#5fd08a'].forEach((c,k)=>box(f,.62,.26,.34,c,1.6,.28+.44*k,-.9));
+    cyl(f,.2,.32,'#d9764a',-1.65,.16,-.9);sph(f,.38,'#4fb86a',-1.65,.66,-.9);sph(f,.26,'#5fd08a',-1.5,.95,-.9);
+    box(f,.55,.1,.55,'#e0503f',-1.35,.05,.45);box(f,.55,.1,.55,'#3d8bea',1.35,.05,.45);
+    box(f,.03,.5,.03,INK,1.1,3.25,-.5);cyl(f,.3,.2,'#ffd84a',1.1,2.95,-.5);
+  },
+  f=>{   // someone in the bath
+    for(let k=0;k<5;k++)box(f,.03,3.5,.02,'#9fd0e0',-1.7+k*.85,1.75,BACK+.01);
+    box(f,1.5,.75,1.2,'#ffffff',1.2,.375,.1);box(f,1.3,.1,1,'#7fd0f0',1.2,.72,.1);
+    bathHead=new THREE.Group();bathHead.position.set(1.2,.78,.1);f.add(bathHead);
+    sph(bathHead,.27,'#f6c9a0',0,.2,0);box(bathHead,.4,.1,.3,'#ffffff',0,.5,0);box(bathHead,.05,.05,.03,INK,-.1,.24,.26);box(bathHead,.05,.05,.03,INK,.1,.24,.26);
+    sph(f,.13,'#ffd84a',.75,.85,.3);sph(f,.09,'#ffd84a',.75,1,.34);box(f,.07,.04,.06,'#ff8a3a',.75,.98,.44);
+    box(f,.06,2.4,.06,'#c8d0d8',-1.6,1.2,-.9);box(f,.3,.12,.2,'#c8d0d8',-1.48,2.4,-.9);
+    box(f,.8,.06,.5,'#ff9db0',-1.2,.03,.4);cyl(f,.16,.3,'#b98a5a',-1.5,.15,-.2);
+  },
+  f=>{   // a cat on the sofa
+    box(f,1.5,.45,.8,'#3aa6a0',-1.2,.3,-.5);box(f,1.5,.7,.22,'#2f8f8a',-1.2,.7,-.85);box(f,.2,.6,.8,'#2f8f8a',-1.95,.45,-.5);
+    cat=new THREE.Group();cat.position.set(-1.1,.52,-.4);f.add(cat);
+    box(cat,.5,.26,.3,'#f0a04a',0,.13,0);box(cat,.28,.26,.28,'#f0a04a',.3,.3,0);cone(cat,.06,.14,'#f0a04a',.22,.5,0);cone(cat,.06,.14,'#f0a04a',.38,.5,0);
+    box(cat,.3,.07,.07,'#f0a04a',-.36,.26,0);box(cat,.04,.04,.03,INK,.24,.33,.15);box(cat,.04,.04,.03,INK,.36,.33,.15);
+    box(f,.9,.4,.4,'#8a5430',1.4,.2,-.8);box(f,1.1,.7,.1,INK,1.4,.8,-.8);box(f,.96,.56,.02,'#7fd0f0',1.4,.8,-.74);
+    box(f,1.3,.04,.9,'#f0d090',1.2,.02,.3);
+    box(f,.6,.75,.06,'#ffffff',-.2,2.3,BACK+.04);box(f,.5,.65,.02,'#ff9db0',-.2,2.3,BACK+.08);
+  },
+  f=>{   // the ramen shop on the ground floor
+    box(f,1.6,.95,.6,'#a86a3c',-1.2,.475,-.3);box(f,1.7,.08,.7,'#c99a66',-1.2,.97,-.3);
+    for(const x of [-1.6,-1])  {cyl(f,.2,.14,'#ffffff',x,1.08,-.25);cyl(f,.17,.02,'#e8a040',x,1.16,-.25);}
+    for(const x of [-1.7,-1.1]){cyl(f,.17,.08,RED,x,.6,.55);cyl(f,.04,.56,'#55555f',x,.28,.55);}
+    chef=person(f,-1.3,-.95,'#ffffff');chef.position.y=.25;cyl(chef,.2,.26,'#ffffff',0,1.22,0);
+    sph(f,.3,RED,1.5,2.5,.3);cyl(f,.14,.08,INK,1.5,2.82,.3);cyl(f,.14,.08,INK,1.5,2.18,.3);box(f,.03,.5,.03,INK,1.5,3.1,.3);
+    for(let k=0;k<4;k++)box(f,.52,.7,.04,'#27408b',-1.75+k*.56,3.05,1.1);
+    box(f,.9,1.4,.4,'#c8d0d8',1.5,.7,-.9);box(f,.76,.5,.02,'#7fd0f0',1.5,1,-.69);
+  },
+  f=>{   // the subway
+    for(const z of [-.35,.45])box(f,W,.08,.08,'#c8d0d8',0,.04,z);
+    for(let k=0;k<7;k++)box(f,.2,.04,1.2,'#6b4a34',-1.8+k*.6,.02,.05);
+    for(const x of [-1.4,1.4])box(f,.9,.08,.2,'#fffbe0',x,3.4,-.6).material=mat('#fffbe0','b');
+    train=new THREE.Group();train.position.set(-9,0,.05);f.add(train);
+    box(train,5.2,1.7,1.25,'#d8dde3',0,1.05,0);box(train,5.22,.28,1.27,'#5fd08a',0,.75,0);box(train,5.22,.1,1.27,INK,0,.2,0);
+    for(let k=0;k<5;k++)box(train,.7,.6,1.28,'#2a3350',-2.05+k*1.02,1.4,0);
+    box(train,.06,.5,.9,'#ffe98a',2.6,1.4,0).material=mat('#ffe98a','b');
+    box(f,.7,.3,.06,'#27408b',-1.5,2.4,BACK+.04);box(f,.5,.12,.02,'#ffffff',-1.5,2.4,BACK+.08);
+  },
+  f=>{   // a mole at home in the soil
+    for(const [x,y,r] of [[-1.5,2.6,.2],[1.2,2.9,.16],[.4,1.2,.14],[-.6,2,.12],[1.7,1.5,.2]])sph(f,r,'#6f6a66',x,y,BACK+.05);
+    for(const x of [-1.2,.9])box(f,.06,1.1,.06,'#5a3a22',x,2.95,-.6).rotation.z=x*.25;
+    mole=new THREE.Group();mole.position.set(1.25,0,-.2);f.add(mole);
+    put(mole,G_SPH,'#4a3528',.7,.8,.6,0,.4,0);sph(mole,.09,'#ff9db0',0,.5,.3);put(mole,G_SPH,'#ffd84a',.56,.3,.5,0,.76,0);
+    box(mole,.3,.07,.04,INK,0,.6,.27);box(mole,.14,.1,.2,'#ff9db0',-.34,.2,.2);box(mole,.14,.1,.2,'#ff9db0',.34,.2,.2);
+    box(f,.6,.4,.5,'#8a5430',-1.4,.2,-.4);box(f,.5,.05,.4,'#f0d090',-1.4,.42,-.4);box(f,.06,.8,.06,'#8a5430',-.75,.4,-.8);box(f,.3,.2,.04,'#c8d0d8',-.75,.85,-.8);
+    for(let k=0;k<4;k++)sph(f,.07,'#ff9db0',-.3+k*.11,.3+Math.sin(k)*.05+2.2,BACK+.1);
+  },
+  f=>{   // a dinosaur in the wall
+    const b='#f3ead2', z=BACK+.08, s=new THREE.Group();s.position.set(.1,1.9,z);s.rotation.z=.12;f.add(s);
+    for(let k=0;k<9;k++)box(s,.2,.16,.08,b,-1.3+k*.3,.25-Math.abs(k-4)*.03,0);
+    for(let k=0;k<5;k++)box(s,.07,.62-.06*Math.abs(k-2),.06,b,-.7+k*.3,-.22,0);
+    box(s,.6,.42,.1,b,1.6,.42,0);box(s,.5,.12,.1,b,1.68,.1,0);box(s,.12,.12,.12,'#a8793f',1.62,.5,.02);
+    for(let k=0;k<4;k++)box(s,.07,.12,.08,b,1.5+k*.12,.2,.02);
+    for(let k=0;k<5;k++)box(s,.2-.025*k,.12-.015*k,.08,b,-1.6-k*.22,.2-k*.1,0);
+    for(const x of [-.9,.5]){box(s,.09,.6,.07,b,x,-.75,0);box(s,.26,.09,.07,b,x+.08,-1.05,0);}
+    put(f,G_ICO,'#f3ead2',.5,.4,.3,-1.5,.2,-.5);put(f,G_ICO,'#8a5f2f',.6,.4,.5,1.5,.2,-.3);
+  },
+  f=>{   // gems
+    for(const [x,y,z,c,k] of [[-1.5,.3,-.3,'#5fe0e6',.5],[-1.1,.2,.3,'#ff7ad0',.34],[1.4,.35,-.5,'#b98aff',.6],[1.75,.2,.2,'#5fe0e6',.3],[1.2,.2,.5,'#ffd84a',.3],[-1.7,2.4,BACK+.1,'#ff7ad0',.4],[1.3,2.7,BACK+.1,'#5fe0e6',.5],[.2,1.6,BACK+.1,'#ffd84a',.3]])
+      {const o=put(f,G_ICO,mat(c,'f'),k,k*1.6,k,x,y,z);o.rotation.set(.3,x,.4);}
+    for(const [x,h] of [[-1.3,.9],[-.4,.5],[.7,.7],[1.6,1.1]])cone(f,.2,h,'#3a3f55',x,3.5-h/2,-.7).rotation.z=Math.PI;
+    for(let k=0;k<5;k++)box(f,.3,.07,.03,'#ffd84a',-1.2+k*.5,1+.25*Math.sin(k*2),BACK+.03).rotation.z=.4;
+  },
+  f=>{   // the hot spring
+    put(f,G_BOX,glass('#6fd6f5',.72),W,.4,DZ,0,.2,0);
+    monkey=new THREE.Group();monkey.position.set(-1.3,.3,0);f.add(monkey);
+    sph(monkey,.3,'#9a6a44',0,.3,0);put(monkey,G_SPH,'#ffb0a0',.38,.34,.2,0,.28,.2);box(monkey,.05,.05,.03,INK,-.08,.34,.3);box(monkey,.05,.05,.03,INK,.08,.34,.3);
+    box(monkey,.34,.1,.26,'#ffffff',0,.62,0);sph(monkey,.1,'#9a6a44',-.3,.34,0);sph(monkey,.1,'#9a6a44',.3,.34,0);
+    cyl(f,.2,.24,'#c99a66',1.4,.5,.3);for(const [x,z,r] of [[1.6,-.7,.5],[-1.8,-.8,.45],[1.9,.6,.3]])put(f,G_ICO,mat('#566779','f'),r*2,r*1.4,r*2,x,.3,z);
+    box(f,.06,1,.06,'#8a5430',1.2,.9,-1);box(f,.7,.44,.06,'#c99a66',1.2,1.5,-1);
+    for(const dx of [-.16,0,.16])box(f,.04,.2,.02,RED,1.2+dx,1.56,-.96);box(f,.4,.05,.02,RED,1.2,1.4,-.96);
+    const st=[];for(let k=0;k<6;k++)st.push(put(f,G_SPH,glass('#ffffff',.5),.4,.4,.4,-1.6+k*.65,1,-.3+.3*Math.sin(k*3)));
+    anims.push([8,t=>st.forEach((o,k)=>{const u=(t*.35+k*.37)%1;o.position.y=.5+u*2.6;o.scale.setScalar(.25+.5*u);o.material.opacity=.55*(1-u);})]);
+    geyser=put(f,G_CYL,glass('#8fe6ff',.8),1.3,1,1.3,0,0,0);geyser.visible=false;
+  },
+  f=>{   // magma
+    put(f,G_BOX,mat('#ff7a1c','b'),W,.3,DZ,0,.15,0);
+    for(const [x,z,h] of [[-1.6,-.6,1.6],[1.5,-.8,2.2],[1.8,.4,1]])put(f,G_ICO,mat('#2a100c','f'),.9,h,.9,x,h/2,z);
+    const bl=[];for(let k=0;k<5;k++)bl.push(sph(f,.16+.05*k,mat('#ffd84a','b'),-1.7+k*.85,.3,.2*Math.sin(k*4)));
+    anims.push([9,t=>bl.forEach((o,k)=>{const u=(t*.8+k*.23)%1;o.position.y=.25+.5*Math.sin(u*Math.PI);o.scale.setScalar((.3+.1*k)*(1-.5*u));})]);
+    for(const [x,y] of [[-1.2,2.4],[.9,1.7],[1.6,2.9],[-.3,3]])box(f,.7,.1,.03,mat('#ff7a1c','b'),x,y,BACK+.02).rotation.z=x;
+  },
+  f=>{   // the mantle
+    const bl=[];for(let k=0;k<7;k++)bl.push(put(f,G_SPH,mat(k%2?'#ff8a3a':'#e05a1c','b'),1,.5,.3,-1.8+k*.6,.5+k*.4,BACK+.2));
+    anims.push([10,t=>bl.forEach((o,k)=>{o.position.x=-1.8+((k*.6+t*.5*(1+k%3*.3))%3.8);})]);
+  },
+  f=>{   // the outer core
+    const bl=[];for(let k=0;k<7;k++)bl.push(put(f,G_SPH,mat(k%2?'#ffe27a':'#ffb63a','b'),1.3,.36,.3,-1.8+k*.6,.4+k*.42,BACK+.2));
+    anims.push([11,t=>bl.forEach((o,k)=>{o.position.x=1.9-((k*.6+t*.9*(1+k%3*.3))%3.8);})]);
+  },
+];
+function faceTexture(kind) {
+  const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+  x.strokeStyle=INK;x.fillStyle=INK;x.lineWidth=13;x.lineCap='round';
+  if(kind==='sleep'){for(const ex of [78,178]){x.beginPath();x.arc(ex,112,26,.15*Math.PI,.85*Math.PI);x.stroke();}x.beginPath();x.arc(128,166,12,0,Math.PI*2);x.fill();}
+  else {for(const ex of [76,180]){x.fillStyle='#fff';x.beginPath();x.arc(ex,104,36,0,Math.PI*2);x.fill();x.stroke();x.fillStyle=INK;x.beginPath();x.arc(ex,104,9,0,Math.PI*2);x.fill();}x.beginPath();x.ellipse(128,190,26,34,0,0,Math.PI*2);x.fill();}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+const TEX_SLEEP=faceTexture('sleep'), TEX_SHOCK=faceTexture('shock');
+function buildWorld() {
+  box(world,W+.6,.4,DZ+.3,'#c2543f',0,.2,0);box(world,.08,1.3,.08,'#55555f',1.3,1,0);box(world,.5,.06,.06,'#55555f',1.3,1.4,0);
+  for(let i=0;i<13;i++) {
+    const c=CELLS[i], g=new THREE.Group(), h=i===12?GEOM.CORE_P:P, k=c.glow?'b':'';
+    g.position.y=-i*P;world.add(g);cellGroups.push(g);
+    box(g,W,h,.2,c.wall,0,-h/2,BACK-.1).material=mat(c.wall,k);
+    for(const s of [-1,1])box(g,.2,h,DZ,c.wall,s*(W/2+.1),-h/2,0).material=mat(shade(c.wall,.86),k);
+    box(g,90,h,.2,c.wing,0,-h/2,BACK-.5).material=mat(c.wing,c.sky||c.glow?'b':'');
+    if(!c.sky)for(const s of [-1,1])box(g,40,h,DZ+.3,c.wing,s*(W/2+.2+20),-h/2,0).material=mat(c.wing,c.glow?'b':'');
+    if(i<12) {
+      const y=-P+TH/2, side=(W/2-HW);
+      for(const s of [-1,1])box(g,side,TH,DZ,c.slab,s*(HW+side/2),y,0).material=mat(c.slab,k);
+      const mid=box(g,HW*2,TH,DZ,c.slab,0,y,0);mid.material=mat(c.slab,k);slabs.push(mid);
+      const f=new THREE.Group();f.position.y=-P+TH;g.add(f);PROPS[i](f);
+    } else {
+      box(g,W,.4,DZ,c.slab,0,-h+.2,0).material=mat(c.slab,'b');
+      const cy=-h+.3+GEOM.CORE_R;
+      coreGlow=put(g,G_SPH,glass('#fff6c0',.35),3.9,3.9,3.9,0,cy,0);
+      coreBall=put(g,new THREE.SphereGeometry(.5,24,16),mat('#fff3a0','b'),GEOM.CORE_R*2,GEOM.CORE_R*2,GEOM.CORE_R*2,0,cy,0);
+      coreFace=new THREE.Mesh(new THREE.PlaneGeometry(2.1,2.1),new THREE.MeshBasicMaterial({map:TEX_SLEEP,transparent:true,depthWrite:false}));
+      coreFace.position.set(0,cy+.55,GEOM.CORE_R+.05);coreFace.rotation.x=-.45;g.add(coreFace);
+    }
+  }
+  lava=put(world,G_BOX,mat('#ff7a1c','b'),W-.02,1,DZ-.04,0,0,0);lava.visible=false;
+}
+function shade(hex,k) { const c=new THREE.Color(hex);return '#'+c.multiplyScalar(k).getHexString(); }
+
+/* ---------- the die ---------- */
+// A plain d6, opposite faces summing to 7, the 1 in red. FACES is the number on each box face (+x -x +y -y +z -z).
+const FACES=[3,4,1,6,2,5];
+const AXIS={3:new V3(1,0,0),4:new V3(-1,0,0),1:new V3(0,1,0),6:new V3(0,-1,0),2:new V3(0,0,1),5:new V3(0,0,-1)};
+const PIPS={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]};
+function drawFace(x,n,s) {   // one face of the die on a 2D context, s wide, centred on the origin
+  const r=s*.18;x.fillStyle='#fffdf2';x.strokeStyle=INK;x.lineWidth=s*.07;
+  x.beginPath();x.roundRect(-s/2+s*.035,-s/2+s*.035,s*.93,s*.93,r);x.fill();x.stroke();
+  for(const [px,py] of PIPS[n]){x.fillStyle=n===1?RED:INK;x.beginPath();x.arc(px*s*.25,py*s*.25,n===1?s*.17:s*.09,0,Math.PI*2);x.fill();}
+}
+function pipTexture(n) {
+  const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
+  x.fillStyle=INK;x.fillRect(0,0,128,128);x.translate(64,64);drawFace(x,n,128);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;
+}
+const die=new THREE.Group();scene.add(die);
+const dieBody=new THREE.Mesh(G_BOX,FACES.map(n=>new THREE.MeshLambertMaterial({map:pipTexture(n)})));
+dieBody.scale.setScalar(R*2);die.add(dieBody);
+const dieEdge=new THREE.Mesh(G_BOX,new THREE.MeshBasicMaterial({color:INK,side:THREE.BackSide}));dieEdge.scale.setScalar(R*2*1.1);die.add(dieEdge);
+const spin=new V3(), qTarget=new THREE.Quaternion(), qTmp=new THREE.Quaternion(), vTmp=new V3();
+function faceTo(n,dir,roll) { qTarget.setFromUnitVectors(AXIS[n],dir);qTmp.setFromAxisAngle(dir,roll);qTarget.premultiply(qTmp); }
+
+/* ---------- debris ---------- */
+const MAX_BITS=REDUCED?50:170;
+const bits=new THREE.InstancedMesh(G_BOX,new THREE.MeshLambertMaterial(),MAX_BITS);bits.frustumCulled=false;scene.add(bits);
+const bit=Array.from({length:MAX_BITS},()=>({p:new V3(),v:new V3(),r:new THREE.Euler(),w:new V3(),s:0,life:0,g:18}));
+const dummy=new THREE.Object3D(), colTmp=new THREE.Color();
+let bitNext=0;
+function burst(x,y,z,n,color,speed=4,up=0,g=18,size=.26,life=1.1) {
+  for(let k=0,m=REDUCED?Math.ceil(n/3):n;k<m;k++) {
+    const i=bitNext=(bitNext+1)%MAX_BITS, b=bit[i];
+    b.p.set(x+rnd(-HW,HW),y+rnd(-.15,.15),z+rnd(-.8,.8));b.v.set(rnd(-1,1)*speed,up+rnd(-1,.6)*speed,rnd(-.4,1)*speed*.6);
+    b.w.set(rnd(-9,9),rnd(-9,9),rnd(-9,9));b.s=rnd(.5,1.2)*size;b.life=rnd(.7,1)*life;b.g=g;
+    bits.setColorAt(i,colTmp.set(color).offsetHSL(0,0,rnd(-.06,.06)));
+  }
+  bits.instanceColor.needsUpdate=true;
+}
+function tickBits(dt) {
+  for(let i=0;i<MAX_BITS;i++) {
+    const b=bit[i];
+    if(b.life>0){b.life-=dt;b.v.y-=b.g*dt;b.p.addScaledVector(b.v,dt);b.r.x+=b.w.x*dt;b.r.y+=b.w.y*dt;b.r.z+=b.w.z*dt;
+      dummy.position.copy(b.p);dummy.rotation.copy(b.r);dummy.scale.setScalar(b.s*Math.min(1,b.life*5));}
+    else dummy.scale.setScalar(0);
+    dummy.updateMatrix();bits.setMatrixAt(i,dummy.matrix);
+  }
+  bits.instanceMatrix.needsUpdate=true;
+}
+for(let i=0;i<MAX_BITS;i++)bits.setColorAt(i,colTmp.set('#fff'));
+// Streaks of air beside the die while it falls.
+const streaks=[];
+for(let k=0;k<14;k++){const s=put(scene,G_BOX,glass('#ffffff',.5),.05,1.6,.05,0,0,0);s.userData={x:rnd(-2.6,2.6),z:rnd(-.6,1.4),o:rnd(12)};s.visible=false;streaks.push(s);}
+
+/* ---------- rings of light ---------- */
+// Rings that face the camera: they close in on the die while it charges and burst out of every barrier it breaks.
+const pulses=Array.from({length:8},()=>{const m=put(scene,new THREE.RingGeometry(.86,1,40),new THREE.MeshBasicMaterial({color:'#fff',transparent:true,opacity:0,depthWrite:false,depthTest:false,side:THREE.DoubleSide}),1,1,1,0,0,0);m.visible=false;m.renderOrder=5;return m;});
+let pulseNext=0;
+function pulse(x,y,z,color,r0,r1,dur,op=.9) {
+  const m=pulses[pulseNext=(pulseNext+1)%pulses.length];
+  m.position.set(x,y,z);m.material.color.set(color);m.userData={t:T,d:dur,r0,r1:REDUCED?Math.min(r1,r0+1):r1,op};m.visible=true;
+}
+function tickPulses() {
+  for(const m of pulses)if(m.visible) {
+    const d=m.userData, u=(T-d.t)/d.d;
+    if(u>=1){m.visible=false;continue;}
+    m.scale.setScalar(lerp(d.r0,d.r1,1-(1-u)*(1-u)));m.material.opacity=d.op*(1-u*u);m.quaternion.copy(camera.quaternion);
+  }
+}
+
+/* ---------- space ---------- */
+const space=new THREE.Group();space.position.y=SPY;space.visible=false;scene.add(space);
+let earth, earthFace, earthHole, ring, chunks=[];
+function buildSpace() {
+  const n=420, pos=new Float32Array(n*3);
+  for(let i=0;i<n;i++){const v=new V3().randomDirection().multiplyScalar(rnd(60,110));if(v.z>20)v.z=-v.z;pos.set([v.x,v.y,v.z],i*3);}
+  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  space.add(new THREE.Points(sg,new THREE.PointsMaterial({color:'#ffffff',size:2.2,sizeAttenuation:false})));
+  // The Earth: a faceted ball, land and sea by a little noise on each face.
+  const eg=new THREE.IcosahedronGeometry(1.9,3).toNonIndexed(), p=eg.attributes.position, col=new Float32Array(p.count*3), c=new THREE.Color();
+  for(let i=0;i<p.count;i+=3) {
+    const x=(p.getX(i)+p.getX(i+1)+p.getX(i+2))/3, y=(p.getY(i)+p.getY(i+1)+p.getY(i+2))/3, z=(p.getZ(i)+p.getZ(i+1)+p.getZ(i+2))/3;
+    const v=Math.sin(x*1.9+1)+Math.sin(y*2.3+z*1.4)+Math.sin(z*2.1-x)*.8;
+    c.set(Math.abs(y)>1.62?'#f4fbff':v>.75?'#5fd08a':v>.55?'#8fe0a0':'#3d8bea');
+    for(let k=0;k<3;k++)col.set([c.r,c.g,c.b],(i+k)*3);
+  }
+  eg.setAttribute('color',new THREE.BufferAttribute(col,3));eg.computeVertexNormals();
+  earth=new THREE.Group();space.add(earth);
+  earth.add(new THREE.Mesh(eg,new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true})));
+  earthFace=new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.2),new THREE.MeshBasicMaterial({map:TEX_SHOCK,transparent:true,depthWrite:false}));
+  earthFace.position.set(0,.1,1.95);earth.add(earthFace);
+  earthHole=new THREE.Group();earthHole.position.set(0,1.3,1.42);earthHole.rotation.x=-.74;earthHole.visible=false;earth.add(earthHole);
+  put(earthHole,new THREE.CircleGeometry(.5,20),mat('#6b4a34','b'),1.5,1.5,1,0,0,0);put(earthHole,new THREE.CircleGeometry(.5,20),mat('#0c0818','b'),1.1,1.1,1,0,0,.01);
+  ring=put(space,new THREE.RingGeometry(.93,1,48),new THREE.MeshBasicMaterial({color:'#fff2c0',transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}),1,1,1,0,0,0);
+  const cols=['#3d8bea','#3d8bea','#5fd08a','#8a5a3a','#6f452b','#ff7a1c','#ffb63a','#fff3a0'];
+  for(let k=0;k<(REDUCED?18:44);k++) {
+    const m=new THREE.Mesh(G_ICO,mat(cols[k%cols.length],k%cols.length>4?'b':'f'));m.visible=false;space.add(m);
+    chunks.push({m,v:new V3(),w:new V3(),s:1});
+  }
+}
+
+/* ---------- layout ---------- */
+let vw=1, vh=1, visH=11, camD=17, ppu=77, dieY=300, panelH=120;
+const TAN=Math.tan(THREE.MathUtils.degToRad(18));
+function panelHeight(el) { const h=el.hidden;el.hidden=false;const r=el.getBoundingClientRect().height;el.hidden=h;return r; }
+function resize() {
+  vw=innerWidth;vh=innerHeight;
+  renderer.setSize(vw,vh,false);
+  const box=$('ui').getBoundingClientRect();
+  panelH=Math.max(panelHeight($('home')),panelHeight($('ask')),panelHeight($('result')));
+  dieY=box.top+.46*box.height;
+  // The whole width of the shaft must fit a narrow phone; the die sits at dieY whatever the camera does.
+  visH=Math.max(11,(W+.5)/(vw/vh));camD=visH/2/TAN;ppu=vh/visH;
+  camera.aspect=vw/vh;camera.setViewOffset(vw,vh,0,vh/2-dieY,vw,vh);camera.updateProjectionMatrix();
+  $('erow').style.bottom=(panelH+10)+'px';
+}
+addEventListener('resize',resize);
+if(window.ResizeObserver)new ResizeObserver(resize).observe($('ui'));
+document.fonts?.ready.then(resize);
+
+/* ---------- state ---------- */
+// home → count (コロ's plea the first time, then 3, 2, 1) → charge → wind (the die drawn back) → fall → stop (a
+// barrier held) or boom (the core gave way) → reveal → ask → done. The player's part ends with the charge.
+let state='home', bar=0, cell=0, n=1, pierce=false, stopTarget=0, roundT=0, chargeT=0, idleT=0, maxAt=-1, freeze=0, endId=null, stopBar=0, phaseT=0, verdict=null, stopDepth=0, forced=null, timeScale=1;
+const ch={P:0,bucket:TUNE.BURST};
+let introAt=-1, countAt=-1, countN=0, said={}, pendTaps=0, pendRub=0, lastTick=0, lastPulse=0, lastBeat=0, zoomK=1, zoomGoal=1, windY=0;
+let shakeAmp=0, flashA=0, lastFlash=-1, bgTarget=new THREE.Color(CELLS[0].wing), camY=REST, kick=0, dieZoom=1, shownDepth='', shownTime='', shownE=-1, shownZone=-1, shownClock=-1, bubBottom=-1;
+const camPos=new V3(0,REST+3.2,17), camLook=new V3(0,REST,0), goalPos=new V3(), goalLook=new V3();
+const shake=a=>{if(!REDUCED)shakeAmp=Math.max(shakeAmp,a);};
+const flash=(a,color='#fff')=>{$('flash').style.background=color;flashA=Math.max(flashA,REDUCED?a*.3:a);};
+const show=(id,on)=>{$(id).hidden=!on;};
+function hint(text,mash) { const el=$('hint');el.hidden=!text;el.className='d st'+(mash?' mash':'');el.innerHTML=text||''; }
+function depthAt(y) {   // metres below the room's floor for a die centre at y
+  const yy=y-R, i=clamp(Math.floor(-yy/P),0,12), top=-i*P, h=i===12?GEOM.CORE_P-.3-2*GEOM.CORE_R:P-TH, u=clamp((top-yy)/h,0,1);
+  const a=i?CELLS[i-1].depth:0, b=CELLS[i].depth;
+  return i===0?b*Math.max(0,(u-.72)/.28):a*(b/a)**u;
+}
+const fmtDepth=d=>d<1000?Math.round(d)+' m':(d<100000?Math.round(d/100)/10:Math.round(d/1000)).toLocaleString('ja-JP')+' km';
+// The die goes from white to red-hot with the power it holds.
+function heat(k) { for(const m of dieBody.material)m.color.setRGB(1,1-.5*k,1-.75*k);dieEdge.material.color.setRGB(.114+.83*k*k,.082+.2*k*k,.208*(1-k)); }
+function resetWorld() {
+  for(const s of slabs){s.visible=true;s.position.y=-P+TH/2;}
+  tableG.visible=true;tableG.rotation.z=0;train.position.x=-9;train.userData.stop=false;geyser.visible=false;lava.visible=false;
+  coreFace.material.map=TEX_SLEEP;coreGlow.scale.setScalar(3.9);coreBall.visible=coreFace.visible=true;
+  world.visible=true;space.visible=false;for(const b of bit)b.life=0;for(const m of pulses)m.visible=false;
+  for(const o of [bathHead,cat,chef,mole,monkey])o.userData.jump=0;
+  die.position.set(0,REST,0);die.quaternion.identity();die.rotation.set(0,.5,0);die.scale.setScalar(1);dieZoom=1;heat(0);
+  camY=REST;zoomK=zoomGoal=1;camPos.set(0,REST+3.2,camD);camLook.set(0,REST,0);
+  scene.background.set(CELLS[0].wing);bgTarget.set(CELLS[0].wing);
+  ch.P=0;ch.bucket=TUNE.BURST;bar=0;cell=0;roundT=0;chargeT=0;maxAt=-1;freeze=0;endId=null;verdict=null;stopTarget=0;
+  $('gauge').className='';$('gauge').lastElementChild.textContent=POWER;
+}
+// The countdown. The first time コロ pleads first, and the Earth's line runs over the 3, 2, 1.
+function toCount(intro) {
+  generation++;hush();resetWorld();state='count';face('calm');$('erow').classList.add('top');
+  show('title',false);show('home',false);show('ask',false);show('result',false);show('verdict',false);show('hud',true);show('erow',true);show('clock',true);
+  $('tip').style.display='none';
+  hint(LG('こすって、連打して、<br>パワーをためろ！','문지르고, 연타해서<br>파워를 모아라!'));
+  introAt=intro?T+.35:-1;countAt=intro?-1:T+.15;countN=0;
+}
+function startCharge() {
+  state='charge';chargeT=0;idleT=0;maxAt=-1;roundT=0;ch.P=0;ch.bucket=TUNE.BURST;pendRub=0;said={};
+  // A finger that landed just before GO (still down, or lifted in the last EARLY seconds) is the first tap.
+  pendTaps=0;for(const [id,t] of early)if(fingers.has(id)||T-t<=EARLY)pendTaps++;early.clear();
+  show('count',false);hint(LG('こすれ！連打！','문질러! 연타!'),true);
+  tone('square',880,1320,.2,.13);tone('triangle',1320,1760,.25,.1,.05);windStart();
+}
+
+/* ---------- a throw ---------- */
+const rings=Array.from({length:8},()=>{const el=document.createElement('div');el.className='ring';document.body.append(el);return el;});
+let ringNext=0;
+function ringAt(x,y) { const el=rings[ringNext=(ringNext+1)%rings.length];el.classList.remove('go');el.style.setProperty('--x',x+'px');el.style.setProperty('--y',y+'px');void el.offsetWidth;el.classList.add('go'); }
+// The charge is over: the roll is drawn now, and the power decides where the die will stop.
+function launch() {
+  const draw=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0];};
+  n=pick(6,draw)+1;pierce=pick(JACKPOT,draw)===0;
+  if(forced){n=forced.n??n;pierce=forced.pierce??pierce;forced=null;}
+  stopTarget=stopOf(ch.P);bar=0;cell=0;generation++;voiceQueue=[];
+  record.n++;saveRecord();
+  hint('');show('count',false);show('clock',false);$('gauge').className='';$('gauge').lastElementChild.textContent=LG('のこりパワー','남은 파워');
+  if(stopTarget===0){state='fall';windStop();spin.set(rnd(-1,1),rnd(-1,1),rnd(-1,1)).normalize().multiplyScalar(4);return;}
+  state='wind';phaseT=T;windY=die.position.y;zoomGoal=1.07;tone('sawtooth',180,720,TUNE.WIND,.1);
+}
+function slam() {
+  state='fall';zoomGoal=1;zoomK=.9;
+  spin.set(rnd(-1,1),rnd(-1,1),rnd(-1,1)).normalize().multiplyScalar(10+10*ch.P);
+  hiss(700,3200,.3,.45,.8);play('k_impactPunch_heavy_000',.6,1.5);shake(.15+.25*ch.P);flash(.12+.2*ch.P);vibrate(25);
+  pulse(0,die.position.y,0,'#fff',.5,3.4,.3);
+  if(ch.P>.45)say(pickId('yell'));
+}
+// What flies when a floor gives way: its own rubble, and something of the place.
+const FX=[null,
+  ['#f6e7c8',6,.13],['#bfe6f2',6,.13],['#cfe8b8',6,.13],['#ffd84a',7,.12],['#ffe98a',8,.1],['#5a3a22',9,.3],['#f3ead2',9,.2],
+  ['#5fe0e6',10,.16],['#e8fbff',12,.2],['#ff7a1c',12,.24],['#ff8a3a',12,.26],['#ffe27a',14,.28]];
+function breakFx(b,y) {
+  const c=CELLS[b-1], [col,m,size]=FX[b], deep=b>=9;
+  burst(0,y,0,9+Math.ceil(b/2),c.slab,3.5+.3*b,-2);
+  burst(0,y,0,m,col,3+.35*b,b===9?5:1,b===9?8:16,size,1.2);
+  if(b===8)burst(0,y,0,6,'#ff7ad0',5,2,14,.14,1.2);
+  pulse(0,y,0,deep?'#ffd27a':'#fff',.4,2.4+.22*b,.26+.012*b,.6);
+  if(b===5)hiss(3000,6000,.2,.2,4);
+  if(b===9)hiss(900,5000,.6,.4,.7);
+  if(deep)flash(.12+.06*(b-9),'#ffe2a0');
+}
+function hitBar() {
+  const b=bar;
+  if(b===stopTarget){stopAt(b);return;}
+  if(b===13){coreHit();return;}
+  freeze=TUNE.HIT[b];smashSound(b);shake(.12+.03*b);vibrate(10+2*b);kick=.9;zoomK=Math.min(zoomK,.92-.008*b);
+  if(b===0){tableG.visible=false;burst(0,die.position.y-R,0,14,'#a86a3c',4,1);pulse(0,die.position.y-R,0,'#fff',.4,2.2,.25);}
+  else {slabs[b-1].visible=false;breakFx(b,die.position.y-R-TH/2);enterCell(b);}
+  bar++;
+}
+function enterCell(i) {
+  cell=i;bgTarget.set(CELLS[i].wing);
+  const who=[bathHead,cat,chef,null,mole,null,null,monkey][i-1];if(who)who.userData.jump=T;
+  if(i===8)burst(0,-i*P-P+TH+.4,0,10,'#bfefff',3,4,12,.16);
+  // Three beats on the way down, and one more only if nobody is talking: a line never cuts another, and the
+  // plea for the core has to end before the core.
+  if(i===1)say(pickId('b'),{queue:true,ttl:.3});
+  else if(i===4){say(pickId('s'),{queue:true,ttl:.5});face('ouch');}
+  else if(i===6)say(pickId('d'),{queue:true,ttl:.5});
+  else if(i===9){say(pickId('c'),{queue:true,ttl:.6});face('panic');}
+}
+function stopAt(b) {
+  state='stop';stopBar=b;phaseT=T;endId=ZONE[b];stopDepth=b===0?0:depthAt(BARY[b]);
+  windStop();hint('');bonkSound();shake(b?.12:.05);zoomGoal=.9;kick=.8;
+  faceTo(n,vTmp.set(0,1,0),rnd(-.35,.35));
+  if(b>0&&b<13){burst(0,BARY[b]-R,0,5,CELLS[b-1].slab,2,2,14,.14);slabs[b-1].userData.dent=T;pulse(0,BARY[b]-R,0,'#fff',.3,1.4,.22,.6);}
+  if(b===5)train.userData.stop=true;
+}
+// What the place does once the die has come to rest in it.
+function stopEvent() {
+  const y=BARY[stopBar]-R, c=stopBar-1;
+  if(endId==='peace'){arp([72,76,79],.09,.12);}
+  else if(endId==='nbr'){const who=[bathHead,cat,chef][c-1];if(who)who.userData.jump=T;play('k_bong_001',.7,1.2);}
+  else if(endId==='train'){hiss(4200,2600,.5,.25,6);play('k_bong_001',.7);}
+  else if(endId==='find'){burst(0,y+.2,0,16,'#ffd84a',3,5,10,.12,1.3);arp([76,79,84,88],.07,.13);if(c===5)mole.userData.jump=T;}
+  else if(endId==='onsen'){geyser.visible=true;geyser.userData.t=T;burst(0,y+.4,0,18,'#bfefff',3.5,7,10,.16,1.4);hiss(600,2400,1.2,.35,.7);monkey.userData.jump=T;arp([72,76,79,84],.1,.12,'sine',.4,.2);}
+  else if(endId==='erupt'){lava.visible=true;lava.userData.t=T;lava.position.set(0,y,0);burst(0,y+.3,0,22,'#ff7a1c',5,8,9,.18,1.5);hiss(300,60,1.6,.7,.5,0,'lowpass');tone('sine',70,30,1.4,.5);shake(.3);flash(.35,'#ffe2a0');}
+  face(ENDS[endId].face);
+}
+function coreHit() {
+  state='boom';phaseT=T;endId=pierce?'pierce':'boom';stopDepth=CORE_DEPTH;
+  windStop();hint('');show('hud',false);freeze=0;coreFace.material.map=TEX_SHOCK;face('panic');
+  play('k_impactPunch_heavy_000',1,.5);tone('sine',160,30,.5,.7);shake(.5);vibrate(60);say('hit');
+  if(endId==='boom'&&KEEP&&(!record.best||roundT<record.best))record.best=roundT;
+  spin.set(.6,1,.3).multiplyScalar(5);
+}
+function toSpace() {
+  world.visible=false;space.visible=true;scene.background.set('#0c0818');bgTarget.set('#0c0818');
+  earth.visible=true;earth.scale.setScalar(1);earth.position.set(0,0,0);earthFace.position.y=.1;earthHole.visible=false;earthFace.visible=true;ring.material.opacity=0;
+  for(const c of chunks)c.m.visible=false;
+  die.visible=false;die.position.set(0,SPY,0);
+  camPos.set(0,SPY,camD);camLook.set(0,SPY,0);flash(1);
+}
+function explode() {
+  earth.visible=false;face('ghost');flash(1);shake(1);boomSound();vibrate(200);ring.material.opacity=.9;ring.scale.setScalar(1);
+  for(const c of chunks) {
+    const d=vTmp.randomDirection();if(d.z>.25)d.z*=-1;
+    c.m.visible=true;c.m.position.copy(d).multiplyScalar(rnd(.3,1.5));c.s=rnd(.35,1.05);c.m.scale.set(c.s*rnd(.7,1.3),c.s*rnd(.7,1.3),c.s*rnd(.7,1.3));
+    c.v.copy(d).multiplyScalar(rnd(3,10));c.w.set(rnd(-3,3),rnd(-3,3),rnd(-3,3));
+  }
+  die.visible=true;
+}
+function popOut() {
+  flash(.5);shake(.5);earthHole.visible=true;play('k_impactPunch_heavy_000',1,.8);hiss(500,3000,.5,.5,.8);
+  burst(0,SPY+1.3,1.5,20,'#8a5a3a',5,2,0,.2,1.6);earthFace.position.y=-.35;die.visible=true;vibrate(60);
+}
+function reveal() {
+  const e=ENDS[endId], core=endId==='boom'||endId==='pierce';
+  state='reveal';phaseT=T;
+  const fresh=!record.seen[endId];record.seen[endId]=1;saveRecord();
+  $('vpill').textContent=e.name+(fresh&&KEEP?LG('　NEW!',' NEW!'):'');$('vpill').style.background=e.pill;
+  const num=$('vnum').lastElementChild;num.textContent=n;num.style.color=endId==='pierce'?GOLD:n===1?'#ff8a7a':'#fff';num.style.animation='none';void num.offsetWidth;num.style.animation='';
+  $('vsub').textContent=core?(endId==='boom'?LG('爆発まで ','폭발까지 '):LG('貫通まで ','관통까지 '))+roundT.toFixed(2)+SEC:(endId==='peace'?LG('地球は無事','지구는 무사'):UNDER+' '+fmtDepth(stopDepth))+LG('・',' · ')+POWER+' '+Math.floor(ch.P*100)+'%';
+  show('hud',false);show('verdict',true);$('erow').classList.remove('top');
+  if(endId==='pierce'){play('k_maximize_003',.9);arp([60,64,67,72,76,79,84],.07,.2,'square',.3,.1);arp([72,76,79,84,88,91,96],.09,.16,'triangle',.4,.7);}
+  else if(endId==='boom')bell();
+  else if(endId==='peace'||endId==='onsen'||endId==='find')play('k_confirmation_001',.8);
+  else {play('k_bong_001',.8,.8);bell();}
+  face(e.face);
+  const q={queue:true,ttl:9};
+  say('n'+n,q);
+  if(endId==='peace'){say('r_peace_k',q);say('r_peace_e',q);}
+  else if(endId==='boom')say(n<=2?'r_boom_lo':n<=4?'r_boom_mid':'r_boom_hi',q);
+  else say('r_'+endId+(Math.random()<.5?'_k':'_e'),q);
+  if(endId!=='peace')say(endId==='boom'?'askg':'askl',q);
+}
+function answer(yes) {
+  if(state!=='ask')return;
+  verdict=yes;generation++;voiceQueue=[];
+  const ghost=endId==='boom';
+  say(yes?(ghost?'yesg':'yesl'):(ghost?'nog':'nol'),{queue:true,ttl:6});
+  play('k_select_003',.8);finish();
+}
+function finish() {
+  state='done';show('ask',false);show('result',true);
+  const chips=$('chips');chips.innerHTML='';
+  for(const id of END_IDS){const s=document.createElement('span');s.textContent=record.seen[id]?ENDS[id].chip:'？';s.className=id===endId?'now':record.seen[id]?'on':'';chips.append(s);}
+  const peaceful=endId==='peace';
+  // The post says how it went for the thrower, never what happened: that is for the next player to find out.
+  shareText=[peaceful?LG('サイコロをそっと投げたら、なにも起きなかった。','주사위를 살살 던졌더니 아무 일도 없었다.'):LG('サイコロを全力でたたきつけたら、とんでもないことになった。','주사위를 있는 힘껏 내리꽂았더니 큰일이 나 버렸다.'),
+    LG(`出目は「${n}」。`,`나온 숫자는 「${n}」.`)+(verdict===null?'':verdict?LG('割に合った！',' 남는 장사였다!'):LG('割に合わなかった…',' 손해였다…')),T_FOUND(),HASHTAG].join('\n');
+  $('share').href='https://x.com/intent/post?text='+encodeURIComponent(shareText)+'&url='+encodeURIComponent(URL_PUBLIC+'card/'+LG('','ko/')+CARD_ID(endId)+'.html');
+  prepareShare(generation);
+}
+
+/* ---------- the frame ---------- */
+function update(dt) {
+  if(state==='count') {
+    if(introAt>=0&&T>=introAt){introAt=-2;say('intro1');}
+    else if(introAt===-2&&T>=voiceUntil){introAt=-1;countAt=T;say('intro2');}
+    if(countAt>=0&&T>=countAt) {
+      const k=Math.floor((T-countAt)/TUNE.COUNT);
+      if(k>=3)startCharge();
+      else if(k+1>countN){countN=k+1;const el=$('count');el.textContent=3-k;el.hidden=false;el.className='d';void el.offsetWidth;el.className='d pop';tone('square',660,660,.09,.12);}
+    }
+    die.position.y=lerp(die.position.y,REST+GEOM.LIFT*.35,Math.min(1,dt*6));die.rotation.y+=dt*1.5;
+  } else if(state==='charge') {
+    chargeT+=dt;roundT+=dt;
+    const gain=chargeStep(ch,pendTaps,pendRub,dt,TOUCH?TUNE.FULL.touch:TUNE.FULL.desk), p=ch.P;pendTaps=0;pendRub=0;
+    if(gain>0) {
+      idleT=0;kick=Math.max(kick,.45);
+      if(T-lastTick>.06){lastTick=T;tone('square',240+620*p,360+900*p,.05,.06);hiss(900,300+900*p,.05,.1,1.5);}
+      if(T-lastPulse>.17-.09*p){lastPulse=T;pulse(0,die.position.y,0,p>.8?'#ff7a4a':GOLD,1.3+1.5*p,.35,.24,.75);burst(0,die.position.y,0,1+Math.round(3*p),p>.6?'#ff8a3a':'#ffd84a',2+3*p,2,6,.09,.5);}
+    } else idleT+=dt;
+    die.position.y=lerp(die.position.y,REST+GEOM.LIFT*(.35+.65*p),Math.min(1,dt*10));die.position.x=rnd(-1,1)*.05*p;
+    die.rotateOnWorldAxis(vTmp.set(.3,1,.2).normalize(),dt*(2.5+26*p));
+    heat(p);windSet(p*.7);tableG.rotation.z=rnd(-1,1)*.025*p;if(p>.2)shake(.012+.07*p*p);
+    if(p>=.3&&!said.ch){said.ch=1;say(pickId('ch'));}
+    if(p>=.7&&!said.mx){said.mx=1;say(pickId('mx'),{queue:true,ttl:.5});face('ouch');}
+    if(p>=1&&maxAt<0){maxAt=T;$('gauge').className='max';hint(LG('MAX！！','MAX!!'),true);flash(.3);arp([84,88,91,96],.04,.12,'square',.12);pulse(0,die.position.y,0,'#fff',.4,3.2,.3);face('panic');vibrate(40);}
+    if(maxAt>=0?T-maxAt>=TUNE.MAXHOLD:chargeT>=TUNE.CHARGE||p>0&&idleT>=TUNE.IDLE)launch();
+  } else if(state==='wind') {   // drawn back up for a moment, then down
+    roundT+=dt;
+    const u=(T-phaseT)/TUNE.WIND;
+    die.position.y=windY+.4*Math.sin(Math.min(1,u)*Math.PI/2);die.position.x=rnd(-1,1)*.04;
+    die.rotateOnWorldAxis(vTmp.set(.3,1,.2).normalize(),dt*30);shake(.05);
+    if(u>=1)slam();
+  } else if(state==='fall') {
+    roundT+=dt;
+    if(freeze>0)freeze-=dt;
+    else {
+      const v=speedOf(bar,stopTarget);
+      if(bar===13&&stopTarget===14) {   // the last stretch, slowly: the core sees it coming
+        zoomGoal=.72;shake(.04);
+        if(T-lastBeat>.36){lastBeat=T;tone('sine',70,38,.2,.6);tone('sine',64,36,.2,.45,.13);vibrate(15);}
+        if(die.position.y-BARY[13]<2.2&&coreFace.material.map!==TEX_SHOCK){coreFace.material.map=TEX_SHOCK;tone('square',900,1400,.1,.1);}
+      }
+      die.position.y-=v*dt;die.position.x*=Math.exp(-10*dt);windSet(clamp(v/14,0,1));
+      if(die.position.y<=BARY[bar]){die.position.y=BARY[bar];hitBar();}
+    }
+    if(state==='fall'){die.rotateOnWorldAxis(vTmp.copy(spin).normalize(),spin.length()*dt*(bar===13&&stopTarget===14?.35:1));heat(Math.max(ch.P-(bar?TUNE.NEED[bar-1]:0),cell>=9?.75:0));}
+  } else if(state==='stop') {
+    const t=T-phaseT, base=BARY[stopBar]+(endId==='erupt'&&lava.visible?Math.min(1,(T-lava.userData.t)*1.4)*.7:0)+(endId==='onsen'&&geyser.visible?Math.min(1,(T-geyser.userData.t)*1.6)*1.5+.07*Math.sin(T*6):0);
+    die.position.y=base+.55*Math.exp(-3.5*t)*Math.abs(Math.sin(t*9));die.userData.base=base;
+    die.quaternion.slerp(qTarget,Math.min(1,dt*9));
+    if(stopBar>0&&stopBar<13)slabs[stopBar-1].position.y=-P+TH/2-.14*Math.exp(-7*t)*Math.cos(t*22);
+    if(t>.85&&phaseT>=0&&!die.userData.ev){die.userData.ev=true;stopEvent();}
+    if(t>(endId==='peace'?1.1:1.9)){die.userData.ev=false;reveal();}
+  } else if(state==='boom') {
+    const t=T-phaseT, ph=die.userData.ph||0;
+    if(ph===0) {   // the core takes the hit
+      coreGlow.scale.setScalar(3.9+t*9);shake(.25);die.rotateOnWorldAxis(vTmp.set(.6,.7,.3).normalize(),dt*5);
+      if(t>.55){die.userData.ph=1;toSpace();if(pierce)earth.rotation.set(0,0,0);tone('sawtooth',80,pierce?80:420,1,.12);}
+    } else if(ph===1) {   // the Earth from outside, about to go
+      const u=(t-.55)/(pierce?.7:1.05);
+      if(!pierce){earth.position.set(rnd(-1,1)*.08*u,rnd(-1,1)*.08*u,0);earth.scale.setScalar(1+.1*u*u+.03*Math.sin(t*40)*u);}
+      if(u>=1){die.userData.ph=2;die.userData.t=T;if(pierce)popOut();else explode();faceTo(n,vTmp.set(0,0,1),rnd(-.15,.15));}
+    } else {   // the die comes out towards the camera and turns its face
+      const u=clamp((T-die.userData.t)/1.5,0,1), k=1-(1-u)**3;
+      die.position.set(0,SPY+(pierce?lerp(1.3,0,k):0),lerp(pierce?1.5:0,6.2,k));
+      if(pierce)earth.position.set(0,lerp(0,-2.2,k),lerp(0,-6,k));
+      if(u<.7)die.rotateOnWorldAxis(vTmp.set(.5,.8,.2).normalize(),dt*9*(1-u));else die.quaternion.slerp(qTarget,Math.min(1,dt*8));
+      if(!pierce){ring.scale.setScalar(1+(T-die.userData.t)*14);ring.material.opacity=Math.max(0,.8-(T-die.userData.t)*1.3);}
+      else earth.scale.setScalar(1+.06*Math.sin(T*18)*(1-u));
+      if(T-die.userData.t>(pierce?1.9:2.3)){die.userData.ph=0;reveal();}
+    }
+  } else if(state==='reveal') {
+    die.quaternion.slerp(qTarget,Math.min(1,dt*8));
+    if(T-phaseT>.5){if(endId==='peace')finish();else{state='ask';show('ask',true);}}
+  }
+  if(state==='stop'||state==='reveal'||state==='ask'||state==='done') {
+    if(geyser.visible){const h=Math.max(.05,die.position.y-R-(BARY[stopBar]-R));geyser.scale.set(1.1+.08*Math.sin(T*9),h,1.1+.08*Math.sin(T*9));geyser.position.y=h/2;}
+    if(geyser.visible&&state!=='stop')die.position.y=BARY[stopBar]+1.5+.07*Math.sin(T*6);
+    if(lava.visible){const h=Math.min(1,(T-lava.userData.t)*1.4)*.75+.04*Math.sin(T*3);lava.scale.y=h*2;}
+  }
+  // Camera: looks straight at the die while it falls; the layout keeps that point at dieY on the screen.
+  if(space.visible){goalPos.set(0,SPY,camD);goalLook.set(0,SPY,0);camPos.copy(goalPos);camLook.copy(goalLook);for(const c of chunks)if(c.m.visible){c.m.position.addScaledVector(c.v,dt);c.v.multiplyScalar(Math.exp(-1.7*dt));c.m.rotation.x+=c.w.x*dt;c.m.rotation.y+=c.w.y*dt;}}
+  else if(state==='reveal'||state==='ask'||state==='done'){goalPos.set(0,die.position.y+camD*.46,camD*.5);goalLook.set(0,die.position.y,0);camPos.lerp(goalPos,Math.min(1,dt*4));camLook.lerp(goalLook,Math.min(1,dt*4));}
+  else if(state!=='home') {   // charging and falling: straight at the die, closer for a moment at every blow
+    camY=state==='stop'?lerp(camY,BARY[stopBar],Math.min(1,dt*6)):lerp(camY,die.position.y,Math.min(1,dt*14));
+    zoomK=lerp(zoomK,zoomGoal,Math.min(1,dt*5));camPos.set(0,camY+3.2*zoomK,camD*zoomK);camLook.set(0,camY,0);
+  }
+  else {camPos.set(0,REST+3.2,camD);camLook.set(0,REST,0);}
+  camera.position.copy(camPos);
+  if(shakeAmp>.002){camera.position.x+=rnd(-1,1)*shakeAmp;camera.position.y+=rnd(-1,1)*shakeAmp;}
+  camera.lookAt(camLook);shakeAmp*=Math.exp(-8*dt);
+  // The die's squash on a blow, the people who jump, the train, the looping bits of each visible cell.
+  kick*=Math.exp(-14*dt);die.scale.set(1+.25*kick,1-.3*kick,1+.25*kick);
+  for(const o of [bathHead,cat,chef,mole,monkey]){const j=o.userData.jump?T-o.userData.jump:9;o.position.y=(o.userData.y??(o.userData.y=o.position.y))+(j<.5?Math.sin(j/.5*Math.PI)*.5:0);}
+  if(world.visible) {
+    const here=clamp(Math.floor(-camY/P),0,12);
+    for(let i=0;i<13;i++)cellGroups[i].visible=Math.abs(i-here)<=2||i<=1&&here<=2;
+    if(Math.abs(4-here)<=2){if(train.userData.stop)train.position.x=lerp(train.position.x,-3.75,Math.min(1,dt*5));else{train.position.x+=dt*16;if(train.position.x>12)train.position.x=-12;}}
+    for(const [i,fn] of anims)if(Math.abs(i-here)<=2)fn(T);
+    coreBall.scale.setScalar(GEOM.CORE_R*2*(1+.015*Math.sin(T*3)));
+  }
+  const fast=state==='fall'&&stopTarget>0&&!REDUCED, slow=bar===13&&stopTarget===14?.3:1;
+  for(const s of streaks){s.visible=fast;if(fast){const u=((T*1.7*slow+s.userData.o)%1);s.position.set(s.userData.x,die.position.y-5+u*11,s.userData.z);s.material.opacity=.2+.35*ch.P;}}
+  scene.background.lerp(bgTarget,Math.min(1,dt*8));
+  tickBits(dt);tickPulses();pumpVoice();
+  // HUD and bubbles: written only when their text changes.
+  if(state==='count'||state==='charge'||state==='wind'||state==='fall'||state==='stop') {
+    const up=state!=='fall'&&state!=='stop', left=Math.max(0,ch.P-(bar?TUNE.NEED[bar-1]:0));
+    const d=up?(maxAt>=0?POWER+LG(' MAX！！',' MAX!!'):POWER+' '+Math.floor(ch.P*100)+'%'):UNDER+' '+fmtDepth(depthAt(die.position.y)), tm=roundT.toFixed(2)+SEC, e=Math.round((up?ch.P:left)*100), z=up?0:bar>=13?12:Math.max(0,bar-1);
+    const ck=state==='charge'&&maxAt<0?Math.round((1-chargeT/TUNE.CHARGE)*200):state==='count'?200:0;
+    if(d!==shownDepth)$('depth').textContent=shownDepth=d;
+    if(tm!==shownTime)$('time').textContent=shownTime=tm;
+    if(e!==shownE){shownE=e;$('gauge').firstElementChild.style.transform=`scaleX(${e/100})`;}
+    if(ck!==shownClock){shownClock=ck;$('clock').firstElementChild.style.transform=`scaleX(${ck/200})`;}
+    if(z!==shownZone){shownZone=z;const el=$('zone');el.textContent=CELLS[z].name;el.className='d st';if(!up){void el.offsetWidth;el.className='d st pop';}}
+  }
+  const zoom=space.visible?camD/(camD-die.position.z):state==='reveal'||state==='ask'||state==='done'?camD/Math.max(1,camPos.distanceTo(die.position)):1/zoomK;
+  const bottom=Math.round(vh-(dieY-R*1.75*ppu*zoom-20));
+  if(bottom!==bubBottom){bubBottom=bottom;$('kbub').style.bottom=bottom+'px';}
+  flashA*=Math.exp(-5*dt);const fa=flashA<.02?0:Math.round(flashA*50)/50;
+  if(fa!==lastFlash){lastFlash=fa;$('flash').style.opacity=fa;}
+}
+let last=0, paused=false;
+function frame(ms) {
+  const dt=Math.min(.05,Math.max(0,(ms-last)/1000))*timeScale;last=ms;
+  if(!paused){
+    // Fast-forward (card pages only) runs the same steps several times rather than one long one.
+    for(let k=0,m=Math.max(1,Math.round(timeScale));k<m;k++){T+=dt/m;update(dt/m);}
+    renderer.render(scene,camera);
+  }
+  requestAnimationFrame(frame);
+}
+document.addEventListener('visibilitychange',()=>{paused=document.hidden;show('paused',paused);if(ac)(paused?ac.suspend():ac.resume()).catch(()=>{});});
+
+/* ---------- input ---------- */
+// Every finger on the screen is followed from the moment it lands, the countdown included; what it does counts
+// only while the charge runs. A press is a tap, and every bit of travel is rubbing.
+const fingers=new Map(), early=new Map(), EARLY=.3;
+cv.addEventListener('pointerdown',e=>{
+  e.preventDefault();initAudio();
+  fingers.set(e.pointerId,[e.clientX,e.clientY,0]);
+  if(state==='home')toCount(true);
+  else if(state==='count'){early.set(e.pointerId,T);ringAt(e.clientX,e.clientY);}
+  else if(state==='charge'){pendTaps++;ringAt(e.clientX,e.clientY);}
+});
+addEventListener('pointermove',e=>{
+  const f=fingers.get(e.pointerId);if(!f)return;
+  const d=Math.hypot(e.clientX-f[0],e.clientY-f[1]);f[0]=e.clientX;f[1]=e.clientY;
+  if(state!=='charge')return;
+  pendRub+=Math.min(d,vh*.25)/vh;f[2]+=d;if(f[2]>80){f[2]=0;ringAt(e.clientX,e.clientY);}
+},{passive:true});
+for(const type of ['pointerup','pointercancel'])addEventListener(type,e=>fingers.delete(e.pointerId));
+$('go').addEventListener('click',()=>{initAudio();play('k_select_003',.8);toCount(true);});
+$('yes').addEventListener('click',()=>answer(true));
+$('no').addEventListener('click',()=>answer(false));
+$('again').addEventListener('click',()=>{initAudio();play('k_select_003',.8);toCount(false);});
+addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&state==='charge'){e.preventDefault();pendTaps++;ringAt(vw/2,vh*.7);}});
+
+/* ---------- share picture ---------- */
+// 1200x675. kind 'result': the player's own throw. 'card': the link preview of the ending in endId (its number
+// only, never its name or place). 'thumb': the page thumbnail.
+let shareFile=null, shareText='';
+function txt(x,str,px,py,size,fill,{font=DISPLAY,stroke=INK,sw=.2,align='center',maxW=0}={}) {
+  x.font=font.replace('X',size+'px');x.textAlign=align;x.textBaseline='middle';x.lineJoin='round';
+  let w=x.measureText(str).width, k=maxW&&w>maxW?maxW/w:1;
+  x.save();x.translate(px,py);x.scale(k,k);
+  if(stroke){x.lineWidth=size*sw*2;x.strokeStyle=stroke;x.strokeText(str,0,0);}
+  x.fillStyle=fill;x.fillText(str,0,0);x.restore();
+}
+function rr(x,a,b,w,h,r){x.beginPath();x.roundRect(a,b,w,h,r);}
+// A face with a question mark instead of pips: the card of an ending does not know the roll.
+function drawMystery(x,s) {
+  x.fillStyle='#fffdf2';x.strokeStyle=INK;x.lineWidth=s*.07;x.beginPath();x.roundRect(-s/2+s*.035,-s/2+s*.035,s*.93,s*.93,s*.18);x.fill();x.stroke();
+  txt(x,'?',0,s*.03,s*.62,INK,{stroke:null});
+}
+const T_SOFT=LG('そっと投げた結果…','살살 던진 결과…'), T_HARD=LG('全力でたたきつけた結果…','있는 힘껏 내리꽂은 결과…');
+const T_ROLL=k=>LG(`出目は「${k}」`,`나온 숫자는 「${k}」`), T_YES=LG('割に合った！','남는 장사였다!'), T_NO=LG('割に合わなかった…','손해였다…');
+const T_ENDN=k=>LG(`エンディング No.${k}`,`엔딩 No.${k}`), T_CALM=LG('なにも起きなかった','아무 일도 없었다'), T_FREE=LG('ブラウザで遊べる・無料','브라우저에서 무료로 플레이');
+const T_FOUND=()=>LG(`エンディング ${seenCount()}/${END_IDS.length}`,`엔딩 ${seenCount()}/${END_IDS.length}`);
+async function drawShareImage(kind) {
+  const LATIN='0123456789/.!?「」… No';
+  await document.fonts?.load('60px "Dela Gothic One"',TITLE.join('')+EYEBROW+WORTH+T_SOFT+T_HARD+T_ROLL('')+T_YES+T_NO+END_IDS.map(id=>ENDS[id].name).join('')+LATIN);
+  await document.fonts?.load('800 30px "M PLUS Rounded 1c"',EYEBROW+T_FREE+T_ENDN('')+T_CALM+T_FOUND()+HASHTAG+LATIN);
+  const c=document.createElement('canvas');c.width=1200;c.height=675;
+  const x=c.getContext('2d'), cx=900, peace=endId==='peace';
+  x.fillStyle=INK;x.fillRect(0,0,1200,675);
+  x.fillStyle='rgba(255,255,255,.05)';x.beginPath();
+  for(let i=0;i<12;i++){const a=i*Math.PI/6+.1;x.moveTo(600,330);x.lineTo(600+Math.cos(a)*1400,330+Math.sin(a)*1400);x.lineTo(600+Math.cos(a+.26)*1400,330+Math.sin(a+.26)*1400);}
+  x.fill();
+  // Left: the die and the face it showed (a card has no throw of its own: its die shows a question mark).
+  rr(x,44,66,548,548,40);x.fillStyle='#000';x.fill();
+  rr(x,36,56,548,548,40);x.fillStyle=kind==='result'&&verdict===false?'#6a5fa0':GOLD;x.fill();x.lineWidth=8;x.strokeStyle='#fff';x.stroke();
+  x.save();rr(x,36,56,548,548,40);x.clip();x.fillStyle='rgba(255,255,255,.22)';x.beginPath();
+  for(let i=0;i<10;i++){const a=i*Math.PI/5+.3;x.moveTo(310,330);x.lineTo(310+Math.cos(a)*600,330+Math.sin(a)*600);x.lineTo(310+Math.cos(a+.3)*600,330+Math.sin(a+.3)*600);}
+  x.fill();x.restore();
+  x.save();x.translate(318,340);x.rotate(-.1);x.fillStyle='rgba(29,21,53,.5)';rr(x,-160,-160,340,340,60);x.fill();x.translate(-8,-10);
+  if(kind==='card')drawMystery(x,330);else drawFace(x,kind==='thumb'?1:n,330);
+  x.restore();
+  if(kind==='thumb') {
+    x.font=ROUND.replace('X','30px');const ew=x.measureText(EYEBROW).width+64;
+    rr(x,cx-ew/2,84,ew,56,28);x.fillStyle=GOLD;x.fill();
+    txt(x,EYEBROW,cx,113,30,INK,{font:ROUND,stroke:null});
+    txt(x,TITLE[0],cx,248,104,GOLD,{sw:.12,maxW:540});txt(x,TITLE[1],cx,372,104,'#fff',{sw:.12,maxW:540});
+    txt(x,WORTH,cx,516,46,'#fff',{sw:.16,maxW:540});
+    txt(x,T_FREE,cx,590,28,CREAM,{font:ROUND,stroke:null});
+  } else if(kind==='card') {
+    txt(x,TITLE.join(LG('',' ')),cx,94,42,GOLD,{sw:.16,maxW:540});
+    txt(x,peace?T_SOFT:T_HARD,cx,186,40,'#fff',{sw:.16,maxW:540});
+    // The ending's pill, with its name; its number below.
+    const label=ENDS[endId].name;
+    x.font=DISPLAY.replace('X','64px');const w=Math.min(540,x.measureText(label).width+90);
+    rr(x,cx-w/2+6,262,w,116,58);x.fillStyle='#000';x.fill();
+    rr(x,cx-w/2,252,w,116,58);x.fillStyle=ENDS[endId].pill;x.fill();x.lineWidth=7;x.strokeStyle=INK;x.stroke();
+    txt(x,label,cx,312,64,INK,{stroke:null,maxW:w-60});
+    txt(x,peace?T_CALM:T_ENDN(END_IDS.indexOf(endId)+1),cx,418,32,CREAM,{font:ROUND,stroke:null,maxW:540});
+    txt(x,WORTH,cx,510,46,GOLD,{sw:.16,maxW:540});
+    txt(x,HASHTAG,cx,590,26,'#b9add9',{font:ROUND,stroke:null});
+  } else {
+    txt(x,TITLE.join(LG('',' ')),cx,94,42,GOLD,{sw:.16,maxW:540});
+    txt(x,peace?T_SOFT:T_HARD,cx,196,40,'#fff',{sw:.16,maxW:540});
+    txt(x,T_ROLL(n),cx,318,96,'#fff',{sw:.12,maxW:540});
+    if(verdict!==null) {
+      x.save();x.translate(cx,452);x.rotate(-.04);const vt=verdict?T_YES:T_NO;
+      x.font=DISPLAY.replace('X','46px');const w=x.measureText(vt).width+60;rr(x,-w/2,-38,w,76,14);x.lineWidth=6;x.strokeStyle=verdict?GOLD:'#ff8a7a';x.stroke();
+      txt(x,vt,0,2,46,verdict?GOLD:'#ff8a7a',{stroke:null});x.restore();
+    }
+    txt(x,WORTH,cx,verdict!==null?570:480,42,GOLD,{sw:.16,maxW:540});
+    txt(x,T_FOUND()+'　'+HASHTAG,cx,verdict!==null?640:590,24,'#b9add9',{font:ROUND,stroke:null,maxW:560});
+  }
+  return new Promise(res=>c.toBlob(res,'image/png'));
+}
+async function prepareShare(g) {
+  try {
+    const blob=await drawShareImage('result');
+    if(g!==generation||!blob)return;
+    shareFile=new File([blob],LG('saikoro-tatakitsukero.png','jusawi-naerikkojara.png'),{type:'image/png'});
+    // Phones that can share files: the picture is the main way to post, so its button leads.
+    const sheet=canShareFile();
+    $('save').textContent=sheet?LG('画像でシェア','이미지로 공유'):LG('画像を保存','이미지 저장');
+    $('save').className=sheet?'':'alt';
+    $('save').style.display=TOUCH?'inline-flex':'none';
+  } catch(err) { console.warn('share image',err); }
+}
+const canShareFile=()=>!!(TOUCH&&shareFile&&navigator.canShare&&navigator.share&&navigator.canShare({files:[shareFile]}));
+function download() {
+  const a=document.createElement('a'), url=URL.createObjectURL(shareFile);
+  a.href=url;a.download=shareFile.name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+function note(text) { const el=$('tip');el.textContent=text;el.style.display='block'; }
+// On PC the picture goes to the clipboard first (⌘V / Ctrl+V into the post), falling back to a download;
+// X opens after the copy, while the page still has focus.
+if(!TOUCH)$('share').innerHTML=LG('Xでポスト<small>画像もコピー</small>','X에 올리기<small>이미지도 복사</small>');
+$('share').addEventListener('click',async e=>{
+  if(TOUCH||!shareFile)return;
+  e.preventDefault();
+  const href=$('share').href, paste=/Mac/.test(navigator.platform)?'⌘V':'Ctrl+V';
+  try {
+    await navigator.clipboard.write([new ClipboardItem({'image/png':shareFile})]);
+    note(LG(`リンクにカードが付きます。自分の結果の画像も付けるなら ${paste}`,`링크에 카드가 붙어요. 내 결과 이미지도 넣으려면 ${paste}`));
+  } catch(err) { console.warn('clipboard',err);download();note(LG('画像を保存しました。投稿に添付してください','이미지를 저장했어요. 게시물에 첨부해 주세요')); }
+  window.open(href,'_blank','noopener');
+});
+$('save').addEventListener('click',e=>{
+  e.currentTarget.blur();
+  if(!shareFile)return;
+  if(!canShareFile())return download();
+  navigator.share({files:[shareFile],text:shareText,url:URL_PUBLIC}).catch(err=>{
+    if(err.name!=='AbortError'){console.warn('share',err);download();}   // AbortError: the sheet was closed
+  });
+});
+function showPicture(blob) {
+  const i=new Image();i.id='preview';i.src=URL.createObjectURL(blob);
+  i.style.cssText='position:fixed;left:0;top:0;width:1200px;height:675px;z-index:99';document.body.append(i);
+}
+
+/* ---------- boot ---------- */
+// ?test keeps the record in memory and lets tools stage a throw: __run({P, n, pierce}) throws at once with power P
+// (0 to 1), and __force({n, pierce}) fixes the roll of the next throw charged by hand. ?card draws the thumbnail,
+// ?card=card&end=boom the link preview of an ending, ?card=result&end=boom&n=3&v=no a sample of the picture players
+// share (v=none: no answer, as after 平和). Without ?test or ?card
+// nothing can be staged.
+buildWorld();buildSpace();resize();resetWorld();
+bubs.k.el.innerHTML=LINE.intro1.text.replace('|','<br>');bubs.k.el.hidden=false;bubs.k.until=Infinity;
+window.__g=()=>({state,bar,cell,P:ch.P,stop:stopTarget,n,endId,roundT,T,talking:T<voiceUntil||voiceQueue.length>0,ppu,dieY,ph:die.userData.ph||0,calls:renderer.info.render.calls,tris:renderer.info.render.triangles});
+const run=o=>{toCount(false);forced=o;ch.P=o.P??1;roundT=o.t??2.6;launch();};
+if(TEST){window.__run=run;window.__force=o=>{forced=o;};window.__speed=k=>{timeScale=k;};window.__say=id=>{hush();voiceUntil=0;speak(LINE[id].who,id);bubs[LINE[id].who].until=Infinity;};window.__lines=SAY;}
+requestAnimationFrame(frame);
+if(CARD_MODE) {
+  const kind=query.get('card')||'thumb';
+  for(const el of [...document.querySelectorAll('.ui-box,#kbub')])el.style.visibility='hidden';
+  n=clamp(+(query.get('n')||1)|0,1,6);endId=ENDS[query.get('end')]?query.get('end'):'boom';
+  if(kind==='result'){verdict=query.get('v')==='none'?null:query.get('v')!=='no';for(const e of ['nbr','train','boom'])record.seen[e]=1;}
+  setTimeout(()=>drawShareImage(kind==='result'?'result':kind==='thumb'?'thumb':'card').then(showPicture),300);
+}
+</script>
+</body>
+</html>
