@@ -110,6 +110,8 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:4px solid var(--
 @font-face{font-family:"KoDisplay";src:local("AppleSDGothicNeo-Heavy"),local("Apple SD Gothic Neo Heavy"),local("AppleSDGothicNeo-ExtraBold"),local("Malgun Gothic Bold"),local("MalgunGothicBold"),local("NotoSansKR-Black"),local("Noto Sans KR Black"),local("NotoSansCJKkr-Black"),local("Noto Sans CJK KR Black");unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7FF}
 html:lang(ko) body{font-family:"M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;word-break:keep-all}
 html:lang(ko) .d{font-family:"Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
+/* English (?hl=en): Dela Gothic One's space is very narrow, and the outline closes it up. */
+html:lang(en) .d{word-spacing:.18em}
 </style>
 </head>
 <body>
@@ -195,24 +197,27 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
 const ease=t=>t*t*(3-2*t);
 /* ---------- language ---------- */
-// ?hl=ja or ?hl=ko picks the language; without it Korean browsers get Korean and everyone else Japanese. コロ and the
-// Earth keep their Japanese voices in both; only the text changes.
-const HL=(()=>{const q=new URLSearchParams(location.search).get('hl');if(q==='ja'||q==='ko')return q;return /^ko/i.test(navigator.language||'')?'ko':'ja';})();
-const KO=HL==='ko';
-const LG=(ja,ko)=>KO?ko:ja;
+// ?hl=ja, ?hl=ko or ?hl=en picks the language; without it Korean browsers get Korean, English browsers English and
+// everyone else Japanese. コロ and the Earth keep their Japanese voices in every language; only the text changes.
+const HL=(()=>{const q=new URLSearchParams(location.search).get('hl');if(q==='ja'||q==='ko'||q==='en')return q;const n=navigator.language||'';return /^ko/i.test(n)?'ko':/^en/i.test(n)?'en':'ja';})();
+const KO=HL==='ko', EN=HL==='en';
+const LG=(ja,ko,en)=>KO?ko:EN?en:ja;
+// Dela Gothic One's space is very narrow and the outline closes it up, so English canvas text gets a wider one.
+// The fonts' ellipsis sits mid-line, as in Japanese: English uses three dots.
+const SP=str=>EN?String(str).replace(/ /g,'\u2004'):String(str);
 const URL_PUBLIC='https://lys-games.github.io/mini-games/dice-core/';
-const HASHTAG=LG('#サイコロたたきつけろ','#주사위내리꽂아라');
+const HASHTAG=LG('#サイコロたたきつけろ','#주사위내리꽂아라','#SlamTheDie');
 const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TOUCH=matchMedia('(pointer: coarse)').matches;
 const INK='#1d1535', GOLD='#ffc83a', RED='#f0503f', CREAM='#fff8e4';
 const query=new URLSearchParams(location.search), CARD_MODE=query.has('card'), TEST=query.has('test');
 const DISPLAY=KO?'X "Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'X "Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
 const ROUND=KO?'800 X "M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'800 X "M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
-const SEC=LG('秒','초'), POWER=LG('パワー','파워'), UNDER=LG('地下','지하');
+const SEC=LG('秒','초','s'), POWER=LG('パワー','파워','Power'), UNDER=LG('地下','지하','Depth');
 // The title in two parts (gold, then white), and the line above it.
-const TITLE=LG(['サイコロ、','たたきつけろ！'],['주사위,','내리꽂아라!']);
-const EYEBROW=LG('全力でふると、どうなる？','있는 힘껏 던지면 어떻게 될까?');
-const WORTH=LG('その出目、割に合う？','그 숫자, 남는 장사야?');
+const TITLE=LG(['サイコロ、','たたきつけろ！'],['주사위,','내리꽂아라!'],['Slam','the Die!']);
+const EYEBROW=LG('全力でふると、どうなる？','있는 힘껏 던지면 어떻게 될까?','What if you go all out?');
+const WORTH=LG('その出目、割に合う？','그 숫자, 남는 장사야?','Is that roll worth it?');
 if(KO) {
   document.documentElement.lang='ko';document.title=TITLE.join(' ');
   document.querySelector('meta[name=description]').content='화면을 문지르고 연타해서 파워를 모아라. 주사위를 바로 아래로 내리꽂고 나면 지켜보기만 하면 된다. 어디까지 떨어질지는 당신에게 달렸다. 멈춘 곳에서야 숫자가 나온다. 그 숫자, 남는 장사야? 무료 미니게임.';
@@ -230,6 +235,24 @@ if(KO) {
   const steam=`<a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=dice-core_ko" target="_blank" rel="noopener">『Gopher It』 Steam에서 판매 중</a>`;
   for(const el of document.querySelectorAll('.credit'))el.innerHTML='제작 '+steam;
   for(const el of document.querySelectorAll('.voice-credit'))el.textContent=el.textContent.replace('音声','음성');
+}
+if(EN) {
+  document.documentElement.lang='en';document.title=TITLE.join(' ');
+  document.querySelector('meta[name=description]').content='Rub and tap the screen to build up power. Slam the die straight down, then just watch. How far it goes is up to you, and you only see the roll once it stops. Is that roll worth it? A free mini game.';
+  document.getElementById('cv').setAttribute('aria-label','A die on a table in the top-floor room of a building. Rub or tap the screen for three seconds to build up power, and the die gets slammed straight down, smashing through the floor and falling down and down. Where it stops, it shows a number from 1 to 6.');
+  const t=document.getElementById('title');t.querySelector('.eb').textContent=EYEBROW;t.querySelector('h1').innerHTML=`<span class="g">${TITLE[0]}</span><br>${TITLE[1]}`;
+  document.querySelector('h1.sr').textContent=TITLE.join(' ')+' '+EYEBROW;
+  document.querySelector('#vnum small').textContent='Roll';
+  document.getElementById('go').textContent='Play!';
+  document.getElementById('ask').setAttribute('aria-label','Question');
+  document.querySelector('#ask .q').textContent='Was it worth it?';
+  document.getElementById('yes').textContent='Worth it!';document.getElementById('no').textContent='Not worth it...';
+  document.getElementById('result').setAttribute('aria-label','Result');document.getElementById('chips').setAttribute('aria-label','Endings found');
+  document.getElementById('again').textContent='Throw again';document.getElementById('share').textContent='Post on X';document.getElementById('save').textContent='Save picture';
+  document.getElementById('paused').textContent='Paused';
+  const steam=`<a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=dice-core_en" target="_blank" rel="noopener">Gopher It, out now on Steam</a>`;
+  for(const el of document.querySelectorAll('.credit'))el.innerHTML='Made by '+steam;
+  for(const el of document.querySelectorAll('.voice-credit'))el.textContent=el.textContent.replace('音声','Voices');
 }
 
 /* ---------- the layers ---------- */
@@ -251,7 +274,8 @@ const CELLS=[
   {name:'コア',depth:6371000,wall:'#ffb63a',slab:'#f5a52a',wing:'#f5a52a',glow:1},
 ];
 const CELL_KO=['내 방','아래층','그 아래층','1층 라멘집','지하철','땅속','화석층','보석층','온천','마그마','맨틀','외핵','핵'];
-if(KO)CELLS.forEach((c,i)=>{c.name=CELL_KO[i];});
+const CELL_EN=['My room','Downstairs','Further down','Ramen shop','Subway','Underground','Fossil layer','Gem layer','Hot spring','Magma','Mantle','Outer core','Core'];
+if(KO||EN)CELLS.forEach((c,i)=>{c.name=LG(null,CELL_KO,CELL_EN)[i];});
 const CORE_DEPTH=CELLS[12].depth;
 const ENDS={
   peace:{name:'平和',chip:'平和',pill:'#8be0a8',face:'happy'},
@@ -264,9 +288,10 @@ const ENDS={
   pierce:{name:'地球貫通',chip:'貫通',pill:GOLD,face:'panic'},
 };
 const END_KO={peace:['평화','평화'],nbr:['층간 소음','이웃'],train:['지하철 운행 중단','지하철'],find:['대발견','발견'],onsen:['온천이 솟았다','온천'],erupt:['대분화','분화'],boom:['지구 폭발','폭발'],pierce:['지구 관통','관통']};
-if(KO)for(const id in ENDS)[ENDS[id].name,ENDS[id].chip]=END_KO[id];
+const END_EN={peace:['World peace','Peace'],nbr:['Noise complaint','Noise'],train:['Subway shutdown','Train'],find:['Big discovery','Find'],onsen:['Free hot spring','Spa'],erupt:['Mega eruption','Lava'],boom:['Earth exploded','Boom'],pierce:['Clean through Earth','Hole']};
+if(KO||EN)for(const id in ENDS)[ENDS[id].name,ENDS[id].chip]=LG(null,END_KO,END_EN)[id];
 const END_IDS=Object.keys(ENDS);
-// Card pages (card/e<k>.html, card/ko/) are numbered by the ending; each card shows that ending's name.
+// Card pages (card/e<k>.html, card/ko/, card/en/) are numbered by the ending; each card shows that ending's name.
 const CARD_ID=id=>'e'+(END_IDS.indexOf(id)+1);
 const JACKPOT=16;   // one core hit in sixteen goes straight through instead
 
@@ -340,7 +365,24 @@ const SAY_KO={
   askg:'…그래서,|남는 장사였어?',askl:'그래서,|남는 장사였어?',
   yesg:'…그래.|잘됐네',nog:'그치?|나 돌려내',yesl:'흐음,|그렇구나',nol:'그렇지?|반성해'
 };
-if(KO)for(const l of SAY)if(!l.v)l.text=SAY_KO[l.id];
+// The same in English (?hl=en).
+const SAY_EN={
+  intro1:'B-be gentle, okay?',intro2:'This has nothing|to do with me, right?',
+  ch0:'Whoa, too much!',ch1:'That much power?!',ch2:'Hot, hot, hot!',mx0:'I have a bad|feeling about this...',mx1:'Uh, what\'s with|that power?',
+  b0:'The floor! It broke!',b1:'Sorry, downstairs!',s0:'Ow. Did something|poke me?',s1:'Hm? That stung',
+  d0:'How far are we going?!',d1:'Let\'s stop now? Please?',c0:'Not the core!|Anything but|the core!',c1:'Past here is bad news!',c2:'Stop!|Please!',
+  r_peace_k:'Wait, that\'s it?',r_peace_e:'Thank you.|Peace is best',
+  r_nbr_k:'The neighbor is|staring at me...',r_nbr_e:'Uh oh,|you\'re in trouble',
+  r_train_k:'I stopped the subway...',r_train_e:'Those poor|commuters',
+  r_find_k:'Big discovery!|...let\'s call it that',r_find_e:'That\'s my|treasure, you know',
+  r_onsen_k:'I struck a hot spring!',r_onsen_e:'Ahh, lovely water.|I\'ll allow it',
+  r_erupt_k:'I\'m toast...',r_erupt_e:'Now I\'m running|a fever!',
+  r_boom_lo:'Traded the Earth|for this...',r_boom_mid:'...The Earth|is gone',r_boom_hi:'Nice roll!|...who\'s left to see it?',
+  r_pierce_k:'I came out|the other side!',r_pierce_e:'I feel a draft...',
+  askg:'...So,|was it worth it?',askl:'So,|was it worth it?',
+  yesg:'...I see.|Good for you',nog:'Right?|Now put me|back together',yesl:'Huh.|If you say so',nol:'See? Think about|what you did'
+};
+if(KO||EN){const t=LG(null,SAY_KO,SAY_EN);for(const l of SAY)if(!l.v)l.text=t[l.id];}
 const LINE=Object.fromEntries(SAY.map(l=>[l.id,l]));
 const group=p=>SAY.filter(l=>l.id.startsWith(p)&&/^\d$/.test(l.id.slice(p.length))).map(l=>l.id);
 
@@ -467,7 +509,7 @@ const estimate=text=>clamp(.35+.11*text.replace('|','').length,.6,2.2);
 function speak(who,id) {
   const l=LINE[id], name='v_'+id, s=buffers[name]?.duration??estimate(l.text);
   play(name,1);
-  if(!l.v){const b=bubs[who];b.el.innerHTML=l.text.replace('|','<br>');b.el.hidden=false;b.until=T+Math.max(1.5,s+.6);}
+  if(!l.v){const b=bubs[who];b.el.innerHTML=l.text.replace(/\|/g,'<br>');b.el.hidden=false;b.until=T+Math.max(1.5,s+.6);}
   voiceUntil=T+s+.1;
   window.__marks?.push([`say:${id}:${who}:${s.toFixed(3)}`,Date.now()]);   // the promo recording's log; absent otherwise
   return s;
@@ -809,14 +851,14 @@ function toCount(intro) {
   generation++;hush();resetWorld();state='count';face('calm');$('erow').classList.add('top');
   show('title',false);show('home',false);show('ask',false);show('result',false);show('verdict',false);show('hud',true);show('erow',true);show('clock',true);
   $('tip').style.display='none';
-  hint(LG('こすって、連打して、<br>パワーをためろ！','문지르고, 연타해서<br>파워를 모아라!'));
+  hint(LG('こすって、連打して、<br>パワーをためろ！','문지르고, 연타해서<br>파워를 모아라!','Rub and tap<br>to build power!'));
   introAt=intro?T+.35:-1;countAt=intro?-1:T+.15;countN=0;
 }
 function startCharge() {
   state='charge';chargeT=0;idleT=0;maxAt=-1;roundT=0;ch.P=0;ch.bucket=TUNE.BURST;pendRub=0;said={};
   // A finger that landed just before GO (still down, or lifted in the last EARLY seconds) is the first tap.
   pendTaps=0;for(const [id,t] of early)if(fingers.has(id)||T-t<=EARLY)pendTaps++;early.clear();
-  show('count',false);hint(LG('こすれ！連打！','문질러! 연타!'),true);
+  show('count',false);hint(LG('こすれ！連打！','문질러! 연타!','Rub! Tap!'),true);
   tone('square',880,1320,.2,.13);tone('triangle',1320,1760,.25,.1,.05);windStart();
 }
 
@@ -831,7 +873,7 @@ function launch() {
   if(forced){n=forced.n??n;pierce=forced.pierce??pierce;forced=null;}
   stopTarget=stopOf(ch.P);bar=0;cell=0;generation++;voiceQueue=[];
   record.n++;saveRecord();
-  hint('');show('count',false);show('clock',false);$('gauge').className='';$('gauge').lastElementChild.textContent=LG('のこりパワー','남은 파워');
+  hint('');show('count',false);show('clock',false);$('gauge').className='';$('gauge').lastElementChild.textContent=LG('のこりパワー','남은 파워','Power left');
   if(stopTarget===0){state='fall';windStop();spin.set(rnd(-1,1),rnd(-1,1),rnd(-1,1)).normalize().multiplyScalar(4);return;}
   state='wind';phaseT=T;windY=die.position.y;zoomGoal=1.07;tone('sawtooth',180,720,TUNE.WIND,.1);
 }
@@ -925,9 +967,9 @@ function reveal() {
   const e=ENDS[endId], core=endId==='boom'||endId==='pierce';
   state='reveal';phaseT=T;
   const fresh=!record.seen[endId];record.seen[endId]=1;saveRecord();
-  $('vpill').textContent=e.name+(fresh&&KEEP?LG('　NEW!',' NEW!'):'');$('vpill').style.background=e.pill;
+  $('vpill').textContent=e.name+(fresh&&KEEP?LG('　NEW!',' NEW!',' NEW!'):'');$('vpill').style.background=e.pill;
   const num=$('vnum').lastElementChild;num.textContent=n;num.style.color=endId==='pierce'?GOLD:n===1?'#ff8a7a':'#fff';num.style.animation='none';void num.offsetWidth;num.style.animation='';
-  $('vsub').textContent=core?(endId==='boom'?LG('爆発まで ','폭발까지 '):LG('貫通まで ','관통까지 '))+roundT.toFixed(2)+SEC:(endId==='peace'?LG('地球は無事','지구는 무사'):UNDER+' '+fmtDepth(stopDepth))+LG('・',' · ')+POWER+' '+Math.floor(ch.P*100)+'%';
+  $('vsub').textContent=core?(endId==='boom'?LG('爆発まで ','폭발까지 ','Boom in '):LG('貫通まで ','관통까지 ','Through in '))+roundT.toFixed(2)+SEC:(endId==='peace'?LG('地球は無事','지구는 무사','Earth is fine'):UNDER+' '+fmtDepth(stopDepth))+LG('・',' · ',' · ')+POWER+' '+Math.floor(ch.P*100)+'%';
   show('hud',false);show('verdict',true);$('erow').classList.remove('top');
   if(endId==='pierce'){play('k_maximize_003',.9);arp([60,64,67,72,76,79,84],.07,.2,'square',.3,.1);arp([72,76,79,84,88,91,96],.09,.16,'triangle',.4,.7);}
   else if(endId==='boom')bell();
@@ -954,9 +996,9 @@ function finish() {
   for(const id of END_IDS){const s=document.createElement('span');s.textContent=record.seen[id]?ENDS[id].chip:'？';s.className=id===endId?'now':record.seen[id]?'on':'';chips.append(s);}
   const peaceful=endId==='peace';
   // The post says how it went for the thrower, never what happened: that is for the next player to find out.
-  shareText=[peaceful?LG('サイコロをそっと投げたら、なにも起きなかった。','주사위를 살살 던졌더니 아무 일도 없었다.'):LG('サイコロを全力でたたきつけたら、とんでもないことになった。','주사위를 있는 힘껏 내리꽂았더니 큰일이 나 버렸다.'),
-    LG(`出目は「${n}」。`,`나온 숫자는 「${n}」.`)+(verdict===null?'':verdict?LG('割に合った！',' 남는 장사였다!'):LG('割に合わなかった…',' 손해였다…')),T_FOUND(),HASHTAG].join('\n');
-  $('share').href='https://x.com/intent/post?text='+encodeURIComponent(shareText)+'&url='+encodeURIComponent(URL_PUBLIC+'card/'+LG('','ko/')+CARD_ID(endId)+'.html');
+  shareText=[peaceful?LG('サイコロをそっと投げたら、なにも起きなかった。','주사위를 살살 던졌더니 아무 일도 없었다.','I threw a die gently and nothing happened.'):LG('サイコロを全力でたたきつけたら、とんでもないことになった。','주사위를 있는 힘껏 내리꽂았더니 큰일이 나 버렸다.','I slammed a die as hard as I could and things got way out of hand.'),
+    LG(`出目は「${n}」。`,`나온 숫자는 「${n}」.`,`It came up ${n}.`)+(verdict===null?'':verdict?LG('割に合った！',' 남는 장사였다!',' Worth it!'):LG('割に合わなかった…',' 손해였다…',' Not worth it...')),T_FOUND(),HASHTAG].join('\n');
+  $('share').href='https://x.com/intent/post?text='+encodeURIComponent(shareText)+'&url='+encodeURIComponent(URL_PUBLIC+'card/'+LG('','ko/','en/')+CARD_ID(endId)+'.html');
   prepareShare(generation);
 }
 
@@ -984,7 +1026,7 @@ function update(dt) {
     heat(p);windSet(p*.7);tableG.rotation.z=rnd(-1,1)*.025*p;if(p>.2)shake(.012+.07*p*p);
     if(p>=.3&&!said.ch){said.ch=1;say(pickId('ch'));}
     if(p>=.7&&!said.mx){said.mx=1;say(pickId('mx'),{queue:true,ttl:.5});face('ouch');}
-    if(p>=1&&maxAt<0){maxAt=T;$('gauge').className='max';hint(LG('MAX！！','MAX!!'),true);flash(.3);arp([84,88,91,96],.04,.12,'square',.12);pulse(0,die.position.y,0,'#fff',.4,3.2,.3);face('panic');vibrate(40);}
+    if(p>=1&&maxAt<0){maxAt=T;$('gauge').className='max';hint(LG('MAX！！','MAX!!','MAX!!'),true);flash(.3);arp([84,88,91,96],.04,.12,'square',.12);pulse(0,die.position.y,0,'#fff',.4,3.2,.3);face('panic');vibrate(40);}
     if(maxAt>=0?T-maxAt>=TUNE.MAXHOLD:chargeT>=TUNE.CHARGE||p>0&&idleT>=TUNE.IDLE)launch();
   } else if(state==='wind') {   // drawn back up for a moment, then down
     roundT+=dt;
@@ -1068,7 +1110,7 @@ function update(dt) {
   // HUD and bubbles: written only when their text changes.
   if(state==='count'||state==='charge'||state==='wind'||state==='fall'||state==='stop') {
     const up=state!=='fall'&&state!=='stop', left=Math.max(0,ch.P-(bar?TUNE.NEED[bar-1]:0));
-    const d=up?(maxAt>=0?POWER+LG(' MAX！！',' MAX!!'):POWER+' '+Math.floor(ch.P*100)+'%'):UNDER+' '+fmtDepth(depthAt(die.position.y)), tm=roundT.toFixed(2)+SEC, e=Math.round((up?ch.P:left)*100), z=up?0:bar>=13?12:Math.max(0,bar-1);
+    const d=up?(maxAt>=0?POWER+LG(' MAX！！',' MAX!!',' MAX!!'):POWER+' '+Math.floor(ch.P*100)+'%'):UNDER+' '+fmtDepth(depthAt(die.position.y)), tm=roundT.toFixed(2)+SEC, e=Math.round((up?ch.P:left)*100), z=up?0:bar>=13?12:Math.max(0,bar-1);
     const ck=state==='charge'&&maxAt<0?Math.round((1-chargeT/TUNE.CHARGE)*200):state==='count'?200:0;
     if(d!==shownDepth)$('depth').textContent=shownDepth=d;
     if(tm!==shownTime)$('time').textContent=shownTime=tm;
@@ -1123,6 +1165,7 @@ addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&state==='charge')
 // only, never its name or place). 'thumb': the page thumbnail.
 let shareFile=null, shareText='';
 function txt(x,str,px,py,size,fill,{font=DISPLAY,stroke=INK,sw=.2,align='center',maxW=0}={}) {
+  if(font===DISPLAY)str=SP(str);
   x.font=font.replace('X',size+'px');x.textAlign=align;x.textBaseline='middle';x.lineJoin='round';
   let w=x.measureText(str).width, k=maxW&&w>maxW?maxW/w:1;
   x.save();x.translate(px,py);x.scale(k,k);
@@ -1135,10 +1178,10 @@ function drawMystery(x,s) {
   x.fillStyle='#fffdf2';x.strokeStyle=INK;x.lineWidth=s*.07;x.beginPath();x.roundRect(-s/2+s*.035,-s/2+s*.035,s*.93,s*.93,s*.18);x.fill();x.stroke();
   txt(x,'?',0,s*.03,s*.62,INK,{stroke:null});
 }
-const T_SOFT=LG('そっと投げた結果…','살살 던진 결과…'), T_HARD=LG('全力でたたきつけた結果…','있는 힘껏 내리꽂은 결과…');
-const T_ROLL=k=>LG(`出目は「${k}」`,`나온 숫자는 「${k}」`), T_YES=LG('割に合った！','남는 장사였다!'), T_NO=LG('割に合わなかった…','손해였다…');
-const T_ENDN=k=>LG(`エンディング No.${k}`,`엔딩 No.${k}`), T_CALM=LG('なにも起きなかった','아무 일도 없었다'), T_FREE=LG('ブラウザで遊べる・無料','브라우저에서 무료로 플레이');
-const T_FOUND=()=>LG(`エンディング ${seenCount()}/${END_IDS.length}`,`엔딩 ${seenCount()}/${END_IDS.length}`);
+const T_SOFT=LG('そっと投げた結果…','살살 던진 결과…','A gentle toss...'), T_HARD=LG('全力でたたきつけた結果…','있는 힘껏 내리꽂은 결과…','An all-out slam...');
+const T_ROLL=k=>LG(`出目は「${k}」`,`나온 숫자는 「${k}」`,`Rolled a ${k}`), T_YES=LG('割に合った！','남는 장사였다!','Worth it!'), T_NO=LG('割に合わなかった…','손해였다…','Not worth it...');
+const T_ENDN=k=>LG(`エンディング No.${k}`,`엔딩 No.${k}`,`Ending No.${k}`), T_CALM=LG('なにも起きなかった','아무 일도 없었다','Nothing happened'), T_FREE=LG('ブラウザで遊べる・無料','브라우저에서 무료로 플레이','Free to play in your browser');
+const T_FOUND=()=>LG(`エンディング ${seenCount()}/${END_IDS.length}`,`엔딩 ${seenCount()}/${END_IDS.length}`,`Endings ${seenCount()}/${END_IDS.length}`);
 async function drawShareImage(kind) {
   const LATIN='0123456789/.!?「」… No';
   await document.fonts?.load('60px "Dela Gothic One"',TITLE.join('')+EYEBROW+WORTH+T_SOFT+T_HARD+T_ROLL('')+T_YES+T_NO+END_IDS.map(id=>ENDS[id].name).join('')+LATIN);
@@ -1166,11 +1209,11 @@ async function drawShareImage(kind) {
     txt(x,WORTH,cx,516,46,'#fff',{sw:.16,maxW:540});
     txt(x,T_FREE,cx,590,28,CREAM,{font:ROUND,stroke:null});
   } else if(kind==='card') {
-    txt(x,TITLE.join(LG('',' ')),cx,94,42,GOLD,{sw:.16,maxW:540});
+    txt(x,TITLE.join(LG('',' ',' ')),cx,94,42,GOLD,{sw:.16,maxW:540});
     txt(x,peace?T_SOFT:T_HARD,cx,186,40,'#fff',{sw:.16,maxW:540});
     // The ending's pill, with its name; its number below.
     const label=ENDS[endId].name;
-    x.font=DISPLAY.replace('X','64px');const w=Math.min(540,x.measureText(label).width+90);
+    x.font=DISPLAY.replace('X','64px');const w=Math.min(540,x.measureText(SP(label)).width+90);
     rr(x,cx-w/2+6,262,w,116,58);x.fillStyle='#000';x.fill();
     rr(x,cx-w/2,252,w,116,58);x.fillStyle=ENDS[endId].pill;x.fill();x.lineWidth=7;x.strokeStyle=INK;x.stroke();
     txt(x,label,cx,312,64,INK,{stroke:null,maxW:w-60});
@@ -1178,12 +1221,12 @@ async function drawShareImage(kind) {
     txt(x,WORTH,cx,510,46,GOLD,{sw:.16,maxW:540});
     txt(x,HASHTAG,cx,590,26,'#b9add9',{font:ROUND,stroke:null});
   } else {
-    txt(x,TITLE.join(LG('',' ')),cx,94,42,GOLD,{sw:.16,maxW:540});
+    txt(x,TITLE.join(LG('',' ',' ')),cx,94,42,GOLD,{sw:.16,maxW:540});
     txt(x,peace?T_SOFT:T_HARD,cx,196,40,'#fff',{sw:.16,maxW:540});
     txt(x,T_ROLL(n),cx,318,96,'#fff',{sw:.12,maxW:540});
     if(verdict!==null) {
       x.save();x.translate(cx,452);x.rotate(-.04);const vt=verdict?T_YES:T_NO;
-      x.font=DISPLAY.replace('X','46px');const w=x.measureText(vt).width+60;rr(x,-w/2,-38,w,76,14);x.lineWidth=6;x.strokeStyle=verdict?GOLD:'#ff8a7a';x.stroke();
+      x.font=DISPLAY.replace('X','46px');const w=x.measureText(SP(vt)).width+60;rr(x,-w/2,-38,w,76,14);x.lineWidth=6;x.strokeStyle=verdict?GOLD:'#ff8a7a';x.stroke();
       txt(x,vt,0,2,46,verdict?GOLD:'#ff8a7a',{stroke:null});x.restore();
     }
     txt(x,WORTH,cx,verdict!==null?570:480,42,GOLD,{sw:.16,maxW:540});
@@ -1195,10 +1238,10 @@ async function prepareShare(g) {
   try {
     const blob=await drawShareImage('result');
     if(g!==generation||!blob)return;
-    shareFile=new File([blob],LG('saikoro-tatakitsukero.png','jusawi-naerikkojara.png'),{type:'image/png'});
+    shareFile=new File([blob],LG('saikoro-tatakitsukero.png','jusawi-naerikkojara.png','slam-the-die.png'),{type:'image/png'});
     // Phones that can share files: the picture is the main way to post, so its button leads.
     const sheet=canShareFile();
-    $('save').textContent=sheet?LG('画像でシェア','이미지로 공유'):LG('画像を保存','이미지 저장');
+    $('save').textContent=sheet?LG('画像でシェア','이미지로 공유','Share picture'):LG('画像を保存','이미지 저장','Save picture');
     $('save').className=sheet?'':'alt';
     $('save').style.display=TOUCH?'inline-flex':'none';
   } catch(err) { console.warn('share image',err); }
@@ -1212,15 +1255,15 @@ function download() {
 function note(text) { const el=$('tip');el.textContent=text;el.style.display='block'; }
 // On PC the picture goes to the clipboard first (⌘V / Ctrl+V into the post), falling back to a download;
 // X opens after the copy, while the page still has focus.
-if(!TOUCH)$('share').innerHTML=LG('Xでポスト<small>画像もコピー</small>','X에 올리기<small>이미지도 복사</small>');
+if(!TOUCH)$('share').innerHTML=LG('Xでポスト<small>画像もコピー</small>','X에 올리기<small>이미지도 복사</small>','Post on X<small>copies the picture</small>');
 $('share').addEventListener('click',async e=>{
   if(TOUCH||!shareFile)return;
   e.preventDefault();
   const href=$('share').href, paste=/Mac/.test(navigator.platform)?'⌘V':'Ctrl+V';
   try {
     await navigator.clipboard.write([new ClipboardItem({'image/png':shareFile})]);
-    note(LG(`リンクにカードが付きます。自分の結果の画像も付けるなら ${paste}`,`링크에 카드가 붙어요. 내 결과 이미지도 넣으려면 ${paste}`));
-  } catch(err) { console.warn('clipboard',err);download();note(LG('画像を保存しました。投稿に添付してください','이미지를 저장했어요. 게시물에 첨부해 주세요')); }
+    note(LG(`リンクにカードが付きます。自分の結果の画像も付けるなら ${paste}`,`링크에 카드가 붙어요. 내 결과 이미지도 넣으려면 ${paste}`,`The link brings its own card. To add your result picture too, press ${paste}`));
+  } catch(err) { console.warn('clipboard',err);download();note(LG('画像を保存しました。投稿に添付してください','이미지를 저장했어요. 게시물에 첨부해 주세요','Picture saved. Attach it to your post')); }
   window.open(href,'_blank','noopener');
 });
 $('save').addEventListener('click',e=>{
@@ -1243,7 +1286,7 @@ function showPicture(blob) {
 // share (v=none: no answer, as after 平和). Without ?test or ?card
 // nothing can be staged.
 buildWorld();buildSpace();resize();resetWorld();
-bubs.k.el.innerHTML=LINE.intro1.text.replace('|','<br>');bubs.k.el.hidden=false;bubs.k.until=Infinity;
+bubs.k.el.innerHTML=LINE.intro1.text.replace(/\|/g,'<br>');bubs.k.el.hidden=false;bubs.k.until=Infinity;
 window.__g=()=>({state,bar,cell,P:ch.P,stop:stopTarget,n,endId,roundT,T,talking:T<voiceUntil||voiceQueue.length>0,ppu,dieY,ph:die.userData.ph||0,calls:renderer.info.render.calls,tris:renderer.info.render.triangles});
 const run=o=>{toCount(false);forced=o;ch.P=o.P??1;roundT=o.t??2.6;launch();};
 if(TEST){window.__run=run;window.__force=o=>{forced=o;};window.__speed=k=>{timeScale=k;};window.__say=id=>{hush();voiceUntil=0;speak(LINE[id].who,id);bubs[LINE[id].who].until=Infinity;};window.__lines=SAY;}
