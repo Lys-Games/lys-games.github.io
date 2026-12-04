@@ -293,7 +293,7 @@ if(KO||EN)for(const id in ENDS)[ENDS[id].name,ENDS[id].chip]=LG(null,END_KO,END_
 const END_IDS=Object.keys(ENDS);
 // Card pages (card/e<k>.html, card/ko/, card/en/) are numbered by the ending; each card shows that ending's name.
 const CARD_ID=id=>'e'+(END_IDS.indexOf(id)+1);
-const JACKPOT=16;   // one core hit in sixteen goes straight through instead
+const JACKPOT=8;    // one core hit in eight goes straight through instead
 
 /* ---------- lines ---------- */
 // who: k is コロ (the die), e is the Earth. v: a voice with no bubble. | is a line break in the bubble.
