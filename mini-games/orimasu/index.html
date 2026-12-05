@@ -149,8 +149,8 @@ const SAY = [
   {"id":"me_fail","text":"ああっ、ドアが…","m":"cry"},
   {"id":"kami","text":"お見事な降車です","m":"clock"},
   {"id":"sumimasen","text":"ご協力、|ありがとうございました","m":"clock"},
-  {"id":"gouin","text":"車内で押すのは、|おやめください","m":"clock"},
   {"id":"bull","text":"人をなぎ倒すのは、|おやめください","m":"clock"},
+  {"id":"kaiju","text":"車内トラブルのため、|運転を見合わせております","m":"clock"},
   {"id":"door","text":"次の駅で、|お降りください","m":"clock"},
   {"id":"miss","text":"降りる方は、|お早めにどうぞ","m":"clock"},
   {"id":"none","text":"お客様、|降りる駅でしたよ","m":"clock"},
@@ -160,30 +160,30 @@ const SAY = [
 const SAY_KO={
   ann_open:'출입문이 열립니다.|10초 뒤에 닫힙니다',ann_open2:'출입문이 열립니다',ann_close:'출입문 닫습니다',ann_shuten:'이번 역은 종착역입니다.|모두 내려 주세요',
   me_go:'내릴게요!',me_sumi0:'잠시만요',me_sumi1:'지나갈게요',me_sumi2:'잠깐만요~',me_win:'내렸다~!',me_fail:'아앗, 문이…',
-  kami:'훌륭한 하차였습니다',sumimasen:'협조해 주셔서|감사합니다',gouin:'열차 안에서는|밀지 마십시오',bull:'다른 승객을|밀어 넘어뜨리지 마십시오',
+  kami:'훌륭한 하차였습니다',sumimasen:'협조해 주셔서|감사합니다',bull:'다른 승객을|밀어 넘어뜨리지 마십시오',kaiju:'차내 소란으로 인해|운행을 잠시 중단합니다',
   door:'다음 역에서|내려 주십시오',miss:'내리실 분은|미리 준비해 주십시오',none:'손님,|내리실 역이었어요',shuten:'종착역이었습니다.|서두르지 않으셔도 됩니다'
 };
 const SAY_EN={
   ann_open:'Doors opening.|They close in 10 seconds',ann_open2:'Doors opening',ann_close:'Doors closing',ann_shuten:'Last stop.|All passengers, please get off',
   me_go:'Getting off!',me_sumi0:'Excuse me',me_sumi1:'Coming through',me_sumi2:'Sorry!',me_win:'I made it!',me_fail:'No, the door...',
-  kami:'A flawless exit',sumimasen:'Thank you for|your cooperation',gouin:'Please do not push|on the train',bull:'Please do not knock|other passengers over',
+  kami:'A flawless exit',sumimasen:'Thank you for|your cooperation',bull:'Please do not knock|other passengers over',kaiju:'Service suspended due to|a disturbance on board',
   door:'Please get off at|the next station',miss:'If this is your stop,|please move early',none:'Excuse me,|that was your stop',shuten:'That was the last stop.|No need to rush'
 };
 if(KO||EN){const t=LG(null,SAY_KO,SAY_EN);for(const l of SAY)l.text=t[l.id];}
 const LINE=Object.fromEntries(SAY.map(l=>[l.id,l]));
 // The endings. share is how the post tells it. Card pages (card/e<k>.html, card/ko/, card/en/) follow this order.
 const ENDINGS={
-  kami:{title:'神降車',good:true,win:true,share:'誰も怒らせずに降りられた'},
-  sumimasen:{title:'すみません降車',good:true,win:true,share:'「すみません」で降りられた'},
-  gouin:{title:'ちょっと強引',win:true,share:'ちょっと強引に降りた'},
-  bull:{title:'人間ブルドーザー',win:true,share:'人をなぎ倒して降りた'},
+  kami:{title:'神降車',good:true,share:'誰も怒らせずに降りられた'},
+  sumimasen:{title:'すみません降車',good:true,share:'「すみません」で降りられた'},
+  bull:{title:'人間ブルドーザー',share:'人をなぎ倒して降りた'},
+  kaiju:{title:'車内の怪獣',share:'車内を大混乱にした'},
   door:{title:'目の前で閉まった',share:'目の前でドアが閉まった'},
   miss:{title:'乗り過ごし',share:'降りられなかった'},
   none:{title:'寝過ごし',share:'一歩も動かず寝過ごした'},
-  shuten:{title:'終点だった',good:true,win:true,share:'あわてたら終点で、全員降りる駅だった'},
+  shuten:{title:'終点だった',good:true,share:'あわてたら終点で、全員降りる駅だった'},
 };
-const END_KO={kami:['신의 하차','아무도 화나게 하지 않고 내렸다'],sumimasen:['잠시만요 하차','「잠시만요」로 내렸다'],gouin:['살짝 막무가내','살짝 막무가내로 내렸다'],bull:['인간 불도저','사람들을 밀치고 내렸다'],door:['눈앞에서 닫힘','눈앞에서 문이 닫혔다'],miss:['못 내림','못 내렸다'],none:['꿈나라 직행','한 발짝도 안 움직이고 역을 지나쳤다'],shuten:['알고 보니 종착역','허둥댔는데 종착역이라 다 내리는 역이었다']};
-const END_EN={kami:['Flawless Exit','Got off without angering anyone'],sumimasen:['Excuse-Me Exit','Got off on "excuse me"s'],gouin:['A Bit Pushy','Pushed my way off'],bull:['Human Bulldozer','Bulldozed my way off'],door:['Shut in My Face','The door shut in my face'],miss:['Missed My Stop','Couldn\'t get off'],none:['Slept Through','Didn\'t move an inch and missed my stop'],shuten:['Last Stop Anyway','Panicked, but it was the last stop']};
+const END_KO={kami:['신의 하차','아무도 화나게 하지 않고 내렸다'],sumimasen:['잠시만요 하차','「잠시만요」로 내렸다'],bull:['인간 불도저','사람들을 밀치고 내렸다'],kaiju:['지하철 괴수','차 안을 난장판으로 만들었다'],door:['눈앞에서 닫힘','눈앞에서 문이 닫혔다'],miss:['못 내림','못 내렸다'],none:['꿈나라 직행','한 발짝도 안 움직이고 역을 지나쳤다'],shuten:['알고 보니 종착역','허둥댔는데 종착역이라 다 내리는 역이었다']};
+const END_EN={kami:['Flawless Exit','Got off without angering anyone'],sumimasen:['Excuse-Me Exit','Got off on "excuse me"s'],bull:['Human Bulldozer','Bulldozed my way off'],kaiju:['Kaiju on Board','Threw the whole car into chaos'],door:['Shut in My Face','The door shut in my face'],miss:['Missed My Stop','Couldn\'t get off'],none:['Slept Through','Didn\'t move an inch and missed my stop'],shuten:['Last Stop Anyway','Panicked, but it was the last stop']};
 if(KO||EN)for(const id in ENDINGS)[ENDINGS[id].title,ENDINGS[id].share]=LG(null,END_KO,END_EN)[id];
 const CARD_ID=id=>'e'+(Object.keys(ENDINGS).indexOf(id)+1);
 const GRUNTS=LG(['チッ','いてっ','おい！','押すなよ','痛っ','ちょっと！'],['쯧','아야','야!','밀지 마','아얏','저기요!'],['Tch','Ow','Hey!','Quit pushing','Ouch','Watch it!']);
@@ -367,11 +367,12 @@ function step(dt) {
   if(jackpot)pax=pax.filter(p=>p.y>OUT.y-30);
 }
 const angryCount=()=>pax.filter(p=>p.angry).length;
-const rank=n=>n===0?'kami':n<=2?'sumimasen':n<=4?'gouin':'bull';
+// 20 angry or more is kaiju whether or not the player got off.
+const endOf=(win,n,dist)=>win&&jackpot?'shuten':n>=20?'kaiju':win?(n===0?'kami':n<=4?'sumimasen':'bull'):!moved?'none':dist<NEAR?'door':'miss';
 function finish(win) {
   const n=angryCount(), left=Math.max(0,DOOR_S-playT), dist=Math.max(0,me.y-CAR.t);
-  const end=win?(jackpot?'shuten':rank(n)):!moved?'none':dist<NEAR?'door':'miss', e=ENDINGS[end];
-  res={end,left,angry:n,dist,t0:T};
+  const end=endOf(win,n,dist), e=ENDINGS[end];
+  res={end,win,left,angry:n,dist,t0:T};
   setState('reveal');voiceQueue=[];drag=null;
   if(win){out=true;target={x:clamp(me.x,DOOR.l+30,DOOR.r-30),y:OUT.y};}
   if(e.good&&(best===null||left>best)){best=left;isBest=true;try{localStorage.setItem('orimasu.best',String(best));}catch(_){}}
@@ -403,7 +404,7 @@ function update(dt) {
     if(left<=WARN_S&&T-lastBeep>(left<1.2?.16:.4)){lastBeep=T;beep();}
     if(left<=.3)doorK=clamp(left/.3,0,1);
   }
-  if(state==='play'&&auto)autopilot(auto[0],auto[1],dt);
+  if(state==='play'&&auto)autopilot(auto[0],auto[1],dt,auto[2]);
   if(state==='play'||state==='reveal') {
     for(let i=0;i<2;i++)step(dt/2);
     const last=trail[trail.length-1];
@@ -576,11 +577,11 @@ function drawScene(c,t) {
 function drawStats(c,x,y,k) {
   const e=ENDINGS[res.end];
   if(res.end==='none'){plain(c,LG('一歩も動かなかった','한 발짝도 안 움직였다','Didn\'t move an inch'),x,y,17*k,INK);return;}
-  const a=e.win?[LG('残り','남은 시간','Left'),res.left.toFixed(2),SEC]:[LG('ドアまで','문까지','To door'),(res.dist/100).toFixed(1),'m'], col=e.good?GREEN:RED;
+  const a=res.win?[LG('残り','남은 시간','Left'),res.left.toFixed(2),SEC]:[LG('ドアまで','문까지','To door'),(res.dist/100).toFixed(1),'m'], col=e.good?GREEN:RED;
   const wOf=(str,font,size)=>{c.font=font.replace('X',size+'px');return c.measureText(str).width;};
-  const lx=HL==='ja'?(e.win?32:60)*k:wOf(a[0],ROUND,14*k)+5*k;
+  const lx=HL==='ja'?(res.win?32:60)*k:wOf(a[0],ROUND,14*k)+5*k;
   plain(c,a[0],x-172*k,y+1*k,14*k,INK,{align:'left'});
-  txt(c,a[1],x-172*k+lx,y,25*k,e.win?col:INK,{stroke:null,align:'left'});
+  txt(c,a[1],x-172*k+lx,y,25*k,res.win?col:INK,{stroke:null,align:'left'});
   const w=wOf(a[1],DISPLAY,25*k);
   plain(c,a[2],x-172*k+lx+w+3*k,y+2*k,14*k,INK,{align:'left'});
   const unit=LG('人','명',''), rx=HL==='ja'?154*k:172*k-(unit?wOf(unit,ROUND,14*k)+4*k:0);
@@ -695,23 +696,28 @@ makeCrowd();
 setState('home');
 requestAnimationFrame(frame);
 // The autopilot, for the cards, the tests and the promo recorder: walks at v (stage units per second) to the door,
-// from side to side by w, until it is out or s seconds have passed.
-const SAMPLE={kami:[122,40,10],sumimasen:[146,30,10],gouin:[172,40,10],bull:[330,0,10],door:[70,60,10],miss:[30,40,10],none:[0,0,10],shuten:[60,0,10]};
-function autopilot(v,w,dt) {
+// from side to side by w, until it is out or s seconds have passed. Given h, it first hunts the nearest calm person
+// until h seconds are left on the door.
+const SAMPLE={kami:[122,40,10],sumimasen:[146,30,10],bull:[330,0,10],kaiju:[330,0,10,4.5],door:[70,60,10],miss:[30,40,10],none:[0,0,10],shuten:[60,0,10]};
+function autopilot(v,w,dt,h) {
   if(!v)return;
+  if(h&&DOOR_S-playT>h){
+    let q=null,bd=1e9;for(const p of pax)if(!p.angry){const d=Math.hypot(p.x-me.x,p.y-me.y);if(d<bd){bd=d;q=p;}}
+    if(q){const dx=q.x-me.x,dy=q.y-me.y,d=Math.hypot(dx,dy)||1,lead=v/FOLLOW*1.5;target={x:me.x+dx/d*lead,y:me.y+dy/d*lead};moved=true;return;}
+  }
   const gy=me.y-v*dt*4, gx=me.y<CAR.t+150?200:200+w*Math.sin(me.y*.022);
   const dx=gx-me.x, dy=Math.min(-1,gy-me.y), d=Math.hypot(dx,dy), lead=v/FOLLOW;
   target={x:me.x+dx/d*lead,y:Math.max(OUT.y,me.y+dy/d*lead)};moved=true;
 }
 // Plays a whole round at once, without sound.
 function simulate(id) {
-  const [v,w]=SAMPLE[id];
+  const [v,w,,h]=SAMPLE[id];
   jackpot=id==='shuten';makeCrowd();me={x:START.x,y:START.y,vx:0,vy:0};target={x:START.x,y:START.y};trail=[{x:me.x,y:me.y,c:0}];
   playT=0;moved=false;out=false;doorK=1;state='sim';
   let win=false;
-  while(playT<DOOR_S){playT+=1/60;T+=1/60;autopilot(v,w,1/60);step(1/120);step(1/120);const l=trail[trail.length-1];if(Math.hypot(me.x-l.x,me.y-l.y)>5)trail.push({x:me.x,y:me.y,c:contact});if(me.y<CAR.t-4){win=true;break;}}
+  while(playT<DOOR_S){playT+=1/60;T+=1/60;autopilot(v,w,1/60,h);step(1/120);step(1/120);const l=trail[trail.length-1];if(Math.hypot(me.x-l.x,me.y-l.y)>5)trail.push({x:me.x,y:me.y,c:contact});if(me.y<CAR.t-4){win=true;break;}}
   const n=angryCount(), dist=Math.max(0,me.y-CAR.t);
-  return {end:win?(jackpot?'shuten':rank(n)):!moved?'none':dist<NEAR?'door':'miss',left:Math.max(0,DOOR_S-playT),angry:n,dist};
+  return {end:endOf(win,n,dist),win,left:Math.max(0,DOOR_S-playT),angry:n,dist};
 }
 if(CARD_MODE) {
   show('home',false);show('title',false);
