@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ひげパッチン！</title>
+<meta name="description" content="サンタバイトの三田さんのつけひげを引っぱって、はなすゲーム。ゴムが切れる前にはなせるか。あなたは何cmのばせる？無料ミニゲーム。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ひげパッチン！">
+<meta property="og:description" content="サンタバイト三田さんのつけひげ、何cmのばせる？">
+<meta property="og:url" content="https://lys-games.github.io/mini-games/hige/">
+<meta property="og:image" content="https://lys-games.github.io/mini-games/hige/thumb.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lys-games.github.io/mini-games/hige/thumb.jpg">
+<meta name="theme-color" content="#1f6b52">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2a2140;--bg:#1f6b52;--red:#e8483d;--blue:#3b82d6;--gold:#ffc83a;--cream:#fffdf6;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--toolbar:calc(16vh + var(--safe-bottom))}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-weight:400}
+html{font-synthesis:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink)}
+body{font-family:"M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif;font-size:16px;font-weight:700;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+.ui-box{position:fixed;top:var(--safe-top);bottom:var(--toolbar);left:50%;width:min(420px,100%);transform:translateX(-50%);pointer-events:none}
+[hidden]{display:none!important}
+.t{font-family:"Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif;font-weight:400;line-height:1.2;letter-spacing:.02em}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;flex-direction:column;min-height:44px;text-decoration:none;font:inherit;font-size:20px;font-weight:800;color:#fff;background:var(--red);border:3px solid var(--ink);border-radius:16px;padding:10px 14px;box-shadow:0 4px 0 var(--ink);cursor:pointer;pointer-events:auto;touch-action:manipulation}
+button:active,.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:focus-visible,.btn:focus-visible,a:focus-visible{outline:4px solid var(--blue);outline-offset:4px}
+.alt{background:var(--ink);color:#fff}
+#title{position:absolute;left:0;right:0;top:8px;text-align:center;transform:rotate(-2deg)}
+#title .eyebrow{font-family:"M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif;font-size:15px;font-weight:800;display:inline-block;color:var(--ink);background:var(--gold);border:3px solid var(--ink);border-radius:99px;padding:1px 12px}
+#title h1{font-size:clamp(34px,6dvh,48px);margin:6px 0 0;line-height:1.08;color:#fff;-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill}
+#title h1 span{color:var(--gold)}
+#home{position:absolute;left:10px;right:10px;bottom:0;text-align:center}
+#home-instructions{background:var(--cream);border:3px solid var(--ink);border-radius:16px;padding:7px 10px;margin:0 4px 10px;box-shadow:0 4px 0 var(--ink)}
+#home .lead{font-size:19px;font-weight:800;line-height:1.35;margin:0}
+#home .sub{font-size:14px;font-weight:800;line-height:1.5;margin:3px 0 0}
+#go{font-size:23px;min-width:250px;min-height:52px;padding:6px 16px}
+.credit{font-size:12px;font-weight:700;line-height:1.5;text-align:center;margin:8px 0 0;pointer-events:auto}
+.credit a{color:inherit}
+.voice-credit{font-size:10px;line-height:1.5;text-align:center;margin-top:3px}
+.voice-credit span,.credit a{white-space:nowrap}
+#home .credit,#home .voice-credit{color:#fff}
+#home .voice-credit{position:absolute;top:100%;left:0;right:0;margin-top:8px}
+#result{position:absolute;left:8px;right:8px;bottom:0;text-align:center;pointer-events:auto;background:var(--cream);border:3px solid var(--ink);border-radius:18px;padding:8px 8px 6px;box-shadow:0 4px 0 var(--ink)}
+.actions{display:flex;justify-content:center;gap:6px}
+.actions .btn,.actions button{font-size:15px;white-space:nowrap;flex:1;padding:5px 3px;min-height:48px;border-radius:12px}
+.actions small{font-size:11px;font-weight:700;line-height:1.3}
+#save{display:none}
+#tip{display:none;margin:6px 0 0;padding:6px;font-size:13px;font-weight:800;line-height:1.4;background:var(--ink);color:#fff;border-radius:10px}
+#result .credit{margin-top:6px;font-size:11px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="サンタの格好をした三田さん。つけひげを指でつかんで引っぱり、はなす。"></canvas>
+<div id="ui" class="ui-box">
+  <header id="title" class="t"><span class="eyebrow">サンタバイト 三田さんのつけひげ</span><h1>ひげ<span>パッチン！</span></h1></header>
+  <section id="home"><div id="home-instructions"><p class="lead">つけひげ、何cmのばせる？</p><p class="sub">ひげをつかんで引っぱって、はなす。<br>のばすほど、いい音がする。<br>ゴムが切れたら…？</p></div><button id="go">引っぱる！</button><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=hige" target="_blank" rel="noopener">『Gopher It』Steamで発売中</a></div><div class="voice-credit">音声 <span>VOICEVOX:雀松朱司</span>　<span>VOICEVOX:白上虎太郎</span>　<span>VOICEVOX:ちび式じい</span></div></section>
+  <section id="result" aria-label="結果" hidden><div class="actions"><button id="again">もう一回</button><a id="share" class="btn alt" target="_blank" rel="noopener">Xでポスト</a><button id="save" class="alt">画像を保存</button></div><p id="tip" role="status"></p><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=hige" target="_blank" rel="noopener">『Gopher It』Steamで発売中</a></div><div class="voice-credit">音声 <span>VOICEVOX:雀松朱司</span>　<span>VOICEVOX:白上虎太郎</span>　<span>VOICEVOX:ちび式じい</span></div></section>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), cv=$('cv'), ctx=cv.getContext('2d');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rand=(a,b)=>a+Math.random()*(b-a), lerp=(a,b,k)=>a+(b-a)*k;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const show=(id,on)=>{$(id).hidden=!on;};
+const query=new URLSearchParams(location.search), CARD_MODE=query.has('card');
+const TOUCH=matchMedia('(pointer: coarse)').matches;
+const URL_PUBLIC='https://lys-games.github.io/mini-games/hige/', URL_CARD=URL_PUBLIC+'card/';
+const HASHTAG='#ひげパッチン';
+const DISPLAY='X "Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+const ROUND='800 X "M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+const T_ASK='あなたは、何cmのばせる？';
+const INK='#2a2140', RED='#e8483d', BLUE='#3b82d6', GOLD='#ffc83a', CREAM='#fffdf6', GREY='#7b7390', SKIN='#f6c9a4', GREEN='#2f9e56', SUIT='#d9352b', FUR='#ffffff';
+
+/* ---------- tuning ---------- */
+const PLAY_S=5;              // the round: seconds to grab, pull and let go
+const CM=.3;                 // centimetres of elastic per stage unit of pull
+const GRAB_R=95;             // how far from the beard a finger still grabs it
+const B_MIN=62, B_MAX=108;   // the elastic breaks somewhere in here (cm); nobody is told where
+const TELL=.8;               // from this share of the breaking point on, the elastic creaks and turns red
+const GIRI=.93;              // let go at this share or more: the closest-call ending
+const TINY=8;                // a pull shorter than this (cm) is only a touch
+const KIND=25;               // pulled at least this far and brought back to his face: the kind ending
+const SNAP_S=.09;            // the beard's flight back
+const JACKPOT=1/12;          // a round where the man under the beard is the real one
+
+// Every spoken line. 三田さん (VOICEVOX:雀松朱司) speaks in his bubble. k_*: the child (VOICEVOX:白上虎太郎), shown
+// as a caption. honmono: the real one (VOICEVOX:ちび式じい). '|' is a line break. Kept as JSON so tools/voices.py reads it.
+const SAY = [
+  {"id":"k_intro","text":"サンタさんだ！","m":"kid"},
+  {"id":"k_cry","text":"サンタさんじゃなーい！","m":"kidcry"},
+  {"id":"m_intro","text":"メリー|クリスマス！|ひげは、|さわらないでね","m":"santa"},
+  {"id":"p_grab0","text":"あっ、ひげは！","m":"fear"},
+  {"id":"p_grab1","text":"こ、こらこら！","m":"fear"},
+  {"id":"p_mid0","text":"のびるのびる！","m":"panic"},
+  {"id":"p_mid1","text":"ゴムが、|ゴムがぁ！","m":"panic"},
+  {"id":"p_mid2","text":"ちょ、|ちょっと！？","m":"panic"},
+  {"id":"p_far0","text":"絶対、|離さないで！","m":"scream"},
+  {"id":"p_far1","text":"ミシミシ|いってる！","m":"scream"},
+  {"id":"p_far2","text":"ゆっくり戻して！","m":"scream"},
+  {"id":"s_hit0","text":"いったぁぁい！","m":"scream"},
+  {"id":"s_hit1","text":"ぎゃあああっ！","m":"scream"},
+  {"id":"s_hit2","text":"ぶへぇっ！","m":"scream"},
+  {"id":"none","text":"…サンタ、|きらい？","m":"sulk"},
+  {"id":"iiko","text":"や、優しい…！|プレゼント、|2個あげる","m":"good"},
+  {"id":"pechi","text":"あ、それくらい|なら平気です","m":"calm"},
+  {"id":"pachin","text":"時給に、|合わない…","m":"sulk"},
+  {"id":"bachikon","text":"顔が…|顔がぁぁ…","m":"cry"},
+  {"id":"giri","text":"切れる寸前で|離すの、やめて…","m":"cry"},
+  {"id":"bare","text":"あ……|バイトの三田です","m":"sulk"},
+  {"id":"honmono","text":"ホッホッホ。|こっちは|本物じゃよ","m":"jii"}
+];
+const LINE=Object.fromEntries(SAY.map(l=>[l.id,l]));
+// The endings. share is how the post tells it. Card pages (card/e<k>.html) follow this order.
+const ENDINGS={
+  iiko:{title:'いい子',good:true,mood:'good',share:v=>`${v}cmのばして、そっと戻してあげた。`},
+  pechi:{title:'ぺちっ',mood:'calm',share:v=>`${v}cmのばして、ぺちっと離した。`},
+  pachin:{title:'パチン！',mood:'hurt',share:v=>`${v}cmのばして、パチンと離した。`},
+  bachikon:{title:'バチコーン！',mood:'hurt2',share:v=>`${v}cmのばして、バチコーンと離した。`},
+  giri:{title:'ギリギリ職人',mood:'hurt2',share:v=>`${v}cmのばして、切れる寸前で離した。`},
+  bare:{title:'正体バレ',mood:'bare',share:v=>`引っぱったら、${v}cmでゴムが切れた。中はバイトの三田さんだった。`},
+  none:{title:'見てるだけ',mood:'sulk',share:()=>'、引っぱらずに見ていた。「…サンタ、きらい？」'},
+  honmono:{title:'本物',good:true,mood:'real',share:v=>`引っぱったら、${v}cmでゴムが切れた。中から本物のサンタが出てきた。`},
+};
+const CARD_ID=id=>'e'+(Object.keys(ENDINGS).indexOf(id)+1);
+const fmt=v=>v.toFixed(1);
+
+/* ---------- layout ---------- */
+// Stage units: 400 wide, 680 tall. Each screen fits a band of the stage between the UI blocks.
+const VIEW={home:[70,470],play:[0,680],result:[0,606]};
+let scale=1, ox=0, oy=0, dpr=1;
+let state='home';
+const layoutGroup=()=>state==='home'?'home':state==='done'?'result':'play';
+function resize() {
+  const box=$('ui').getBoundingClientRect(), g=layoutGroup();
+  let top=box.top+4, bottom=box.bottom;
+  if(g==='home'){top=$('title').getBoundingClientRect().bottom+6;bottom=$('home').getBoundingClientRect().top-6;}
+  if(g==='result')bottom=$('result').getBoundingClientRect().top-8;
+  const [y0,y1]=VIEW[g];
+  scale=Math.max(.2,Math.min((Math.min(innerWidth,520)-8)/400,(bottom-top)/(y1-y0)));
+  const extra=Math.max(0,(bottom-top)-(y1-y0)*scale);
+  ox=(innerWidth-400*scale)/2;oy=top-y0*scale+(g==='play'?extra/2:g==='home'?extra:Math.min(extra,10));
+  dpr=Math.min(devicePixelRatio||1,3);
+  const w=Math.round(innerWidth*dpr), h=Math.round(innerHeight*dpr);
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
+}
+addEventListener('resize',resize);
+if(window.ResizeObserver)new ResizeObserver(resize).observe($('ui'));
+document.fonts?.ready.then(resize);
+function setState(s) { state=s;show('title',s==='home');show('home',s==='home');show('result',s==='done');resize(); }
+
+/* ---------- audio ---------- */
+// Optional files: a missing or undecodable recording is skipped silently, and its text still shows.
+const AUDIO_NAMES=['k_confirmation_001',...SAY.map(l=>'v_'+l.id)];
+const BUILD=1;
+const rawAudio={}, buffers={}, decoded={};
+for(const name of AUDIO_NAMES) rawAudio[name]=fetch('sfx/'+name+'.mp3?v='+BUILD).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+let ac=null, master=null, noise=null;
+function initAudio() {
+  try {
+    if(ac){ac.resume().catch(()=>{});return;}
+    const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+    ac=new Ctx();master=ac.createGain();master.gain.value=query.has('mute')?0:.8;master.connect(ac.destination);   // ?mute=1: silent, for tests and recordings
+    for(const name of AUDIO_NAMES) decoded[name]=rawAudio[name].then(async b=>{if(b)try{buffers[name]=await ac.decodeAudioData(b);}catch(_){}});
+    const len=ac.sampleRate, d=(noise=ac.createBuffer(1,len,ac.sampleRate)).getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+    ac.resume().catch(()=>{});
+  } catch(_) {}
+}
+function play(name,volume=1,rate=1,delay=0) {
+  if(!ac||!buffers[name])return null;
+  const source=ac.createBufferSource(), gain=ac.createGain();source.buffer=buffers[name];source.playbackRate.value=rate;gain.gain.value=volume;
+  source.connect(gain);gain.connect(master);source.start(ac.currentTime+delay);return source;
+}
+function tone(type,f0,f1,s,vol=.2,delay=0) {
+  if(!ac)return;
+  try {
+    const t=ac.currentTime+delay, o=ac.createOscillator(), g=ac.createGain();
+    o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+s);
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+s);
+    o.connect(g);g.connect(master);o.start(t);o.stop(t+s+.02);
+  } catch(_) {}
+}
+function burst(f,s,vol,delay=0,type='lowpass') {
+  if(!ac||!noise)return;
+  try {
+    const t=ac.currentTime+delay, n=ac.createBufferSource(), fl=ac.createBiquadFilter(), g=ac.createGain();
+    n.buffer=noise;fl.type=type;fl.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+s);
+    n.connect(fl);fl.connect(g);g.connect(master);n.start(t);n.stop(t+s+.02);
+  } catch(_) {}
+}
+const sGrab=()=>{burst(900,.05,.25);tone('sine',240,300,.07,.15);};
+const sCreak=k=>tone('sawtooth',300+500*k,340+560*k,.07,.05+.05*k);          // the elastic, higher as it tightens
+const sSnap=k=>{burst(2600,.05+.1*k,.5+.5*k,0,'highpass');burst(500,.14+.1*k,.4+.5*k);tone('square',400,70,.12+.08*k,.1+.12*k);};   // the slap, k: 0..1
+const sBreak=()=>{burst(3000,.05,.7,0,'highpass');tone('triangle',900,120,.22,.25);tone('sine',180,60,.3,.2,.05);};
+const sBeep=(hi)=>tone('square',hi?1320:880,hi?1320:880,hi?.25:.1,.07);
+const sSad=()=>{tone('sawtooth',233,220,.22,.1);tone('sawtooth',175,150,.4,.1,.2);};
+const sBell=()=>{for(const [f,d] of [[1318,0],[1568,.12],[2093,.24],[1568,.36],[2093,.48]])tone('sine',f,f,.5,.12,d);};
+
+/* ---------- voice ---------- */
+// One voice at a time: a line never cuts another. A line that cannot start now is dropped, or waits if it is queued.
+let T=0, voiceUntil=0, speaker=null, bub=null, caption=null, voiceQueue=[], generation=0, pops=[];
+const lastSaid={};
+const estimate=text=>clamp(.35+.12*text.replace(/\|/g,'').length,.7,3);
+const durOf=id=>buffers['v_'+id]?.duration??estimate(LINE[id].text);
+function speak(id,o={}) {
+  const l=LINE[id], s=durOf(id);
+  speaker=play('v_'+id,1);
+  if(id.startsWith('k_'))caption={text:l.text,until:T+Math.max(1.2,s+.4),t0:T};
+  else bub={text:l.text,until:o.hold?Infinity:T+Math.max(1,s+.35),t0:T};
+  voiceUntil=T+s+.08;
+  window.__said?.(id,s);
+  return s;
+}
+function say(id,o={}) {
+  if(state==='play'&&playT+durOf(id)>PLAY_S)return false;   // no line starts that would run past the end of the round
+  if(T<voiceUntil){if(o.queue)voiceQueue.push({id,o,g:generation,exp:T+(o.ttl??2.5)});return false;}
+  speak(id,o);return true;
+}
+function pumpVoice() {
+  while(voiceQueue.length&&T>=voiceUntil){const q=voiceQueue.shift();if(q.g===generation&&q.exp>=T)speak(q.id,q.o);}
+  if(bub&&T>=bub.until)bub=null;
+  if(caption&&T>=caption.until)caption=null;
+}
+function stopVoices() { try{speaker?.stop();}catch(_){} speaker=null;voiceUntil=0;voiceQueue=[];bub=null;caption=null; }
+// A random line of a family, never the one said last.
+function pickId(prefix) {
+  const ids=SAY.filter(l=>l.id.startsWith(prefix)&&/\d$/.test(l.id)).map(l=>l.id), options=ids.length>1?ids.filter(id=>id!==lastSaid[prefix]):ids;
+  return lastSaid[prefix]=options[Math.floor(Math.random()*options.length)];
+}
+
+/* ---------- round ---------- */
+// The beard hangs at REST. Grabbed, it follows the finger: pull is how far it is from REST, in stage units.
+const HEAD={x:150,y:205,r:60}, REST={x:150,y:262};
+let hasStarted=false, timers=[];
+let playT=0, countN=0, limit=90, jackpot=false, auto=null;
+let grab=null;            // {fx,fy}: where the finger took the beard, minus the pull at that moment
+let pull={x:0,y:0}, cm=0, maxCm=0, grabbed=false, everPulled=false, saidMid=false, saidFar=false, lastCreak=0;
+let fly=null;             // {from:{x,y},t0}: the beard on its way back to his face
+let broken=null;          // {t0,x,y,vy,held,up}: the elastic gave way; the beard stays in the hand, then falls;
+                          // up: {x,y,t0}, from the verdict on the child holds it up beside him (TROPHY)
+const TROPHY={x:318,y:318};
+let hit=null;             // {t0,k}: the slap, k: 0..1
+let mood='calm', moodUntil=0, shake=0, cmBump=0;
+let res=null;             // {end,cm,limit,shown}
+let best=null, isBest=false, shareFile=null, shareText='';
+try{const b=parseFloat(localStorage.getItem('hige.best'));if(isFinite(b))best=b;}catch(_){}
+const later=(s,fn)=>{const g=generation;timers.push({at:T+s,fn:()=>{if(g===generation)fn();}});};
+const setMood=(m,s=1)=>{mood=m;moodUntil=T+s;};
+function reset() {
+  playT=0;pull={x:0,y:0};cm=0;maxCm=0;grab=null;grabbed=false;everPulled=false;saidMid=false;saidFar=false;fly=null;broken=null;hit=null;pops=[];res=null;isBest=false;shareFile=null;
+  mood='calm';moodUntil=Infinity;shake=0;
+}
+function start() {
+  initAudio();generation++;timers=[];stopVoices();reset();
+  limit=query.has('b')?+query.get('b'):rand(B_MIN,B_MAX);
+  jackpot=query.has('santa')||Math.random()<JACKPOT;
+  $('tip').style.display='none';$('save').style.display='none';
+  const first=!hasStarted;hasStarted=true;
+  setState('intro');
+  const g=generation;
+  const count=()=>{
+    setState('count');countN=3;sBeep();
+    later(.6,()=>{countN=2;sBeep();});later(1.2,()=>{countN=1;sBeep();});
+    later(1.8,()=>{countN=0;sBeep(true);setState('play');playT=0;if(held)take(held);});
+  };
+  if(!first)return count();
+  // First tap of a visit: give the opening line a moment to decode, or it is silent. Then the talk, then 3, 2, 1.
+  Promise.race([decoded['v_k_intro']||Promise.resolve(),new Promise(r=>setTimeout(r,700))]).then(()=>{
+    if(g!==generation)return;
+    const a=speak('k_intro');
+    later(a+.15,()=>{const b=speak('m_intro');later(b+.2,count);});
+  });
+}
+const beardAt=()=>({x:REST.x+pull.x,y:REST.y+pull.y});
+function take(p) {
+  if(state!=='play'||grabbed||fly||broken)return;
+  const b=beardAt();
+  if(Math.hypot(p.x-b.x,p.y-(b.y+10))>GRAB_R)return;
+  grabbed=true;grab={fx:p.x-pull.x,fy:p.y-pull.y};sGrab();
+  if(!everPulled){everPulled=true;setMood('nervous',9);say(pickId('p_grab'));}
+}
+function drag(p) {
+  if(!grabbed)return;
+  pull={x:p.x-grab.fx,y:p.y-grab.fy};
+  cm=Math.hypot(pull.x,pull.y)*CM;
+  if(cm>maxCm){maxCm=cm;cmBump=T;}
+  if(cm>limit)return snapElastic();
+  const f=cm/limit;
+  mood=f>=TELL?'panic':cm>30?'fear':'nervous';moodUntil=T+.6;
+  if(cm>35&&!saidMid){saidMid=true;say(pickId('p_mid'));}
+  if(f>=TELL&&!saidFar){saidFar=true;say(pickId('p_far'),{queue:true,ttl:1.2});}
+  if(f>=TELL&&T-lastCreak>.16){lastCreak=T;sCreak((f-TELL)/(1-TELL));pops.push({text:pick(['ミシ…','ギチ…','ミシッ']),x:REST.x+pull.x*.5+rand(-50,50),y:REST.y+pull.y*.5+rand(-16,16),t0:T,s:.5,col:RED,size:19});}
+}
+// The finger lets go.
+function release() {
+  if(!grabbed)return;
+  grabbed=false;
+  if(maxCm<TINY){pull={x:0,y:0};cm=0;return;}           // only a touch: nothing happened yet
+  finish(cm<TINY?'gentle':'snap');
+}
+// The elastic gives way: the beard stays in the hand.
+function snapElastic() {
+  cm=limit;maxCm=limit;
+  broken={t0:T,x:REST.x+pull.x,y:REST.y+pull.y,vy:0,held:grabbed};
+  finish('break');
+}
+const endOf=kind=>{
+  if(kind==='none')return 'none';
+  if(kind==='break')return jackpot?'honmono':'bare';
+  if(kind==='gentle')return maxCm>=KIND?'iiko':'pechi';
+  return cm>=limit*GIRI?'giri':cm>=60?'bachikon':cm>=30?'pachin':'pechi';
+};
+function finish(kind) {
+  const end=endOf(kind), e=ENDINGS[end], score=Math.round((end==='iiko'?maxCm:cm)*10)/10, lim=Math.round(limit*10)/10;
+  res={end,cm:kind==='none'?0:score,limit:lim,t0:T};
+  setState('reveal');voiceQueue=[];pops=[];
+  let wait=.5;
+  if(kind==='snap'||(kind==='gentle'&&end==='pechi')) {
+    // The beard flies back and slaps him. The scream waits for whatever he is still saying.
+    const k=clamp(cm/100,0,1);
+    fly={from:{...pull},t0:T};
+    later(SNAP_S,()=>{
+      fly=null;pull={x:0,y:0};hit={t0:T,k};shake=T;sSnap(k);
+      mood=cm>=30?'hurt2':'hurt';moodUntil=Infinity;
+      pops.push({text:cm>=60?'バチコーン！':cm>=30?'パチン！':'ぺちっ',x:200,y:400,t0:T,s:1.1,col:'#fff',size:cm>=60?58:cm>=30?48:36,stroke:RED});
+    });
+    if(cm>=30){const id=pickId('s_hit');wait=Math.max(SNAP_S+.05,voiceUntil-T+.05);later(wait,()=>speak(id));wait+=durOf(id)+.25;}
+    else wait=Math.max(.6,voiceUntil-T+.15);
+  } else if(kind==='gentle') { pull={x:0,y:0};mood='good';moodUntil=Infinity;wait=Math.max(.5,voiceUntil-T+.15); }
+  else if(kind==='break') { sBreak();shake=T;mood=jackpot?'real':'shock';moodUntil=Infinity;pops.push({text:'ブチッ！',x:200,y:400,t0:T,s:1.1,col:'#fff',size:54,stroke:RED});wait=Math.max(.9,voiceUntil-T+.15); }
+  else { mood='sulk';moodUntil=Infinity;wait=Math.max(.5,voiceUntil-T+.15); }
+  if(end!=='bare'&&end!=='none'&&end!=='honmono'&&(best===null||score>best)){best=score;isBest=true;try{localStorage.setItem('hige.best',String(best));}catch(_){}}
+  shareText=`サンタバイトの三田さんのつけひげを${e.share(fmt(score))}【${e.title}】\n${T_ASK} ${HASHTAG}`;
+  $('share').href='https://x.com/intent/post?text='+encodeURIComponent(shareText)+'&url='+encodeURIComponent(URL_CARD+CARD_ID(end)+'.html');
+  let total=wait+2.6;
+  later(wait,()=>{
+    res.shown=T;mood=e.mood;moodUntil=Infinity;
+    if(broken)broken.up={x:broken.x,y:Math.min(broken.y,760),t0:T};
+    if(end==='honmono'){sBell();play('k_confirmation_001',.5);}else if(e.good)play('k_confirmation_001',.5);else sSad();
+    speak(end,{hold:true});
+  });
+  if(end==='bare'){const a=durOf('bare');later(wait+a+.2,()=>speak('k_cry'));total=wait+a+.2+durOf('k_cry')+1;}
+  later(total,()=>{setState('done');prepareShare(generation);});
+}
+function update(dt) {
+  pumpVoice();
+  for(let i=timers.length-1;i>=0;i--)if(T>=timers[i].at){const [t]=timers.splice(i,1);t.fn();}
+  pops=pops.filter(p=>T-p.t0<p.s);
+  if(T>moodUntil&&state==='play'){mood=everPulled?'nervous':'calm';moodUntil=Infinity;}
+  if(broken&&!broken.held&&!broken.up){broken.vy+=1500*dt;broken.y+=broken.vy*dt;}
+  if(state==='play') {
+    playT+=dt;
+    if(auto)autopilot();
+    if(state==='play'&&playT>=PLAY_S){
+      playT=PLAY_S;
+      if(grabbed){grabbed=false;finish(cm<TINY?(maxCm<TINY?'none':'gentle'):'snap');}   // time is up: the hand lets go
+      else finish('none');
+    }
+  }
+}
+
+/* ---------- input ---------- */
+const toStage=e=>({x:(e.clientX-ox)/scale,y:(e.clientY-oy)/scale});
+let pointerId=null, held=null;   // held: where the finger is down, also before play starts
+cv.addEventListener('pointerdown',e=>{
+  if(pointerId!==null)return;
+  pointerId=e.pointerId;try{cv.setPointerCapture(e.pointerId);}catch(_){}
+  held=toStage(e);
+  if(state==='play')take(held);   // a finger that lands during the countdown counts as soon as play starts
+});
+cv.addEventListener('pointermove',e=>{
+  if(e.pointerId!==pointerId)return;
+  held=toStage(e);
+  if(state==='play')drag(held);
+  else if(broken&&broken.held&&!broken.up){broken.x=held.x-grab.fx+REST.x;broken.y=held.y-grab.fy+REST.y;}
+});
+function up(e) {
+  if(e.pointerId!==pointerId)return;pointerId=null;held=null;
+  if(broken)broken.held=false;
+  if(state==='play')release();
+}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+$('go').addEventListener('click',start);
+$('again').addEventListener('click',start);
+
+/* ---------- art ---------- */
+function txt(c,str,x,y,size,fill,o={}) {
+  c.save();c.translate(x,y);if(o.rot)c.rotate(o.rot);
+  const font=o.font||DISPLAY;c.font=font.replace('X',size+'px');c.textAlign=o.align||'center';c.textBaseline='middle';c.lineJoin='round';
+  if(o.maxW){const w=c.measureText(str).width;if(w>o.maxW){size*=o.maxW/w;c.font=font.replace('X',size+'px');}}
+  if(o.stroke!==null){c.lineWidth=size*(o.sw??.18);c.strokeStyle=o.stroke||INK;c.strokeText(str,0,0);}
+  c.fillStyle=fill;c.fillText(str,0,0);c.restore();
+}
+const plain=(c,str,x,y,size,fill,o={})=>txt(c,str,x,y,size,fill,{font:ROUND,stroke:null,...o});
+function rr(c,x,y,w,h,r) { c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath(); }
+function ell(c,x,y,rx,ry,fill,lw=3,stroke=INK) { c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,Math.PI*2);if(fill){c.fillStyle=fill;c.fill();}if(lw){c.lineWidth=lw;c.strokeStyle=stroke;c.stroke();} }
+const easeOut=k=>1-(1-clamp(k,0,1))**3;
+// A speech bubble: the rounded box and its tail are one closed path, filled and stroked once. The tail leaves the
+// left side at ty and points to (px,py).
+function bubble(c,x,y,w,h,px,py,lines,size) {
+  const r=Math.min(16,h/2), ty=clamp(py,y+r+9,y+h-r-9);
+  c.beginPath();
+  c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.arcTo(x+w,y,x+w,y+r,r);c.lineTo(x+w,y+h-r);c.arcTo(x+w,y+h,x+w-r,y+h,r);
+  c.lineTo(x+r,y+h);c.arcTo(x,y+h,x,y+h-r,r);
+  c.lineTo(x,ty+8);c.lineTo(px,py);c.lineTo(x,ty-8);
+  c.lineTo(x,y+r);c.arcTo(x,y,x+r,y,r);c.closePath();
+  c.fillStyle='#fff';c.fill();c.lineJoin='round';c.lineWidth=3;c.strokeStyle=INK;c.stroke();
+  lines.forEach((l,i)=>plain(c,l,x+w/2,y+h/2+(i-(lines.length-1)/2)*(size*1.25)+1,size,INK,{maxW:w-18}));
+}
+// His bubble sits to the right of his head, its tail at his cheek.
+const BUB={x:246,cy:176,px:222,py:214};
+let bubJoint=null;
+function drawBubble(c,text,k=1) {
+  const lines=text.split('|');
+  c.font=ROUND.replace('X','20px');
+  const wide=Math.max(...lines.map(l=>c.measureText(l).width)), size=Math.min(20,20*(150-26)/wide);   // one size for every line
+  const w=clamp(wide*size/20+26,92,150), h=lines.length*size*1.25+20;
+  const cy=h>100?Math.max(BUB.cy,BUB.py+30-h/2):BUB.cy;   // a tall bubble moves down so the tail leaves its side, clear of the corner
+  c.save();c.translate(BUB.px,BUB.py);c.scale(k,k);c.translate(-BUB.px,-BUB.py);
+  bubble(c,BUB.x,cy-h/2,w,h,BUB.px,BUB.py,lines,size);
+  bubJoint={x:BUB.x,y:clamp(BUB.py,cy-h/2+25,cy+h/2-25)};
+  c.restore();
+}
+// The photo corner: a wall, fairy lights, a tree.
+function drawRoom(c,w,h) {
+  c.fillStyle='#1f6b52';c.fillRect(0,0,w,h);
+  c.fillStyle='#1a5f48';const step=46*scale;
+  for(let x=((ox%step)+step)%step-step;x<w;x+=step)c.fillRect(x,0,5*scale,h);
+}
+function drawDecor(c,t) {
+  // Fairy lights along the top.
+  c.strokeStyle='#0f3f30';c.lineWidth=2.5;c.beginPath();c.moveTo(-20,74);
+  for(let i=0;i<5;i++)c.quadraticCurveTo(22+i*88,108,64+i*88,74);
+  c.stroke();
+  const cols=[GOLD,'#ff6b5e','#7fd3ff','#fff'];
+  for(let i=0;i<10;i++){const x=22+i*44, y=i%2?76:91;const on=Math.sin(t*3+i*1.7)>-.3;c.globalAlpha=on?1:.45;ell(c,x,y+6,5,7,cols[i%4],2);c.globalAlpha=1;}
+  // A tree behind him.
+  const tx=330,ty=250;
+  c.fillStyle='#7a4a2a';c.fillRect(tx-9,ty+210,18,40);c.lineWidth=3;c.strokeStyle=INK;c.strokeRect(tx-9,ty+210,18,40);
+  for(const [y,w2] of [[150,76],[90,62],[34,46]]){c.beginPath();c.moveTo(tx,ty+y-70);c.lineTo(tx+w2,ty+y+62);c.lineTo(tx-w2,ty+y+62);c.closePath();c.fillStyle='#2f9e56';c.fill();c.lineWidth=3;c.lineJoin='round';c.strokeStyle=INK;c.stroke();}
+  for(const [dx,dy,col] of [[-20,40,RED],[16,84,GOLD],[-30,128,'#7fd3ff'],[30,150,RED],[-6,186,GOLD],[42,202,'#7fd3ff'],[-48,196,RED]])ell(c,tx+dx,ty+dy,6,6,col,2);
+  star(c,tx,ty-42,15,GOLD);
+}
+function star(c,x,y,r,fill) {
+  c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5, q=i%2?r*.45:r;c.lineTo(x+q*Math.cos(a),y+q*Math.sin(a));}
+  c.closePath();c.fillStyle=fill;c.fill();c.lineWidth=2.5;c.lineJoin='round';c.strokeStyle=INK;c.stroke();
+}
+// The beard: one cloud of scallops round (x,y), with a moustache on top.
+function drawBeard(c,x,y,rot=0) {
+  c.save();c.translate(x,y);c.rotate(rot);
+  c.beginPath();c.moveTo(-58,-34);
+  c.quadraticCurveTo(-74,-6,-58,14);c.quadraticCurveTo(-62,40,-38,44);c.quadraticCurveTo(-30,68,-8,62);c.quadraticCurveTo(0,80,12,62);c.quadraticCurveTo(34,66,40,44);c.quadraticCurveTo(64,38,58,14);c.quadraticCurveTo(74,-8,58,-34);
+  c.quadraticCurveTo(30,-22,0,-26);c.quadraticCurveTo(-30,-22,-58,-34);c.closePath();
+  c.fillStyle=FUR;c.fill();c.lineWidth=3.5;c.lineJoin='round';c.strokeStyle=INK;c.stroke();
+  c.strokeStyle='#cfd3e6';c.lineWidth=3;c.lineCap='round';
+  for(const [a,b] of [[-34,10],[-12,30],[14,24],[36,6],[-2,4]]){c.beginPath();c.arc(a,b,9,.2*Math.PI,.9*Math.PI);c.stroke();}
+  // Moustache.
+  for(const s of [-1,1]){c.beginPath();c.moveTo(0,-30);c.quadraticCurveTo(s*14,-46,s*36,-34);c.quadraticCurveTo(s*46,-28,s*50,-36);c.quadraticCurveTo(s*44,-12,s*20,-18);c.quadraticCurveTo(s*8,-20,0,-30);c.closePath();c.fillStyle=FUR;c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();}
+  c.restore();
+}
+// 三田さん. m: the face he makes. o.pull: where the beard is, from its place; o.off: the beard is not drawn here;
+// o.real: the chin under it has a beard of its own; o.tell: 0..1, how near the elastic is to giving way;
+// o.cut: the elastic is broken; o.hand: the child's hand holds the beard; o.hit: 0..1, the slap just landed.
+function drawSanta(c,t,m,o={}) {
+  const p=o.pull||{x:0,y:0}, L=Math.hypot(p.x,p.y), away=L>14||o.off;
+  const wob=(m==='panic'||m==='hurt2')?Math.sin(t*46)*2.4:m==='fear'?Math.sin(t*30)*1.2:0;
+  const lean=Math.min(1,L/260), X=HEAD.x+wob+p.x*.05*(1-lean*.4), Y=HEAD.y+p.y*.045-(o.hit||0)*8, R=HEAD.r;
+  const scared=m==='nervous'||m==='fear'||m==='panic', hurt=m==='hurt'||m==='hurt2', bare=m==='bare'||m==='shock';
+  // Chair back, then the suit.
+  rr(c,54,250,192,330,22);c.fillStyle='#8b5a2b';c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
+  c.beginPath();c.moveTo(78,300);c.quadraticCurveTo(150,268,222,300);c.lineTo(262,700);c.lineTo(38,700);c.closePath();
+  c.fillStyle=SUIT;c.fill();c.lineWidth=3.5;c.lineJoin='round';c.strokeStyle=INK;c.stroke();
+  c.fillStyle=FUR;c.fillRect(136,290,28,420);c.lineWidth=3;c.strokeRect(136,290,28,420);
+  c.fillStyle=INK;c.fillRect(48,470,204,26);rr(c,132,464,36,38,6);c.fillStyle=GOLD;c.fill();c.lineWidth=3;c.stroke();
+  // Arms: at his sides, or up in the air when it gets bad.
+  const up=m==='panic'||m==='hurt2'||m==='shock'?1:m==='fear'?.6:0, fl=up?Math.sin(t*24)*6:0;
+  for(const s of [-1,1]) {
+    const sx=HEAD.x+s*74, sy=318, hx=HEAD.x+s*(100+12*up), hy=lerp(430,236+fl*s,up);
+    c.beginPath();c.moveTo(sx,sy);c.quadraticCurveTo(sx+s*40,lerp(380,300,up),hx,hy);c.lineWidth=30;c.lineCap='round';c.strokeStyle=INK;c.stroke();
+    c.lineWidth=23;c.strokeStyle=SUIT;c.stroke();
+    ell(c,hx,hy,17,15,FUR,3);
+  }
+  // Fur collar.
+  rr(c,92,278,116,30,15);c.fillStyle=FUR;c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();
+  // Head and ears.
+  const face=m==='hurt2'?'#f08b7a':m==='hurt'?'#f6a893':m==='panic'?'#f2d3c0':SKIN;
+  const earY=Y+8;
+  ell(c,X-R+2,earY,9,13,face,3);ell(c,X+R-2,earY,9,13,face,3);
+  ell(c,X,Y,R,R*1.04,face,3.5);
+  // The chin under the beard: stubble, or a beard of his own.
+  if(o.real){
+    c.beginPath();c.moveTo(X-48,Y+18);c.quadraticCurveTo(X-52,Y+56,X-26,Y+70);c.quadraticCurveTo(X-12,Y+92,X,Y+78);c.quadraticCurveTo(X+12,Y+92,X+26,Y+70);c.quadraticCurveTo(X+52,Y+56,X+48,Y+18);c.quadraticCurveTo(X,Y+32,X-48,Y+18);c.closePath();
+    c.fillStyle='#f3f5ff';c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();
+    for(const s of [-1,1]){c.beginPath();c.moveTo(X,Y+20);c.quadraticCurveTo(X+s*14,Y+8,X+s*30,Y+20);c.quadraticCurveTo(X+s*14,Y+32,X,Y+20);c.closePath();c.fillStyle='#f3f5ff';c.fill();c.stroke();}
+  } else if(away) { c.fillStyle='rgba(42,33,64,.45)';for(let i=0;i<14;i++){const a=.15*Math.PI+i*.7*Math.PI/13, q=R*(.74+(i%3)*.07);c.beginPath();c.arc(X+q*Math.cos(a),Y+q*Math.sin(a)*1.02,1.6,0,7);c.fill();} }
+  // Eyes and brows.
+  c.strokeStyle=INK;c.lineWidth=4;c.lineCap='round';
+  const ex=R*.4, ey=Y-R*.1;
+  for(const s of [-1,1]) {
+    const x=X+s*ex;
+    c.beginPath();
+    if(hurt){c.moveTo(x-s*9,ey-8);c.lineTo(x+s*6,ey);c.lineTo(x-s*9,ey+8);c.stroke();}
+    else if(m==='good'||m==='real'){c.arc(x,ey+4,9,1.15*Math.PI,1.85*Math.PI);c.stroke();}
+    else if(m==='panic'||m==='shock'){ell(c,x,ey,10,11,'#fff',3);ell(c,x,ey,2.6,2.6,INK,0);}
+    else if(m==='sulk'||m==='bare'){c.moveTo(x-10,ey-2);c.lineTo(x+10,ey-2);c.stroke();ell(c,x+s*2,ey+4,3.4,3.4,INK,0);}
+    else{ell(c,x,ey,4.6,scared?6.5:5,INK,0);}
+    if(m!=='real'){const w=scared||hurt||m==='shock', k=m==='sulk'||m==='bare';c.lineWidth=4.5;c.strokeStyle=o.real?'#fff':INK;c.beginPath();c.moveTo(x-s*12,ey-20+(w?-6:k?3:0));c.lineTo(x+s*12,ey-20+(w?3:k?-3:0));c.stroke();c.lineWidth=4;c.strokeStyle=INK;}
+    else{c.lineWidth=6;c.strokeStyle='#fff';c.beginPath();c.arc(x,ey-14,12,1.2*Math.PI,1.8*Math.PI);c.stroke();c.lineWidth=4;c.strokeStyle=INK;}
+  }
+  // Mouth: seen only when the beard is away from it.
+  if(away) {
+    const my=Y+R*.5;
+    c.lineWidth=3.5;c.strokeStyle=INK;
+    if(m==='panic'||m==='hurt2'||m==='shock'){c.beginPath();c.ellipse(X,my,15,m==='shock'?12:16,0,0,Math.PI*2);c.fillStyle='#7a2430';c.fill();c.stroke();c.fillStyle='#fff';c.fillRect(X-9,my-(m==='shock'?11:14),18,5);}
+    else if(m==='fear'||m==='hurt'){c.beginPath();c.ellipse(X,my,11,9,0,0,Math.PI*2);c.fillStyle='#7a2430';c.fill();c.stroke();}
+    else if(m==='good'||m==='real'){c.beginPath();c.arc(X,my-6,12,.1*Math.PI,.9*Math.PI);c.closePath();c.fillStyle='#7a2430';c.fill();c.stroke();}
+    else if(m==='sulk'||m==='bare'){c.beginPath();c.moveTo(X-11,my+2);c.quadraticCurveTo(X,my-5,X+11,my+2);c.stroke();}
+    else{c.beginPath();c.moveTo(X-12,my);c.quadraticCurveTo(X-6,my-6,X,my);c.quadraticCurveTo(X+6,my+6,X+12,my);c.stroke();}
+  }
+  // Sweat, tears, blush.
+  if(scared){ell(c,X+R*.8,Y-R*.42,5,8,'#8fd3ff',2.5);if(m==='panic')ell(c,X-R*.84,Y-R*.3,4,7,'#8fd3ff',2.5);}
+  if(m==='hurt2'||m==='hurt'){for(const s of [-1,1]){const k=(t*2.2+(s>0?.5:0))%1;ell(c,X+s*(ex+14+k*8),ey+6+k*22,4,6,'#8fd3ff',2);}}
+  if(m==='good'||m==='real'){c.globalAlpha=.5;ell(c,X-R*.62,Y+R*.2,10,6,'#ff7d7d',0);ell(c,X+R*.62,Y+R*.2,10,6,'#ff7d7d',0);c.globalAlpha=1;}
+  // Hat.
+  c.beginPath();c.moveTo(X+R-2,Y-R*.52);c.quadraticCurveTo(X+R*.5,Y-R*2.1,X-R*.5,Y-R*1.7);c.quadraticCurveTo(X-R*1.5,Y-R*1.4,X-R*1.42,Y-R*.5);c.quadraticCurveTo(X-R*.9,Y-R*1.1,X-R+2,Y-R*.52);c.closePath();
+  c.fillStyle=SUIT;c.fill();c.lineWidth=3.5;c.lineJoin='round';c.strokeStyle=INK;c.stroke();
+  rr(c,X-R-6,Y-R*.86,R*2+12,26,13);c.fillStyle=FUR;c.fill();c.lineWidth=3.5;c.stroke();
+  ell(c,X-R*1.42,Y-R*.44,13,13,FUR,3.5);
+  // The elastic and the beard.
+  const bx=REST.x+p.x+(X-HEAD.x)*(L<14?1:0), by=REST.y+p.y+(Y-HEAD.y)*(L<14?1:0);
+  if(o.cut) {
+    // Two loose ends at his ears.
+    for(const s of [-1,1]){const k=Math.sin(t*9+s)*4;c.beginPath();c.moveTo(X+s*(R+2),earY);c.quadraticCurveTo(X+s*(R+18)+k,earY+16,X+s*(R+8)-k,earY+34);c.lineWidth=5;c.strokeStyle=INK;c.stroke();c.lineWidth=2.4;c.strokeStyle='#fff';c.stroke();}
+  } else if(!o.off) {
+    const tell=o.tell||0, j=tell?Math.sin(t*90)*2.4*tell:0, thick=lerp(4.4,1.8,clamp(L/380,0,1));
+    for(const s of [-1,1]){c.beginPath();c.moveTo(X+s*(R+2),earY);c.lineTo(bx+s*54+j*s,by-30);c.lineWidth=thick+3.2;c.lineCap='round';c.strokeStyle=INK;c.stroke();c.lineWidth=thick;c.strokeStyle=tell?`rgb(255,${Math.round(255-190*tell)},${Math.round(255-190*tell)})`:'#fff';c.stroke();}
+  }
+  if(!o.off) {
+    drawBeard(c,bx,by,clamp(p.x/500,-.5,.5));
+    if(o.hand)drawHand(c,bx,by+46);
+  }
+  // The slap: stars round his face.
+  if(o.hit){const k=o.hit;for(let i=0;i<6;i++){const a=i*Math.PI/3+t*2, q=R+26+30*(1-k);star(c,X+q*Math.cos(a),Y+18+q*.8*Math.sin(a),6+9*k,GOLD);}}
+}
+// The child's hand, from below.
+function drawHand(c,x,y) {
+  c.beginPath();c.moveTo(x+4,y+30);c.lineTo(x+30,y+700);c.lineWidth=40;c.lineCap='round';c.strokeStyle=INK;c.stroke();c.lineWidth=33;c.strokeStyle='#3b82d6';c.stroke();
+  ell(c,x,y+10,24,21,'#fbd5bb',3.5);
+  c.lineWidth=3;c.strokeStyle=INK;c.lineCap='round';for(const dx of [-10,0,10]){c.beginPath();c.moveTo(x+dx,y-8);c.lineTo(x+dx,y+4);c.stroke();}
+}
+function drawScene(c,t) {
+  const jx=T-shake<.3?Math.sin(t*80)*4*(1-(T-shake)/.3):0;
+  const m=state==='home'?'calm':state==='intro'||state==='count'?'calm':mood;
+  let p=pull;
+  if(fly){const k=clamp((T-fly.t0)/SNAP_S,0,1);p={x:fly.from.x*(1-k*k),y:fly.from.y*(1-k*k)};}
+  const hk=hit?clamp(1-(T-hit.t0)/.7,0,1):0;
+  // On the title screen the picture stops where the panel starts.
+  c.save();if(state==='home'){c.beginPath();c.rect(-60,0,520,474);c.clip();}
+  drawDecor(c,t);
+  c.save();c.translate(jx,0);
+  const f=limit?cm/limit:0;
+  drawSanta(c,t,m,{pull:p,off:!!broken,cut:!!broken,real:jackpot&&state!=='home'&&state!=='intro'&&state!=='count',tell:!grabbed||f<.6?0:f<TELL?.25*(f-.6)/(TELL-.6):.25+.75*(f-TELL)/(1-TELL),hand:grabbed,hit:hk});
+  c.restore();
+  if(broken){
+    const u=broken.up, k=u?easeOut((T-u.t0)/.35):0, bx=u?lerp(u.x,TROPHY.x,k):broken.x, by=u?lerp(u.y,TROPHY.y,k):broken.y;
+    drawBeard(c,bx,by,Math.sin(t*5)*.08);if(broken.held||u)drawHand(c,bx,by+46);
+  }
+  c.restore();
+  if(bub)drawBubble(c,bub.text,.7+.3*easeOut((T-bub.t0)/.12));
+  if(caption){const k=easeOut((T-caption.t0)/.15);txt(c,caption.text,200,600-10*k,30,GOLD,{sw:.26,maxW:380});}
+  for(const q of pops){const u=(T-q.t0)/q.s, k=q.size>30?.6+.4*easeOut(u*5):1;c.globalAlpha=clamp((1-u)*3,0,1);c.save();c.translate(clamp(q.x,60,340),q.y-u*22);c.scale(k,k);txt(c,q.text,0,0,q.size||23,q.col,{stroke:q.stroke||'#fff',sw:q.size>30?.2:.3,rot:q.size>30?-.06:0});c.restore();c.globalAlpha=1;}
+  if(state==='play'||state==='reveal'||state==='done'||state==='count') {
+    // Time left, and the centimetres so far.
+    const left=Math.max(0,PLAY_S-playT);
+    rr(c,16,10,368,16,8);c.fillStyle='#fff';c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();
+    if(left>0){rr(c,19,13,Math.max(10,362*left/PLAY_S),10,5);c.fillStyle=left<1.5?RED:GOLD;c.fill();}
+    if(!(res&&res.shown)){
+      const k=1+.2*clamp(1-(T-cmBump)/.15,0,1), v=res?res.cm:cm;
+      c.save();c.translate(384,52);c.scale(k,k);txt(c,fmt(v)+'cm',0,0,30,'#fff',{align:'right',sw:.24});c.restore();
+    }
+  }
+  if(state==='count'&&countN)txt(c,String(countN),200,430,150,'#fff',{sw:.12});
+  if(state==='play'&&!everPulled&&playT<3){
+    txt(c,'ひげをつかんで…',200,430,26,'#fff',{sw:.24});txt(c,'引っぱって、はなす！',200,466,26,GOLD,{sw:.24});
+    const k=(t*1.2)%1;c.globalAlpha=1-k;txt(c,'↓',150,330+k*50,40,'#fff',{sw:.24});c.globalAlpha=1;
+  }
+  if(res&&res.shown) {
+    // The score plate.
+    const e=ENDINGS[res.end], k=easeOut((T-res.shown-.5)/.3);
+    if(k>0){
+      c.save();c.translate(200,538);c.scale(.6+.4*k,.6+.4*k);c.globalAlpha=k;
+      rr(c,-186,-56,372,112,16);c.fillStyle=CREAM;c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
+      txt(c,e.title,0,-28,28,e.good?GREEN:RED,{stroke:null,maxW:340});
+      drawStats(c,0,10,1);
+      plain(c,isBest?'自己ベスト！':best!==null?`ベスト ${fmt(best)}cm`:'切らずにはなすと記録が残る',0,40,13,isBest?RED:GREY,{maxW:350});
+      c.restore();
+    }
+  }
+}
+// The round's numbers on one line: the centimetres, then how near the breaking point it was.
+function drawStats(c,x,y,k) {
+  const wOf=(str,font,size)=>{c.font=font.replace('X',size+'px');return c.measureText(str).width;};
+  plain(c,'ひげ',x-172*k,y+1*k,14*k,INK,{align:'left'});
+  const v=fmt(res.cm);
+  txt(c,v,x-172*k+34*k,y,25*k,ENDINGS[res.end].good?GREEN:RED,{stroke:null,align:'left'});
+  plain(c,'cm',x-172*k+37*k+wOf(v,DISPLAY,25*k),y+2*k,14*k,INK,{align:'left'});
+  const broke=res.end==='bare'||res.end==='honmono';
+  plain(c,res.end==='none'?'さわってもいない':broke?`ゴムの限界 ${fmt(res.limit)}cm`:`限界まで あと${fmt(Math.max(0,res.limit-res.cm))}cm`,x+172*k,y+2*k,13*k,INK,{align:'right'});
+}
+function frame(now) {
+  const t=now/1000, dt=Math.min(.05,frame.last?t-frame.last:0);frame.last=t;
+  if(!document.hidden){T+=dt;update(dt);}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  drawRoom(ctx,innerWidth,innerHeight);
+  ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*ox,dpr*oy);
+  drawScene(ctx,T);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- share picture ---------- */
+// 1200x675. 'result': him as the round left him, his verdict and the numbers. 'card': the link preview of an ending
+// (cardEnd) or, with none, of the game. 'thumb': the game's thumbnail.
+// How he is drawn for an ending (or, with none, for the game: the beard pulled far down).
+function pose(id) {
+  if(!id)return ['panic',{pull:{x:10,y:112},tell:.8,hand:true}];
+  if(id==='bare')return ['bare',{off:true,cut:true}];
+  if(id==='honmono')return ['real',{off:true,cut:true,real:true}];
+  if(id==='pachin'||id==='bachikon'||id==='giri')return [id==='pachin'?'hurt':'hurt2',{hit:1}];
+  return [ENDINGS[id].mood,{}];
+}
+async function drawShareImage(what,cardEnd) {
+  const all='ひげパッチン！サンタバイト三田さんのつけひげ'+T_ASK+'0123456789.cm限界まであとゴムさわってもいない'+Object.values(ENDINGS).map(e=>e.title).join('');
+  await document.fonts?.load('60px "Dela Gothic One"',all);
+  await document.fonts?.load('800 30px "M PLUS Rounded 1c"',all+SAY.map(l=>l.text).join('')+'引っぱって、はなす。切れる前にせるか');
+  const c=document.createElement('canvas');c.width=1200;c.height=675;
+  const x=c.getContext('2d'), result=what==='result', id=result?res.end:cardEnd, e=id?ENDINGS[id]:null;
+  x.fillStyle='#1f6b52';x.fillRect(0,0,1200,675);
+  x.fillStyle='#1a5f48';for(let j=0;j<1200;j+=64)x.fillRect(j,0,8,675);
+  // Him, on the left, in a frame.
+  rr(x,36,36,420,603,28);x.fillStyle='#2b8062';x.fill();
+  x.save();rr(x,36,36,420,603,28);x.clip();x.translate(36+210-150*1.5,36-66*1.5);x.scale(1.5,1.5);
+  const [m,o]=pose(id);
+  drawSanta(x,.4,m,o);
+  if(o.off){drawBeard(x,196,400,.5);}
+  x.restore();
+  rr(x,36,36,420,603,28);x.lineWidth=6;x.strokeStyle=INK;x.stroke();
+  // Title, top right.
+  x.font=DISPLAY.replace('X','72px');const hw=x.measureText('ひげ').width;
+  txt(x,'ひげ',490,70,72,'#fff',{align:'left',sw:.16});txt(x,'パッチン！',490+hw+4,70,72,GOLD,{align:'left',sw:.16});
+  // What he says.
+  const line=(e?LINE[id].text:'絶対、離さないで！').split('|');
+  const bx=520,by=132,bw=644,bh=132;
+  x.beginPath();const r=30;
+  x.moveTo(bx+r,by);x.lineTo(bx+bw-r,by);x.arcTo(bx+bw,by,bx+bw,by+r,r);x.lineTo(bx+bw,by+bh-r);x.arcTo(bx+bw,by+bh,bx+bw-r,by+bh,r);
+  x.lineTo(bx+r,by+bh);x.arcTo(bx,by+bh,bx,by+bh-r,r);x.lineTo(bx,by+86);x.lineTo(366,by+112);x.lineTo(bx,by+50);x.lineTo(bx,by+r);x.arcTo(bx,by,bx+r,by,r);x.closePath();
+  x.fillStyle='#fff';x.fill();x.lineJoin='round';x.lineWidth=5;x.strokeStyle=INK;x.stroke();
+  const said=line.length>2?[line[0]+line[1],line[2]]:line;
+  said.forEach((l,i)=>txt(x,l,bx+bw/2,by+bh/2+(i-(said.length-1)/2)*50+2,said.length>1?40:48,INK,{font:ROUND,stroke:null,maxW:590}));
+  // The score plate.
+  rr(x,490,292,674,260,24);x.fillStyle=CREAM;x.fill();x.lineWidth=5;x.strokeStyle=INK;x.stroke();
+  if(result) {
+    txt(x,e.title,827,358,70,e.good?GREEN:RED,{stroke:INK,sw:.1,maxW:620});
+    drawStats(x,827,462,1.78);
+    txt(x,'サンタバイト 三田さんのつけひげ',827,520,24,GREY,{font:ROUND,stroke:null});
+  } else if(e) {
+    txt(x,e.title,827,366,70,e.good?GREEN:RED,{stroke:INK,sw:.1,maxW:620});
+    txt(x,'つけひげを引っぱって、はなす。',827,452,34,INK,{font:ROUND,stroke:null,maxW:620});
+    txt(x,'ゴムが切れる前に、はなせるか。',827,504,34,INK,{font:ROUND,stroke:null,maxW:620});
+  } else {
+    txt(x,'サンタバイト三田さんのつけひげ',827,356,40,RED,{stroke:null,maxW:620});
+    txt(x,'つけひげを引っぱって、はなす。',827,446,34,INK,{font:ROUND,stroke:null,maxW:620});
+    txt(x,'ゴムが切れる前に、はなせるか。',827,498,34,INK,{font:ROUND,stroke:null,maxW:620});
+  }
+  txt(x,what==='thumb'?'つけひげ、何cmのばせる？':T_ASK,827,606,44,'#fff',{sw:.22,maxW:660});
+  return new Promise(res2=>c.toBlob(res2,'image/png'));
+}
+async function prepareShare(g) {
+  try {
+    const blob=await drawShareImage('result');
+    if(g!==generation||!blob)return;
+    shareFile=new File([blob],'hige.png',{type:'image/png'});
+    // Phones that can share files: the picture is the main way to post, so its button leads.
+    const sheet=canShareFile();
+    $('save').textContent=sheet?'画像でシェア':'画像を保存';
+    $('save').className=sheet?'':'alt';
+    $('save').style.display=TOUCH?'inline-flex':'none';
+    resize();
+  } catch(err) { console.warn('share image',err); }
+}
+const canShareFile=()=>!!(TOUCH&&shareFile&&navigator.canShare&&navigator.share&&navigator.canShare({files:[shareFile]}));
+function download() {
+  const a=document.createElement('a'), url=URL.createObjectURL(shareFile);
+  a.href=url;a.download=shareFile.name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+function note(text) { const el=$('tip');el.textContent=text;el.style.display='block';resize(); }
+// On PC the picture goes to the clipboard first (⌘V / Ctrl+V into the post), falling back to a download;
+// X opens after the copy, while the page still has focus.
+if(!TOUCH)$('share').innerHTML='Xでポスト<small>画像もコピー</small>';
+$('share').addEventListener('click',async e=>{
+  if(TOUCH||!shareFile)return;
+  e.preventDefault();
+  const href=$('share').href, paste=/Mac/.test(navigator.platform)?'⌘V':'Ctrl+V';
+  try {
+    await navigator.clipboard.write([new ClipboardItem({'image/png':shareFile})]);
+    note(`リンクにカードが付きます。自分の結果の画像も付けるなら ${paste}`);
+  } catch(err) { console.warn('clipboard',err);download();note('画像を保存しました。投稿に添付してください'); }
+  window.open(href,'_blank','noopener');
+});
+$('save').addEventListener('click',e=>{
+  e.currentTarget.blur();
+  if(!shareFile)return;
+  if(!canShareFile())return download();
+  navigator.share({files:[shareFile],text:shareText,url:URL_PUBLIC}).catch(err=>{
+    if(err.name!=='AbortError'){console.warn('share',err);download();}   // AbortError: the sheet was closed
+  });
+});
+function showPicture(blob) {
+  const i=new Image();i.id='preview';i.src=URL.createObjectURL(blob);
+  i.style.cssText='position:fixed;left:0;top:0;width:1200px;height:675px;z-index:99';document.body.append(i);
+}
+/* ---------- boot ---------- */
+// ?card draws the thumbnail, ?card=card the link preview (&end=<ending id>: that ending's card), ?card=<ending id> a
+// sample of that ending's result picture. ?santa forces the jackpot roll, ?b=<cm> sets where the elastic breaks,
+// ?mute=1 silences everything.
+setState('home');
+requestAnimationFrame(frame);
+// The autopilot, for tests, cards and the promo recorder: [second, cm] points of a pull straight down, the first
+// being the grab; the hand lets go at the last one (unless auto.hold).
+let plan=null;
+function autopilot() {
+  if(!plan)plan={i:0};
+  const a=auto, last=a[a.length-1];
+  if(!a.length||plan.done)return;
+  if(!grabbed&&!plan.took){if(playT<a[0][0])return;plan.took=true;take({x:REST.x,y:REST.y+10});}
+  if(!grabbed)return;
+  let k=0;while(k<a.length-2&&playT>a[k+1][0])k++;
+  const [t0,c0]=a[k], [t1,c1]=a[Math.min(k+1,a.length-1)], u=t1>t0?clamp((playT-t0)/(t1-t0),0,1):1;
+  drag({x:REST.x,y:REST.y+10+lerp(c0,c1,u)/CM});
+  if(state==='play'&&playT>=last[0]&&!a.hold){plan.done=true;release();}
+}
+const SAMPLE={
+  iiko:[[.3,0],[1.5,52],[2.9,3]],
+  pechi:[[.3,0],[1,21]],
+  pachin:[[.3,0],[1.4,46.5]],
+  bachikon:[[.3,0],[1.8,72.4]],
+  giri:[[.3,0],[2.3,86.8]],
+  bare:[[.3,0],[2.4,99]],
+  none:[],
+  honmono:[[.3,0],[2.4,99]],
+};
+// Plays a whole round at once, without sound.
+function simulate(id) {
+  generation++;timers=[];reset();limit=90;jackpot=id==='honmono';auto=SAMPLE[id];plan=null;state='play';
+  while(state==='play'&&playT<PLAY_S){playT+=1/60;T+=1/60;autopilot();}
+  if(state==='play')finish('none');
+  const r=res;
+  auto=null;plan=null;timers=[];voiceQueue=[];stopVoices();fly=null;hit=null;pull={x:0,y:0};
+  return {end:r.end,cm:r.cm,limit:r.limit};
+}
+if(CARD_MODE) {
+  show('home',false);show('title',false);
+  const what=query.get('card')||'thumb';
+  if(ENDINGS[what]){const r=simulate(what);res={...r,t0:T,shown:T};timers=[];pops=[];mood=ENDINGS[r.end].mood;state='done';}
+  const cardEnd=what==='card'&&ENDINGS[query.get('end')]?query.get('end'):null;
+  setTimeout(()=>drawShareImage(ENDINGS[what]?'result':what==='card'?'card':'thumb',cardEnd).then(showPicture),300);
+}
+// For tests and the promo recorder.
+// Where the bubble's tail meets its box, in screen pixels (for the tail-joint check).
+window.__bubbleAt=()=>bub&&bubJoint?{x:ox+bubJoint.x*scale,y:oy+bubJoint.y*scale}:null;
+window.__game={set auto(a){auto=a;plan=null;},get state(){return state;},get res(){return res;},get playT(){return playT;},get cm(){return cm;},get limit(){return limit;},simulate,toScreen:(x,y)=>({x:ox+x*scale,y:oy+y*scale}),REST,CM};
+</script>
+</body>
+</html>
