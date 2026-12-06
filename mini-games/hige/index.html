@@ -55,6 +55,10 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:4px solid var(--
 #save{display:none}
 #tip{display:none;margin:6px 0 0;padding:6px;font-size:13px;font-weight:800;line-height:1.4;background:var(--ink);color:#fff;border-radius:10px}
 #result .credit{margin-top:6px;font-size:11px}
+/* Korean (?hl=ko): the web fonts have no Hangul, so Hangul falls back to a heavy local system face. */
+@font-face{font-family:"KoDisplay";src:local("AppleSDGothicNeo-Heavy"),local("Apple SD Gothic Neo Heavy"),local("AppleSDGothicNeo-ExtraBold"),local("Malgun Gothic Bold"),local("MalgunGothicBold"),local("NotoSansKR-Black"),local("Noto Sans KR Black"),local("NotoSansCJKkr-Black"),local("Noto Sans CJK KR Black");unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7FF}
+html:lang(ko) body,html:lang(ko) #title .eyebrow{font-family:"M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;word-break:keep-all}
+html:lang(ko) .t{font-family:"Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;word-spacing:.18em}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -73,11 +77,39 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const show=(id,on)=>{$(id).hidden=!on;};
 const query=new URLSearchParams(location.search), CARD_MODE=query.has('card');
 const TOUCH=matchMedia('(pointer: coarse)').matches;
-const URL_PUBLIC='https://lys-games.github.io/mini-games/hige/', URL_CARD=URL_PUBLIC+'card/';
-const HASHTAG='#ひげパッチン';
-const DISPLAY='X "Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
-const ROUND='800 X "M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
-const T_ASK='あなたは、何cmのばせる？';
+
+/* ---------- language ---------- */
+// ?hl=ja or ?hl=ko picks the language; without it Korean browsers get Korean and everyone else Japanese. The voices
+// stay the Japanese recordings in every language; only the text changes.
+const HL=(()=>{const q=query.get('hl');if(q==='ja'||q==='ko')return q;return /^ko/i.test(navigator.language||'')?'ko':'ja';})();
+const KO=HL==='ko';
+const LG=(ja,ko)=>KO?ko:ja;
+// Dela Gothic One's space is very narrow and the outline closes it up, so Korean display text gets a wider one.
+const SP=str=>KO?String(str).replace(/ /g,'\u2004'):String(str);
+const URL_PUBLIC='https://lys-games.github.io/mini-games/hige/', URL_CARD=URL_PUBLIC+'card/'+LG('','ko/');
+const HASHTAG=LG('#ひげパッチン','#수염찰싹');
+const DISPLAY=KO?'X "Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'X "Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+const ROUND=KO?'800 X "M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'800 X "M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+const TITLE=LG(['ひげ','パッチン！'],['수염','찰싹!']);
+const EYEBROW=LG('サンタバイト 三田さんのつけひげ','알바생 산타 씨의 가짜 수염');
+const T_LEAD=LG('つけひげ、何cmのばせる？','가짜 수염, 몇 cm까지 늘어날까?');
+const T_ASK=LG('あなたは、何cmのばせる？','몇 cm까지 늘릴 수 있을까?');
+const T_RULE1=LG('つけひげを引っぱって、はなす。','가짜 수염을 당겼다가, 놓는다.');
+const T_RULE2=LG('ゴムが切れる前に、はなせるか。','고무줄이 끊어지기 전에 놓을 수 있을까?');
+if(KO) {
+  document.documentElement.lang=HL;document.title=TITLE.join(' ');
+  document.querySelector('meta[name=description]').content='알바생 산타 씨의 가짜 수염을 잡아당겼다가 놓는 게임. 고무줄이 끊어지기 전에 놓을 수 있을까? 몇 cm까지 늘릴 수 있을까? 무료 미니게임.';
+  cv.setAttribute('aria-label','산타 옷을 입은 산타 씨. 가짜 수염을 손가락으로 잡아당겼다가 놓는다.');
+  const t=$('title');t.querySelector('.eyebrow').textContent=EYEBROW;t.querySelector("h1").innerHTML=`${TITLE[0]} <span>${TITLE[1]}</span>`;
+  $('home').querySelector('.lead').textContent=T_LEAD;
+  $('home').querySelector('.sub').innerHTML='수염을 잡고 당겼다가, 놓는다.<br>많이 늘릴수록 소리가 찰지다.<br>고무줄이 끊어지면…?';
+  $('go').textContent='잡아당기기!';
+  $('result').setAttribute('aria-label','결과');
+  $('again').textContent='한 번 더';$('share').textContent='X에 올리기';$('save').textContent='이미지 저장';
+  const steam=`<a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=hige_${HL}" target="_blank" rel="noopener">『Gopher It』 Steam에서 판매 중</a>`;
+  for(const el of document.querySelectorAll('.credit'))el.innerHTML='제작 '+steam;
+  for(const el of document.querySelectorAll('.voice-credit'))el.innerHTML=el.innerHTML.replace('音声','음성');
+}
 const INK='#2a2140', RED='#e8483d', BLUE='#3b82d6', GOLD='#ffc83a', CREAM='#fffdf6', GREY='#7b7390', SKIN='#f6c9a4', GREEN='#2f9e56', SUIT='#d9352b', FUR='#ffffff';
 
 /* ---------- tuning ---------- */
@@ -118,6 +150,32 @@ const SAY = [
   {"id":"bare","text":"あ……|バイトの三田です","m":"sulk"},
   {"id":"honmono","text":"ホッホッホ。|こっちは|本物じゃよ","m":"jii"}
 ];
+// The same lines written in Korean, by id (?hl=ko); the voices stay the Japanese recordings.
+const SAY_KO={
+  k_intro:'산타 할아버지다!',
+  k_cry:'산타 할아버지 아니야~!',
+  m_intro:'메리|크리스마스!|수염은|만지지 마~',
+  p_grab0:'앗, 수염은!',
+  p_grab1:'어, 어허!',
+  p_mid0:'늘어나,|늘어나!',
+  p_mid1:'고무줄이,|고무줄이~!',
+  p_mid2:'잠,|잠깐만!?',
+  p_far0:'절대|놓지 마!',
+  p_far1:'찌직찌직|소리 나!',
+  p_far2:'천천히|돌려놔!',
+  s_hit0:'아야야야!',
+  s_hit1:'끄아아악!',
+  s_hit2:'푸헉!',
+  none:'약속|지켜 줬구나.|메리|크리스마스!',
+  iiko:'차, 착하다…!|선물|두 개 줄게',
+  pechi:'아, 그 정도는|괜찮아요',
+  pachin:'이 시급에|이건 아니지…',
+  bachikon:'얼굴이…|얼굴이이…',
+  giri:'그렇게|아슬아슬하게|놓지 마요…',
+  bare:'아……|알바생|산타입니다',
+  honmono:'호호호.|이 수염은|진짜란다',
+};
+if(KO)for(const l of SAY)l.text=SAY_KO[l.id];
 const LINE=Object.fromEntries(SAY.map(l=>[l.id,l]));
 // The endings. share is how the post tells it. Card pages (card/e<k>.html) follow this order.
 const ENDINGS={
@@ -130,6 +188,18 @@ const ENDINGS={
   none:{title:'約束',good:true,mood:'good',share:()=>'、引っぱらずに約束を守った。'},
   honmono:{title:'本物',good:true,mood:'real',share:v=>`引っぱったら、${v}cmでゴムが切れた。中から本物のサンタが出てきた。`},
 };
+// Korean endings: [title, share]. The share line follows 「알바생 산타 씨의 가짜 수염을 」.
+const END_KO={
+  iiko:['착한 아이',v=>`${v}cm 늘렸다가, 살며시 제자리에 돌려놓았다.`],
+  pechi:['톡',v=>`${v}cm 늘렸다가, 톡 하고 놓았다.`],
+  pachin:['찰싹!',v=>`${v}cm 늘렸다가, 찰싹 하고 놓았다.`],
+  bachikon:['철썩!',v=>`${v}cm 늘렸다가, 철썩 하고 놓았다.`],
+  giri:['아슬아슬 장인',v=>`${v}cm 늘렸다가, 끊어지기 직전에 놓았다.`],
+  bare:['정체 들통',v=>`잡아당겼더니 ${v}cm에서 고무줄이 끊어졌다. 정체는 그냥 알바생이었다.`],
+  none:['약속',()=>'잡아당기지 않고 약속을 지켰다.'],
+  honmono:['진짜',v=>`잡아당겼더니 ${v}cm에서 고무줄이 끊어졌다. 안에서 진짜 산타 할아버지가 나왔다.`],
+};
+if(KO)for(const id in ENDINGS)[ENDINGS[id].title,ENDINGS[id].share]=END_KO[id];
 const CARD_ID=id=>'e'+(Object.keys(ENDINGS).indexOf(id)+1);
 const fmt=v=>v.toFixed(1);
 
@@ -160,7 +230,7 @@ function setState(s) { state=s;show('title',s==='home');show('home',s==='home');
 /* ---------- audio ---------- */
 // Optional files: a missing or undecodable recording is skipped silently, and its text still shows.
 const AUDIO_NAMES=['k_confirmation_001',...SAY.map(l=>'v_'+l.id)];
-const BUILD=3;
+const BUILD=4;
 const rawAudio={}, buffers={}, decoded={};
 for(const name of AUDIO_NAMES) rawAudio[name]=fetch('sfx/'+name+'.mp3?v='+BUILD).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
 let ac=null, master=null, noise=null;
@@ -298,7 +368,7 @@ function drag(p) {
   mood=f>=TELL?'panic':cm>30?'fear':'nervous';moodUntil=T+.6;
   if(cm>35&&!saidMid){saidMid=true;say(pickId('p_mid'));}
   if(f>=TELL&&!saidFar){saidFar=true;say(pickId('p_far'),{queue:true,ttl:1.2});}
-  if(f>=TELL&&T-lastCreak>.16){lastCreak=T;sCreak((f-TELL)/(1-TELL));pops.push({text:pick(['ミシ…','ギチ…','ミシッ']),x:REST.x+pull.x*.5+rand(-50,50),y:REST.y+pull.y*.5+rand(-16,16),t0:T,s:.5,col:RED,size:19});}
+  if(f>=TELL&&T-lastCreak>.16){lastCreak=T;sCreak((f-TELL)/(1-TELL));pops.push({text:pick(LG(['ミシ…','ギチ…','ミシッ'],['삐걱…','끼익…','찌직!'])),x:REST.x+pull.x*.5+rand(-50,50),y:REST.y+pull.y*.5+rand(-16,16),t0:T,s:.5,col:RED,size:19});}
 }
 // The finger lets go.
 function release() {
@@ -331,15 +401,15 @@ function finish(kind) {
     later(SNAP_S,()=>{
       fly=null;pull={x:0,y:0};hit={t0:T,k};shake=T;sSnap(k);
       mood=cm>=30?'hurt2':'hurt';moodUntil=Infinity;
-      pops.push({text:cm>=60?'バチコーン！':cm>=30?'パチン！':'ぺちっ',x:200,y:400,t0:T,s:1.1,col:'#fff',size:cm>=60?58:cm>=30?48:36,stroke:RED});
+      pops.push({text:cm>=60?LG('バチコーン！','철썩!'):cm>=30?LG('パチン！','찰싹!'):LG('ぺちっ','톡'),x:200,y:400,t0:T,s:1.1,col:'#fff',size:cm>=60?58:cm>=30?48:36,stroke:RED});
     });
     if(cm>=30){const id=pickId('s_hit');wait=Math.max(SNAP_S+.05,voiceUntil-T+.05);later(wait,()=>speak(id));wait+=durOf(id)+.25;}
     else wait=Math.max(.6,voiceUntil-T+.15);
   } else if(kind==='gentle') { pull={x:0,y:0};mood='good';moodUntil=Infinity;wait=Math.max(.5,voiceUntil-T+.15); }
-  else if(kind==='break') { sBreak();shake=T;mood=jackpot?'real':'shock';moodUntil=Infinity;pops.push({text:'ブチッ！',x:200,y:400,t0:T,s:1.1,col:'#fff',size:54,stroke:RED});wait=Math.max(.9,voiceUntil-T+.15); }
+  else if(kind==='break') { sBreak();shake=T;mood=jackpot?'real':'shock';moodUntil=Infinity;pops.push({text:LG('ブチッ！','뚝!'),x:200,y:400,t0:T,s:1.1,col:'#fff',size:54,stroke:RED});wait=Math.max(.9,voiceUntil-T+.15); }
   else { mood='good';moodUntil=Infinity;wait=Math.max(.5,voiceUntil-T+.15); }
   if(end!=='bare'&&end!=='none'&&end!=='honmono'&&(best===null||score>best)){best=score;isBest=true;try{localStorage.setItem('hige.best',String(best));}catch(_){}}
-  shareText=`サンタバイトの三田さんのつけひげを${e.share(fmt(score))}【${e.title}】\n${T_ASK} ${HASHTAG}`;
+  shareText=LG(`サンタバイトの三田さんのつけひげを${e.share(fmt(score))}【${e.title}】`,`알바생 산타 씨의 가짜 수염을 ${e.share(fmt(score))} [${e.title}]`)+`\n${T_ASK} ${HASHTAG}`;
   $('share').href='https://x.com/intent/post?text='+encodeURIComponent(shareText)+'&url='+encodeURIComponent(URL_CARD+CARD_ID(end)+'.html');
   let total=wait+2.6;
   later(wait,()=>{
@@ -395,7 +465,7 @@ $('again').addEventListener('click',start);
 /* ---------- art ---------- */
 function txt(c,str,x,y,size,fill,o={}) {
   c.save();c.translate(x,y);if(o.rot)c.rotate(o.rot);
-  const font=o.font||DISPLAY;c.font=font.replace('X',size+'px');c.textAlign=o.align||'center';c.textBaseline='middle';c.lineJoin='round';
+  const font=o.font||DISPLAY;if(font===DISPLAY)str=SP(str);c.font=font.replace('X',size+'px');c.textAlign=o.align||'center';c.textBaseline='middle';c.lineJoin='round';
   if(o.maxW){const w=c.measureText(str).width;if(w>o.maxW){size*=o.maxW/w;c.font=font.replace('X',size+'px');}}
   if(o.stroke!==null){c.lineWidth=size*(o.sw??.18);c.strokeStyle=o.stroke||INK;c.strokeText(str,0,0);}
   c.fillStyle=fill;c.fillText(str,0,0);c.restore();
@@ -591,7 +661,7 @@ function drawScene(c,t) {
   }
   if(state==='count'&&countN)txt(c,String(countN),200,430,150,'#fff',{sw:.12});
   if(state==='play'&&!everPulled&&playT<3){
-    txt(c,'ひげをつかんで…',200,430,26,'#fff',{sw:.24});txt(c,'引っぱって、はなす！',200,466,26,GOLD,{sw:.24});
+    txt(c,LG('ひげをつかんで…','수염을 잡고…'),200,430,26,'#fff',{sw:.24,maxW:380});txt(c,LG('引っぱって、はなす！','당겼다가, 놓기!'),200,466,26,GOLD,{sw:.24,maxW:380});
     const k=(t*1.2)%1;c.globalAlpha=1-k;txt(c,'↓',150,330+k*50,40,'#fff',{sw:.24});c.globalAlpha=1;
   }
   if(res&&res.shown) {
@@ -602,7 +672,7 @@ function drawScene(c,t) {
       rr(c,-186,-56,372,112,16);c.fillStyle=CREAM;c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
       txt(c,e.title,0,-28,28,e.good?GREEN:RED,{stroke:null,maxW:340});
       drawStats(c,0,10,1);
-      plain(c,isBest?'自己ベスト！':best!==null?`ベスト ${fmt(best)}cm`:'切らずにはなすと記録が残る',0,40,13,isBest?RED:GREY,{maxW:350});
+      plain(c,isBest?LG('自己ベスト！','최고 기록!'):best!==null?LG(`ベスト ${fmt(best)}cm`,`최고 기록 ${fmt(best)}cm`):LG('切らずにはなすと記録が残る','끊지 않고 놓으면 기록이 남는다'),0,40,13,isBest?RED:GREY,{maxW:350});
       c.restore();
     }
   }
@@ -610,12 +680,12 @@ function drawScene(c,t) {
 // The round's numbers on one line: the centimetres, then how near the breaking point it was.
 function drawStats(c,x,y,k) {
   const wOf=(str,font,size)=>{c.font=font.replace('X',size+'px');return c.measureText(str).width;};
-  plain(c,'ひげ',x-172*k,y+1*k,14*k,INK,{align:'left'});
+  plain(c,LG('ひげ','수염'),x-172*k,y+1*k,14*k,INK,{align:'left'});
   const v=fmt(res.cm);
   txt(c,v,x-172*k+34*k,y,25*k,ENDINGS[res.end].good?GREEN:RED,{stroke:null,align:'left'});
   plain(c,'cm',x-172*k+37*k+wOf(v,DISPLAY,25*k),y+2*k,14*k,INK,{align:'left'});
   const broke=res.end==='bare'||res.end==='honmono';
-  plain(c,res.end==='none'?'さわってもいない':broke?`ゴムの限界 ${fmt(res.limit)}cm`:`限界まで あと${fmt(Math.max(0,res.limit-res.cm))}cm`,x+172*k,y+2*k,13*k,INK,{align:'right'});
+  plain(c,res.end==='none'?LG('さわってもいない','손도 안 댔다'):broke?LG(`ゴムの限界 ${fmt(res.limit)}cm`,`고무줄 한계 ${fmt(res.limit)}cm`):LG(`限界まで あと${fmt(Math.max(0,res.limit-res.cm))}cm`,`한계까지 ${fmt(Math.max(0,res.limit-res.cm))}cm 남음`),x+172*k,y+2*k,13*k,INK,{align:'right'});
 }
 function frame(now) {
   const t=now/1000, dt=Math.min(.05,frame.last?t-frame.last:0);frame.last=t;
@@ -655,43 +725,46 @@ async function drawShareImage(what,cardEnd) {
   x.restore();
   rr(x,36,36,420,603,28);x.lineWidth=6;x.strokeStyle=INK;x.stroke();
   // Title, top right.
-  x.font=DISPLAY.replace('X','72px');const hw=x.measureText('ひげ').width;
-  txt(x,'ひげ',490,70,72,'#fff',{align:'left',sw:.16});txt(x,'パッチン！',490+hw+4,70,72,GOLD,{align:'left',sw:.16});
+  x.font=DISPLAY.replace('X','72px');const hw=x.measureText(TITLE[0]).width;
+  txt(x,TITLE[0],490,70,72,'#fff',{align:'left',sw:.16});txt(x,TITLE[1],490+hw+LG(4,24),70,72,GOLD,{align:'left',sw:.16});
   // What he says.
-  const line=(e?LINE[id].text:'絶対、離さないで！').split('|');
+  const line=(e?LINE[id]:LINE.p_far0).text.split('|');
   const bx=520,by=132,bw=644,bh=132;
   x.beginPath();const r=30;
   x.moveTo(bx+r,by);x.lineTo(bx+bw-r,by);x.arcTo(bx+bw,by,bx+bw,by+r,r);x.lineTo(bx+bw,by+bh-r);x.arcTo(bx+bw,by+bh,bx+bw-r,by+bh,r);
   x.lineTo(bx+r,by+bh);x.arcTo(bx,by+bh,bx,by+bh-r,r);x.lineTo(bx,by+86);x.lineTo(366,by+112);x.lineTo(bx,by+50);x.lineTo(bx,by+r);x.arcTo(bx,by,bx+r,by,r);x.closePath();
   x.fillStyle='#fff';x.fill();x.lineJoin='round';x.lineWidth=5;x.strokeStyle=INK;x.stroke();
-  const said=line.length>2?[line[0]+line[1],line[2]]:line;
+  // Over two lines, the bubble's lines are set on two: Japanese joins the first two; Korean joins with spaces where
+  // the two halves come out most even.
+  let said=line.length>2?[line[0]+line[1],line.slice(2).join('')]:line;
+  if(KO&&line.length>2){x.font=ROUND.replace('X','40px');let bw2=Infinity;for(let i=1;i<line.length;i++){const a=line.slice(0,i).join(' '), b=line.slice(i).join(' '), w=Math.max(x.measureText(a).width,x.measureText(b).width);if(w<bw2){bw2=w;said=[a,b];}}}
   said.forEach((l,i)=>txt(x,l,bx+bw/2,by+bh/2+(i-(said.length-1)/2)*50+2,said.length>1?40:48,INK,{font:ROUND,stroke:null,maxW:590}));
   // The score plate.
   rr(x,490,292,674,260,24);x.fillStyle=CREAM;x.fill();x.lineWidth=5;x.strokeStyle=INK;x.stroke();
   if(result) {
     txt(x,e.title,827,358,70,e.good?GREEN:RED,{stroke:INK,sw:.1,maxW:620});
     drawStats(x,827,462,1.78);
-    txt(x,'サンタバイト 三田さんのつけひげ',827,520,24,GREY,{font:ROUND,stroke:null});
+    txt(x,EYEBROW,827,520,24,GREY,{font:ROUND,stroke:null});
   } else if(e) {
     txt(x,e.title,827,366,70,e.good?GREEN:RED,{stroke:INK,sw:.1,maxW:620});
-    txt(x,'つけひげを引っぱって、はなす。',827,452,34,INK,{font:ROUND,stroke:null,maxW:620});
-    txt(x,'ゴムが切れる前に、はなせるか。',827,504,34,INK,{font:ROUND,stroke:null,maxW:620});
+    txt(x,T_RULE1,827,452,34,INK,{font:ROUND,stroke:null,maxW:620});
+    txt(x,T_RULE2,827,504,34,INK,{font:ROUND,stroke:null,maxW:620});
   } else {
-    txt(x,'サンタバイト三田さんのつけひげ',827,356,40,RED,{stroke:null,maxW:620});
-    txt(x,'つけひげを引っぱって、はなす。',827,446,34,INK,{font:ROUND,stroke:null,maxW:620});
-    txt(x,'ゴムが切れる前に、はなせるか。',827,498,34,INK,{font:ROUND,stroke:null,maxW:620});
+    txt(x,LG('サンタバイト三田さんのつけひげ',EYEBROW),827,356,40,RED,{stroke:null,maxW:620});
+    txt(x,T_RULE1,827,446,34,INK,{font:ROUND,stroke:null,maxW:620});
+    txt(x,T_RULE2,827,498,34,INK,{font:ROUND,stroke:null,maxW:620});
   }
-  txt(x,what==='thumb'?'つけひげ、何cmのばせる？':T_ASK,827,606,44,'#fff',{sw:.22,maxW:660});
+  txt(x,what==='thumb'?T_LEAD:T_ASK,827,606,44,'#fff',{sw:.22,maxW:660});
   return new Promise(res2=>c.toBlob(res2,'image/png'));
 }
 async function prepareShare(g) {
   try {
     const blob=await drawShareImage('result');
     if(g!==generation||!blob)return;
-    shareFile=new File([blob],'hige.png',{type:'image/png'});
+    shareFile=new File([blob],LG('hige.png','suyeom-chalssak.png'),{type:'image/png'});
     // Phones that can share files: the picture is the main way to post, so its button leads.
     const sheet=canShareFile();
-    $('save').textContent=sheet?'画像でシェア':'画像を保存';
+    $('save').textContent=sheet?LG('画像でシェア','이미지로 공유'):LG('画像を保存','이미지 저장');
     $('save').className=sheet?'':'alt';
     $('save').style.display=TOUCH?'inline-flex':'none';
     resize();
@@ -706,15 +779,15 @@ function download() {
 function note(text) { const el=$('tip');el.textContent=text;el.style.display='block';resize(); }
 // On PC the picture goes to the clipboard first (⌘V / Ctrl+V into the post), falling back to a download;
 // X opens after the copy, while the page still has focus.
-if(!TOUCH)$('share').innerHTML='Xでポスト<small>画像もコピー</small>';
+if(!TOUCH)$('share').innerHTML=LG('Xでポスト<small>画像もコピー</small>','X에 올리기<small>이미지도 복사</small>');
 $('share').addEventListener('click',async e=>{
   if(TOUCH||!shareFile)return;
   e.preventDefault();
   const href=$('share').href, paste=/Mac/.test(navigator.platform)?'⌘V':'Ctrl+V';
   try {
     await navigator.clipboard.write([new ClipboardItem({'image/png':shareFile})]);
-    note(`リンクにカードが付きます。自分の結果の画像も付けるなら ${paste}`);
-  } catch(err) { console.warn('clipboard',err);download();note('画像を保存しました。投稿に添付してください'); }
+    note(LG(`リンクにカードが付きます。自分の結果の画像も付けるなら ${paste}`,`링크에 카드가 표시돼요. 내 결과 이미지도 넣으려면 ${paste}`));
+  } catch(err) { console.warn('clipboard',err);download();note(LG('画像を保存しました。投稿に添付してください','이미지를 저장했어요. 게시물에 첨부해 주세요')); }
   window.open(href,'_blank','noopener');
 });
 $('save').addEventListener('click',e=>{
