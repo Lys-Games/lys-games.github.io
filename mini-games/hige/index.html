@@ -127,7 +127,7 @@ const ENDINGS={
   bachikon:{title:'バチコーン！',mood:'hurt2',share:v=>`${v}cmのばして、バチコーンと離した。`},
   giri:{title:'ギリギリ職人',mood:'hurt2',share:v=>`${v}cmのばして、切れる寸前で離した。`},
   bare:{title:'正体バレ',mood:'bare',share:v=>`引っぱったら、${v}cmでゴムが切れた。中はバイトの三田さんだった。`},
-  none:{title:'約束',good:true,mood:'good',share:()=>'、ひげにさわらずに約束を守った。'},
+  none:{title:'約束',good:true,mood:'good',share:()=>'、引っぱらずに約束を守った。'},
   honmono:{title:'本物',good:true,mood:'real',share:v=>`引っぱったら、${v}cmでゴムが切れた。中から本物のサンタが出てきた。`},
 };
 const CARD_ID=id=>'e'+(Object.keys(ENDINGS).indexOf(id)+1);
@@ -160,7 +160,7 @@ function setState(s) { state=s;show('title',s==='home');show('home',s==='home');
 /* ---------- audio ---------- */
 // Optional files: a missing or undecodable recording is skipped silently, and its text still shows.
 const AUDIO_NAMES=['k_confirmation_001',...SAY.map(l=>'v_'+l.id)];
-const BUILD=2;
+const BUILD=3;
 const rawAudio={}, buffers={}, decoded={};
 for(const name of AUDIO_NAMES) rawAudio[name]=fetch('sfx/'+name+'.mp3?v='+BUILD).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
 let ac=null, master=null, noise=null;
