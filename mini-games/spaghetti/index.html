@@ -117,9 +117,9 @@ html:lang(en) #title h1{font-size:min(clamp(30px,5.4dvh,44px),8.4vw)}
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-// ?hl=ko, ?hl=en or ?hl=ja forces the language; otherwise Korean browsers get Korean, English browsers English
-// and everyone else Japanese.
-const HL = (()=>{const q=new URLSearchParams(location.search).get('hl');if(q==='ko'||q==='ja'||q==='en')return q;const nl=navigator.language||'';return /^ko/i.test(nl)?'ko':/^en/i.test(nl)?'en':'ja';})();
+// ?hl=ja, ?hl=ko or ?hl=en picks the language; otherwise the first device language the game has (navigator.languages,
+// then navigator.language), and Japanese when none matches.
+const HL=((L)=>{const q=new URLSearchParams(location.search).get('hl');if(L.includes(q))return q;for(const n of [...(navigator.languages||[]),navigator.language||'']){const p=String(n).toLowerCase().split(/[-_]/)[0];if(L.includes(p))return p;}return 'ja';})(['ja','ko','en']);
 const KO = HL==='ko', EN = HL==='en';
 const L = (ja,ko,en) => KO?ko:EN?en:ja;
 const cv = $('cv'), ctx = cv.getContext('2d');

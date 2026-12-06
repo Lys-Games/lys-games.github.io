@@ -80,9 +80,9 @@ const query=new URLSearchParams(location.search), CARD_MODE=query.has('card');
 const TOUCH=matchMedia('(pointer: coarse)').matches;
 
 /* ---------- language ---------- */
-// ?hl=ja, ?hl=ko or ?hl=en picks the language; without it Korean browsers get Korean, English browsers English and
-// everyone else Japanese. The voices stay the Japanese recordings in every language; only the text changes.
-const HL=(()=>{const q=query.get('hl');if(q==='ja'||q==='ko'||q==='en')return q;const n=navigator.language||'';return /^ko/i.test(n)?'ko':/^en/i.test(n)?'en':'ja';})();
+// ?hl=ja, ?hl=ko or ?hl=en picks the language; otherwise the first device language the game has (navigator.languages,
+// then navigator.language), and Japanese when none matches. The voices stay the Japanese recordings in every language; only the text changes.
+const HL=((L)=>{const q=query.get('hl');if(L.includes(q))return q;for(const n of [...(navigator.languages||[]),navigator.language||'']){const p=String(n).toLowerCase().split(/[-_]/)[0];if(L.includes(p))return p;}return 'ja';})(['ja','ko','en']);
 const KO=HL==='ko', EN=HL==='en';
 const LG=(ja,ko,en)=>KO?ko:EN?en:ja;
 // Dela Gothic One's space is very narrow and the outline closes it up, so Korean and English canvas text get a wider one.
@@ -219,7 +219,7 @@ function setState(s) { state=s;show('title',s==='home');show('home',s==='home');
 /* ---------- audio ---------- */
 // Optional files: a missing or undecodable recording is skipped silently, and its text still shows.
 const AUDIO_NAMES=['k_confirmation_001',...SAY.map(l=>'v_'+l.id)];
-const BUILD=1;
+const BUILD=2;
 const rawAudio={}, buffers={}, decoded={};
 for(const name of AUDIO_NAMES) rawAudio[name]=fetch('sfx/'+name+'.mp3?v='+BUILD).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
 let ac=null, master=null, noise=null;
