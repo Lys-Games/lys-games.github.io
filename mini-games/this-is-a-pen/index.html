@@ -103,8 +103,9 @@ html:lang(ko) #title p,html:lang(ko) #result{font-family:"Apple SD Gothic Neo","
 <script type="module">
 import * as THREE from './three.module.min.js';
 
-// ?hl=ko or ?hl=ja forces the language; otherwise Korean browsers get Korean and everyone else Japanese.
-const HL = (() => { const q = new URLSearchParams(location.search).get('hl'); if (q === 'ko' || q === 'ja') return q; return /^ko/i.test(navigator.language || '') ? 'ko' : 'ja'; })();
+// ?hl=ja or ?hl=ko picks the language; otherwise the first device language the game has (navigator.languages,
+// then navigator.language), and Japanese when none matches.
+const HL=((L)=>{const q=new URLSearchParams(location.search).get('hl');if(L.includes(q))return q;for(const n of [...(navigator.languages||[]),navigator.language||'']){const p=String(n).toLowerCase().split(/[-_]/)[0];if(L.includes(p))return p;}return 'ja';})(['ja','ko']);
 const KO = HL === 'ko';
 const L = (ja, ko) => KO ? ko : ja;
 const $0 = id => document.getElementById(id);
@@ -402,7 +403,7 @@ const IMPACTS = {   // Kenney Impact Sounds (CC0), a few variants per material
 };
 const VOICES = ['topic','guest','hi','tissue','test_ja','test_en','mash','result','boom', ...[1,2,3,4,5,6,7,8].map(i => 'rank' + i)].map(n => 'v_' + n);
 const SOUNDS = [...VOICES, 'ja','this','pen','k_bong_001','k_confirmation_001','k_select_003','k_open_002','k_maximize_003', ...new Set(Object.values(IMPACTS).flat().map(n => 'k_' + n))];
-const BUILD = 13;   // bump on every release so phones fetch the new sounds
+const BUILD = 14;   // bump on every release so phones fetch the new sounds
 const raw = Object.fromEntries(SOUNDS.map(n => [n, fetch(`sfx/${n}.mp3?v=${BUILD}`).then(r => r.arrayBuffer())]));
 async function initAudio(){
   if (ac) return;

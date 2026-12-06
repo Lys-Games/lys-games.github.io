@@ -271,9 +271,9 @@ const $=id=>document.getElementById(id), cv=$('cv'), ctx=cv.getContext('2d');
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rand=(a,b)=>a+Math.random()*(b-a);
 const show=(id,on)=>{$(id).hidden=!on;};
 /* ---------- language ---------- */
-// ?hl=ja, ?hl=ko or ?hl=en picks the language; without it Korean browsers get Korean, English browsers English and
-// everyone else Japanese. The twins keep their Japanese voices in every language.
-const HL=(()=>{const q=new URLSearchParams(location.search).get('hl');if(q==='ja'||q==='ko'||q==='en')return q;const n=navigator.language||'';return /^ko/i.test(n)?'ko':/^en/i.test(n)?'en':'ja';})();
+// ?hl=ja, ?hl=ko or ?hl=en picks the language; otherwise the first device language the game has (navigator.languages,
+// then navigator.language), and Japanese when none matches. The twins keep their Japanese voices in every language.
+const HL=((L)=>{const q=new URLSearchParams(location.search).get('hl');if(L.includes(q))return q;for(const n of [...(navigator.languages||[]),navigator.language||'']){const p=String(n).toLowerCase().split(/[-_]/)[0];if(L.includes(p))return p;}return 'ja';})(['ja','ko','en']);
 const KO=HL==='ko', EN=HL==='en';
 const LG=(ja,ko,en)=>KO?ko:EN?en:ja;
 // Dela Gothic One's space is very narrow and the outline closes it up, so English canvas text gets a wider one.

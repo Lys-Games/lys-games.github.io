@@ -160,8 +160,9 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const TOUCH = matchMedia('(pointer: coarse)').matches;
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const Q = new URLSearchParams(location.search);
-// ?hl=ko or ?hl=ja forces the language; otherwise Korean browsers get Korean and everyone else Japanese.
-const HL = (() => { const q = Q.get('hl'); if (q === 'ko' || q === 'ja') return q; return /^ko/i.test(navigator.language || '') ? 'ko' : 'ja'; })();
+// ?hl=ja or ?hl=ko picks the language; otherwise the first device language the game has (navigator.languages,
+// then navigator.language), and Japanese when none matches.
+const HL=((L)=>{const q=Q.get('hl');if(L.includes(q))return q;for(const n of [...(navigator.languages||[]),navigator.language||'']){const p=String(n).toLowerCase().split(/[-_]/)[0];if(L.includes(p))return p;}return 'ja';})(['ja','ko']);
 const KO = HL === 'ko';
 const tr = (ja, ko) => KO ? ko : ja;
 const URL_PUBLIC = 'https://lys-games.github.io/mini-games/border-tug/';
@@ -424,7 +425,7 @@ function showStatus(){
 let ac, master, noise; const sfx = {};
 const SOUNDS = ['k_select_003','k_confirmation_001','k_open_002','k_maximize_003','k_bong_001','k_impactPunch_heavy_000','k_impactWood_heavy_000','k_impactSoft_heavy_000',
   ...['title','taito','sumida','bridge','ready','pull','oes','stop','moved','gone_taito','gone_sumida', ...RANKS.map((_, i) => 'r' + i)].map(n => 'v_' + n)];
-const BUILD = 12;   // bump on every release so phones fetch the new sounds (and the ?v= on the imports above)
+const BUILD = 13;   // bump on every release so phones fetch the new sounds (and the ?v= on the imports above)
 const raw = Object.fromEntries(SOUNDS.map(n => [n, fetch(`sfx/${n}.mp3?v=${BUILD}`).then(r => r.arrayBuffer()).catch(() => null)]));
 async function initAudio(){
   if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
