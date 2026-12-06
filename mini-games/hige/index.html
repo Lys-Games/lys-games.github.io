@@ -109,7 +109,7 @@ const SAY = [
   {"id":"s_hit0","text":"いったぁぁい！","m":"scream"},
   {"id":"s_hit1","text":"ぎゃあああっ！","m":"scream"},
   {"id":"s_hit2","text":"ぶへぇっ！","m":"scream"},
-  {"id":"none","text":"…サンタ、|きらい？","m":"sulk"},
+  {"id":"none","text":"約束、|守ってくれたね。|メリークリスマス！","m":"good"},
   {"id":"iiko","text":"や、優しい…！|プレゼント、|2個あげる","m":"good"},
   {"id":"pechi","text":"あ、それくらい|なら平気です","m":"calm"},
   {"id":"pachin","text":"時給に、|合わない…","m":"sulk"},
@@ -127,7 +127,7 @@ const ENDINGS={
   bachikon:{title:'バチコーン！',mood:'hurt2',share:v=>`${v}cmのばして、バチコーンと離した。`},
   giri:{title:'ギリギリ職人',mood:'hurt2',share:v=>`${v}cmのばして、切れる寸前で離した。`},
   bare:{title:'正体バレ',mood:'bare',share:v=>`引っぱったら、${v}cmでゴムが切れた。中はバイトの三田さんだった。`},
-  none:{title:'見てるだけ',mood:'sulk',share:()=>'、引っぱらずに見ていた。「…サンタ、きらい？」'},
+  none:{title:'約束',good:true,mood:'good',share:()=>'、ひげにさわらずに約束を守った。'},
   honmono:{title:'本物',good:true,mood:'real',share:v=>`引っぱったら、${v}cmでゴムが切れた。中から本物のサンタが出てきた。`},
 };
 const CARD_ID=id=>'e'+(Object.keys(ENDINGS).indexOf(id)+1);
@@ -160,7 +160,7 @@ function setState(s) { state=s;show('title',s==='home');show('home',s==='home');
 /* ---------- audio ---------- */
 // Optional files: a missing or undecodable recording is skipped silently, and its text still shows.
 const AUDIO_NAMES=['k_confirmation_001',...SAY.map(l=>'v_'+l.id)];
-const BUILD=1;
+const BUILD=2;
 const rawAudio={}, buffers={}, decoded={};
 for(const name of AUDIO_NAMES) rawAudio[name]=fetch('sfx/'+name+'.mp3?v='+BUILD).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
 let ac=null, master=null, noise=null;
@@ -337,7 +337,7 @@ function finish(kind) {
     else wait=Math.max(.6,voiceUntil-T+.15);
   } else if(kind==='gentle') { pull={x:0,y:0};mood='good';moodUntil=Infinity;wait=Math.max(.5,voiceUntil-T+.15); }
   else if(kind==='break') { sBreak();shake=T;mood=jackpot?'real':'shock';moodUntil=Infinity;pops.push({text:'ブチッ！',x:200,y:400,t0:T,s:1.1,col:'#fff',size:54,stroke:RED});wait=Math.max(.9,voiceUntil-T+.15); }
-  else { mood='sulk';moodUntil=Infinity;wait=Math.max(.5,voiceUntil-T+.15); }
+  else { mood='good';moodUntil=Infinity;wait=Math.max(.5,voiceUntil-T+.15); }
   if(end!=='bare'&&end!=='none'&&end!=='honmono'&&(best===null||score>best)){best=score;isBest=true;try{localStorage.setItem('hige.best',String(best));}catch(_){}}
   shareText=`サンタバイトの三田さんのつけひげを${e.share(fmt(score))}【${e.title}】\n${T_ASK} ${HASHTAG}`;
   $('share').href='https://x.com/intent/post?text='+encodeURIComponent(shareText)+'&url='+encodeURIComponent(URL_CARD+CARD_ID(end)+'.html');
@@ -576,7 +576,8 @@ function drawScene(c,t) {
   }
   c.restore();
   if(bub)drawBubble(c,bub.text,.7+.3*easeOut((T-bub.t0)/.12));
-  if(caption){const k=easeOut((T-caption.t0)/.15);txt(c,caption.text,200,600-10*k,30,GOLD,{sw:.26,maxW:380});}
+  // Once the score plate is up (482 to 594), the caption sits above it instead of under it.
+  if(caption){const k=easeOut((T-caption.t0)/.15), y=res&&res.shown?452:600;txt(c,caption.text,200,y-10*k,30,GOLD,{sw:.26,maxW:380});}
   for(const q of pops){const u=(T-q.t0)/q.s, k=q.size>30?.6+.4*easeOut(u*5):1;c.globalAlpha=clamp((1-u)*3,0,1);c.save();c.translate(clamp(q.x,60,340),q.y-u*22);c.scale(k,k);txt(c,q.text,0,0,q.size||23,q.col,{stroke:q.stroke||'#fff',sw:q.size>30?.2:.3,rot:q.size>30?-.06:0});c.restore();c.globalAlpha=1;}
   if(state==='play'||state==='reveal'||state==='done'||state==='count') {
     // Time left, and the centimetres so far.
