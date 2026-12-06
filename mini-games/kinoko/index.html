@@ -155,7 +155,7 @@ if(window.ResizeObserver)new ResizeObserver(resize).observe($('ui'));
 /* ---------- audio ---------- */
 // Optional files: a missing or undecodable recording is skipped silently, and its text still shows.
 const AUDIO_NAMES=['k_confirmation_001',...SAY.map(l=>'v_'+l.id)];
-const BUILD=2;
+const BUILD=3;
 const rawAudio={}, buffers={}, decoded={};
 for(const name of AUDIO_NAMES) rawAudio[name]=fetch('sfx/'+name+'.mp3?v='+BUILD).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
 let ac=null, master=null, noise=null, voiceEnd=0;
@@ -366,7 +366,7 @@ const armK=()=>armT<.07?armT/.07:armT<.2?1-(armT-.07)/.13:0;   // 0 at the bowl,
 // Everything he shows in one frame: `st` the state, `id` the ending and `r` the seconds since it began, `f` how full he is.
 function poseOf(st,id,r,f) {
   const p={fat:f,green:clamp(f,0,1),pale:0,eyes:'dot',brow:.8,mouth:'wavy',mk:0,look:1,shake:0,cheek:0,sweat:0,tears:0,armsUp:0,form:0,anger:0,rainbow:0,
-    hand:'bowl',handK:0,bob:Math.sin(T*2.2)*1.5,bite:0,stream:0,streamA:0,mega:0};
+    hand:'bowl',handK:0,bob:Math.sin(T*2.2)*1.5,bite:0};
   if(st==='home'){p.handK=.5+Math.sin(T*2.2)*.03;p.sweat=1;p.brow=1;}   // holding one up, not wanting it
   if(st==='count') p.sweat=1;
   if(st==='play') {
@@ -386,9 +386,8 @@ function poseOf(st,id,r,f) {
       const stop=id==='mega'?2.8:2.3;
       if(r<.9){p.eyes='wide';p.mouth='tight';p.cheek=2;p.shake=3+r*5;p.sweat=1;}
       else if(id==='rare'){p.form=ease(clamp((r-.9)/.25,0,1));p.eyes=r<1.8?'wide':'dot';p.look=0;p.brow=1;p.mouth='o';p.green=0;p.bob=Math.sin(T*3)*2;}
-      else if(r<stop){p.eyes='squeeze';p.mouth='huge';p.shake=id==='mega'?4:2;p.tears=1;p.rainbow=id==='mega'?clamp((r-.9)/.3,0,1):0;p.stream=clamp((r-.9)/.22,0,1);p.streamA=1;}
-      else {p.eyes='dizzy';p.mouth='bleh';p.brow=1;p.pale=1;p.green=0;p.rainbow=id==='mega'?clamp(1-(r-stop)/1.5,0,1)*.9:0;p.stream=1;p.streamA=clamp(1-(r-stop)/.35,0,1);}
-      p.mega=id==='mega'?1:0;
+      else if(r<stop){p.eyes='squeeze';p.mouth='huge';p.shake=id==='mega'?4:2;p.tears=1;p.rainbow=id==='mega'?clamp((r-.9)/.3,0,1):0;}
+      else {p.eyes='dizzy';p.mouth='bleh';p.brow=1;p.pale=1;p.green=0;p.rainbow=id==='mega'?clamp(1-(r-stop)/1.5,0,1)*.9:0;}
     }
   }
   return p;
@@ -461,21 +460,6 @@ function drawGuy(p) {
   ctx.restore();
   ctx.restore();
 }
-// The comic fountain's ribbon: a shimmering pastel arc from his mouth to the table, sparkles riding it.
-function drawStream(p) {
-  if(!p.stream||p.streamA<=0)return;
-  const big=p.mega, P0={x:MOUTH.x-2,y:MOUTH.y+4}, P1={x:MOUTH.x-(big?95:75),y:big?-340:-290}, P2={x:big?-158:-140,y:32};
-  const N=30, n=Math.max(2,Math.round(N*p.stream)), pt=t=>({x:(1-t)*(1-t)*P0.x+2*t*(1-t)*P1.x+t*t*P2.x,y:(1-t)*(1-t)*P0.y+2*t*(1-t)*P1.y+t*t*P2.y});
-  const pts=[];for(let i=0;i<=n;i++)pts.push(pt(i/N));
-  const wd=i=>lerp(13,big?50:36,i/N);
-  ctx.save();ctx.globalAlpha=p.streamA;ctx.lineCap='round';
-  for(let i=0;i<n;i++){ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[i+1].x,pts[i+1].y);ctx.lineWidth=wd(i)+8;ctx.strokeStyle=INK;ctx.stroke();}
-  for(let i=0;i<n;i++){ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[i+1].x,pts[i+1].y);ctx.lineWidth=wd(i);ctx.strokeStyle=`hsl(${(i*24-T*420)%360+360},95%,80%)`;ctx.stroke();}
-  for(let i=0;i<n;i++){ctx.beginPath();ctx.moveTo(pts[i].x-wd(i)*.18,pts[i].y-wd(i)*.18);ctx.lineTo(pts[i+1].x-wd(i)*.18,pts[i+1].y-wd(i)*.18);ctx.lineWidth=wd(i)*.22;ctx.strokeStyle='rgba(255,255,255,.65)';ctx.stroke();}
-  if(p.stream>=1)for(let j=0;j<5;j++){const a=-Math.PI*(.1+.2*j), k=Math.abs(Math.sin(T*7+j*2.1));twinkle(P2.x+Math.cos(a)*(wd(N)*.9+8*k),P2.y-6+Math.sin(a)*(wd(N)*.6+8*k),4+5*k,j%2?GOLD:'#fff');}
-  for(let j=0;j<(big?12:8);j++){const t=((j*.137+T*.9)%1)*(n/N), q=pt(t), k=Math.abs(Math.sin(T*9+j*1.7)), side=(j%2?1:-1)*wd(t*N)*.7;twinkle(q.x+side,q.y-side*.3,5+7*k,j%3?'#fff':GOLD);}
-  ctx.restore();
-}
 function drawArms(p,holding) {
   if(p.form>0)return;
   const f=p.fat, rx=60+46*f+5*p.bite, skin=p.pale?mix(SKIN,PALE,.8):mix(SKIN,GREEN,p.green*.9);
@@ -535,7 +519,6 @@ function scene(p,hw,depth,list,holding) {
   drawParts(list,true);
   drawBowl();
   drawArms(p,holding);
-  drawStream(p);
   drawParts(list,false);
 }
 function label(text,x,y,size,fill='#fff',{align='center',stroke=INK,sw=.2,font=DISPLAY,maxW=0,sh=0}={}) {
@@ -604,6 +587,10 @@ function spew(n,mega) {   // the comic fountain: whole little mushrooms and star
     if(i%2===0) parts.push({k:'tw',x:MOUTH.x+rand(-120,60),y:MOUTH.y+rand(-150,20),vx:rand(-30,30),vy:rand(-50,-10),s:rand(7,13),c:Math.random()<.6?'#fff':pick(STARS),age:0,life:rand(.5,.9),float:1});
   }
 }
+// A little burst of sparkles where a mushroom first hits the table.
+function splash(x,y) {
+  for(let j=0;j<2;j++) parts.push({k:'tw',x:x+rand(-16,16),y:y-rand(4,16),vx:rand(-40,40),vy:rand(-70,-30),s:rand(5,9),c:Math.random()<.6?'#fff':GOLD,age:0,life:rand(.35,.55),float:1});
+}
 function update(dt) {
   for(let i=timers.length-1;i>=0;i--)if(T>=timers[i].at){const [t]=timers.splice(i,1);t.fn();}
   armT+=dt;chewT+=dt;popT+=dt;mileT+=dt;flash=Math.max(0,flash-dt*3);quake=Math.max(0,quake-dt*8);
@@ -635,7 +622,7 @@ function update(dt) {
     q.age+=dt;if(q.land)continue;
     q.x+=(q.vx||0)*dt;q.y+=(q.vy||0)*dt;
     if((q.k==='mush'||q.k==='star'||q.k==='crumb')&&!q.float){q.vy+=1150*dt;q.rot+=(q.vr||0)*dt;}
-    if(q.k==='mush'&&q.vy>0&&q.y>=q.ly){if(!q.b&&q.vy>300){q.b=1;q.y=q.ly;q.vy*=-.32;q.vx*=.5;}else{q.land=true;q.y=q.ly;q.rot=rand(-.5,.5);}}
+    if(q.k==='mush'&&q.vy>0&&q.y>=q.ly){if(!q.b&&q.vy>300){q.b=1;q.y=q.ly;q.vy*=-.32;q.vx*=.5;splash(q.x,q.y);}else{q.land=true;q.y=q.ly;q.rot=rand(-.5,.5);}}
   }
   parts=parts.filter(q=>q.age<q.life);
   parts.sort((a,b)=>(a.land?a.y:1e9)-(b.land?b.y:1e9));
