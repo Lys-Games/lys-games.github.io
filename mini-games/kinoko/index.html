@@ -66,6 +66,10 @@ html:lang(ko) body,html:lang(ko) #title .eyebrow,html:lang(ko) #title .lead{font
 html:lang(ko) .t{font-family:"Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;word-spacing:.18em}
 /* The Korean title is half as long as the Japanese one, so it is set larger to fill the same width. */
 html:lang(ko) #title h1{font-size:clamp(42px,7.4dvh,60px)}
+/* English (?hl=en): Dela Gothic One's space is very narrow, and the outline closes it up. */
+html:lang(en) .t{word-spacing:.18em}
+html:lang(en) #title h1{line-height:1.12}
+html:lang(en) #home .sub{text-wrap:balance}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -87,34 +91,35 @@ const query=new URLSearchParams(location.search), CARD_MODE=query.has('card');
 const TOUCH=matchMedia('(pointer: coarse)').matches;
 
 /* ---------- language ---------- */
-// ?hl=ja or ?hl=ko picks the language; otherwise the first device language the game has (navigator.languages,
+// ?hl=ja, ?hl=ko or ?hl=en picks the language; otherwise the first device language the game has (navigator.languages,
 // then navigator.language), and Japanese when none matches. The voices stay the Japanese recordings in every language; only the text changes.
-const HL=((L)=>{const q=query.get('hl');if(L.includes(q))return q;for(const n of [...(navigator.languages||[]),navigator.language||'']){const p=String(n).toLowerCase().split(/[-_]/)[0];if(L.includes(p))return p;}return 'ja';})(['ja','ko']);
-const KO=HL==='ko';
-const LG=(ja,ko)=>KO?ko:ja;
-// Dela Gothic One's space is very narrow and the outline closes it up, so Korean display text gets a wider one.
-const SP=str=>KO?String(str).replace(/ /g,'\u2004'):String(str);
-const URL_PUBLIC='https://lys-games.github.io/mini-games/kinoko/', URL_CARD=URL_PUBLIC+'card/'+LG('','ko/');
-const HASHTAG=LG('#キノコぱくぱく','#버섯냠냠');
-const TITLE=LG(['キノコ','ぱくぱく！'],['버섯','냠냠!']), EYEBROW=LG('キノコ嫌いの木野さん','버섯 싫어하는 송이 씨');
-const T_LEAD=LG('8秒で何個食べさせる？','8초 동안 몇 개 먹일까?'), T_ASK=LG('あなたは何個食べさせる？','몇 개까지 먹일 수 있을까?');
-const T_RULE1=LG('連打すると、木野さんがキノコを食べる。','연타하면 송이 씨가 버섯을 먹는다.'), T_RULE2=LG('食べさせすぎると…？','너무 많이 먹이면…?');
-const T_FREE=LG('ブラウザで遊べる・無料','브라우저에서 무료로 플레이');
-const Q=s=>LG('「'+s+'」','“'+s+'”');   // his words, quoted
-const DISPLAY=KO?'X "Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'X "Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
-const ROUNDED=KO?'800 X "M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'800 X "M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
-if(KO) {
+const HL=((L)=>{const q=query.get('hl');if(L.includes(q))return q;for(const n of [...(navigator.languages||[]),navigator.language||'']){const p=String(n).toLowerCase().split(/[-_]/)[0];if(L.includes(p))return p;}return 'ja';})(['ja','ko','en']);
+const KO=HL==='ko', EN=HL==='en';
+const LG=(ja,ko,en)=>KO?ko:EN?en:ja;
+// Dela Gothic One's space is very narrow and the outline closes it up, so Korean and English display text get a wider one.
+const SP=str=>KO||EN?String(str).replace(/ /g,'\u2004'):String(str);
+const URL_PUBLIC='https://lys-games.github.io/mini-games/kinoko/', URL_CARD=URL_PUBLIC+'card/'+LG('','ko/','en/');
+const HASHTAG=LG('#キノコぱくぱく','#버섯냠냠','#MushroomMunch');
+const TITLE=LG(['キノコ','ぱくぱく！'],['버섯','냠냠!'],['Mushroom','Munch!']), EYEBROW=LG('キノコ嫌いの木野さん','버섯 싫어하는 송이 씨','Mr. Morel hates mushrooms');
+const T_LEAD=LG('8秒で何個食べさせる？','8초 동안 몇 개 먹일까?','How many in 8 seconds?'), T_ASK=LG('あなたは何個食べさせる？','몇 개까지 먹일 수 있을까?','How many can you feed him?');
+const T_RULE1=LG('連打すると、木野さんがキノコを食べる。','연타하면 송이 씨가 버섯을 먹는다.','Every tap feeds Mr. Morel a mushroom.'), T_RULE2=LG('食べさせすぎると…？','너무 많이 먹이면…?','But what if he eats too many?');
+const T_FREE=LG('ブラウザで遊べる・無料','브라우저에서 무료로 플레이','Free to play in your browser');
+const Q=s=>LG('「'+s+'」','“'+s+'”','“'+s+'”');   // his words, quoted
+const DISPLAY=KO||EN?'X "Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'X "Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+const ROUNDED=KO||EN?'800 X "M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'800 X "M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+if(KO||EN) {
   document.documentElement.lang=HL;document.title=TITLE.join(' ');
-  document.querySelector('meta[name=description]').content='버섯을 싫어하는 송이 씨에게 연타로 버섯을 먹이는 게임. 8초 동안 몇 개 먹일까? 너무 많이 먹이면…? 무료 미니게임.';
-  cv.setAttribute('aria-label','버섯을 싫어하는 송이 씨. 화면을 연타하면 버섯을 먹는다.');
-  const t=$('title');t.querySelector('.eyebrow').textContent=EYEBROW;t.querySelector('h1').innerHTML=`${TITLE[0]} <span>${TITLE[1]}</span>`;t.querySelector('.lead').textContent=T_LEAD;
-  $('home').querySelector('.sub').innerHTML='연타하면 송이 씨가 버섯을 먹는다.<br>너무 많이 먹이면…?';
-  $('go').textContent='먹이기!';
-  $('result').setAttribute('aria-label','결과');
-  $('again').textContent='한 번 더';$('share').textContent='X에 올리기';$('save').textContent='이미지 저장';
-  const steam=`<a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=kinoko_${HL}" target="_blank" rel="noopener">『Gopher It』 Steam에서 판매 중</a>`;
-  for(const el of document.querySelectorAll('.credit'))el.innerHTML='제작 '+steam;
-  for(const el of document.querySelectorAll('.voice-credit'))el.innerHTML=el.innerHTML.replace('音声','음성');
+  document.querySelector('meta[name=description]').content=LG(0,'버섯을 싫어하는 송이 씨에게 연타로 버섯을 먹이는 게임. 8초 동안 몇 개 먹일까? 너무 많이 먹이면…? 무료 미니게임.',
+    'Mr. Morel hates mushrooms, and every tap feeds him one. How many in 8 seconds? But what if he eats too many? A free mini game.');
+  cv.setAttribute('aria-label',LG(0,'버섯을 싫어하는 송이 씨. 화면을 연타하면 버섯을 먹는다.','Mr. Morel hates mushrooms. Tap the screen to make him eat one.'));
+  const t=$('title');t.querySelector('.eyebrow').textContent=EYEBROW;t.querySelector('h1').innerHTML=`${TITLE[0]}${EN?'<br>':' '}<span>${TITLE[1]}</span>`;t.querySelector('.lead').textContent=T_LEAD;
+  $('home').querySelector('.sub').innerHTML=LG(0,'연타하면 송이 씨가 버섯을 먹는다.<br>너무 많이 먹이면…?','Every tap feeds Mr.&nbsp;Morel a mushroom.<br>But what if he eats too many?');
+  $('go').textContent=LG(0,'먹이기!','Feed him!');
+  $('result').setAttribute('aria-label',LG(0,'결과','Result'));
+  $('again').textContent=LG(0,'한 번 더','Play again');$('share').textContent=LG(0,'X에 올리기','Post on X');$('save').textContent=LG(0,'이미지 저장','Save picture');
+  const steam=`<a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=kinoko_${HL}" target="_blank" rel="noopener">${LG(0,'『Gopher It』 Steam에서 판매 중','Gopher It, out now on Steam')}</a>`;
+  for(const el of document.querySelectorAll('.credit'))el.innerHTML=LG(0,'제작 ','Made by ')+steam;
+  for(const el of document.querySelectorAll('.voice-credit'))el.innerHTML=el.innerHTML.replace('音声',LG(0,'음성','Voices'));
 }
 
 /* ---------- rules ---------- */
@@ -155,7 +160,18 @@ const END_KO={
   mega:['대폭발','이제 버섯은 보기도 싫어…',n=>`버섯 싫어하는 송이 씨에게 버섯을 ${n}개 먹였더니 대폭발했다.`],
   rare:['버섯화','버섯이 돼 버렸어…!',n=>`버섯 싫어하는 송이 씨에게 버섯을 ${n}개 먹였더니 버섯이 됐다.`],
 };
-if(KO)for(const id in ENDINGS)[ENDINGS[id].title,ENDINGS[id].line,ENDINGS[id].share]=END_KO[id];
+// English endings: [title, line, share]. The share line is the whole sentence.
+const END_EN={
+  none:['Kind Soul','No mushrooms? Oh, thank you!',n=>"Mr. Morel hates mushrooms, so I didn't feed him a single one."],
+  few:['Off the Hook',"Phew... I'll live.",n=>`Mr. Morel hates mushrooms, so I let him off with just ${n}.`],
+  fuiuchi:['Sneak Attack',"I didn't see that coming!",n=>`Mr. Morel hates mushrooms. I waited for him to let his guard down, then fed him ${n}.`],
+  full:['Stuffed','Not one more bite!',n=>`Mr. Morel hates mushrooms, and I fed him ${n}.`],
+  giri:['Close Call','Urp... I almost lost it...',n=>`Mr. Morel hates mushrooms, and I fed him ${n}. He barely kept them down.`],
+  throw:['Censored','I really hate mushrooms...',n=>`Mr. Morel hates mushrooms, and I fed him ${n}. They all came back up.`],
+  mega:['Eruption','I never want to see a mushroom again...',n=>`Mr. Morel hates mushrooms, and I fed him ${n}. He erupted.`],
+  rare:['Mushroomified',"Wait... I'm a mushroom?!",n=>`Mr. Morel hates mushrooms, and I fed him ${n}. He turned into one.`],
+};
+if(KO||EN)for(const id in ENDINGS)[ENDINGS[id].title,ENDINGS[id].line,ENDINGS[id].share]=(KO?END_KO:END_EN)[id];
 const CARD_ID=id=>'e'+(Object.keys(ENDINGS).indexOf(id)+1);
 // Voice lines (rendered by tools/voices.py into sfx/v_<id>.mp3). `m` picks the delivery, `tts` is the reading when
 // the engine would get `text` wrong. The end_<ending> lines are ENDINGS' lines.
@@ -193,7 +209,21 @@ const SAY_KO={
   v1:'더는 못 먹어~!',
   oe:'우웨에에엑!',
 };
+// The same lines written in English, by id (?hl=en); the end_<ending> lines come from END_EN.
+const SAY_EN={
+  intro:'Please, anything but mushrooms...',
+  e0:'Bleh!',
+  e1:'Gross!',
+  m0:'Ugh, not again!',
+  m1:'I hate mushrooms!',
+  l0:"I'm so full...",
+  l1:"There's MORE?!",
+  v0:'Urp',
+  v1:"I can't take it!",
+  oe:'BLEEEEARGH!',
+};
 if(KO)for(const l of SAY)l.text=SAY_KO[l.id]??END_KO[l.id.slice(4)][1];
+if(EN)for(const l of SAY)l.text=SAY_EN[l.id]??END_EN[l.id.slice(4)][1];
 const LINE=Object.fromEntries(SAY.map(l=>[l.id,l]));
 // Groans while he fills up: one family per count reached, a random line of it.
 const GROANS=[[5,['e0','e1']],[16,['m0','m1']],[28,['l0','l1']],[38,['v0','v1']],[54,['v1','m0']],[68,['v0','l1']],[82,['v1','m1']],[92,['v0','v1']]];
@@ -302,7 +332,7 @@ function tap(px,py) {
   if(count%10===0){mileT=0;tone('triangle',990,1320,.12,.07);}
   if(px!=null){parts.push({k:'ring',x:(px-CX)/U,y:(py-TY)/U,age:0,life:.3});parts.push({k:'spark',x:(px-CX)/U,y:(py-TY)/U,a:rand(0,1),age:0,life:.25});}
   for(let i=0;i<3;i++) parts.push({k:'crumb',x:MOUTH.x+rand(-8,8),y:MOUTH.y+rand(-4,6),vx:rand(-110,110),vy:rand(-190,-50),age:0,life:.5,c:pick(CAPS)});
-  if(parts.filter(q=>q.k==='word').length<2){const s=count%2?1:-1;parts.push({k:'word',text:pick(LG(['パク','パクッ','もぐ'],['냠','앙!','쩝쩝'])),x:MOUTH.x+s*rand(66,84),y:MOUTH.y+rand(-26,-6),vy:-70,rot:s*rand(.1,.3),age:0,life:.42,float:1});}
+  if(parts.filter(q=>q.k==='word').length<2){const s=count%2?1:-1;parts.push({k:'word',text:pick(LG(['パク','パクッ','もぐ'],['냠','앙!','쩝쩝'],['nom','chomp!','munch'])),x:MOUTH.x+s*rand(66,84),y:MOUTH.y+rand(-26,-6),vy:-70,rot:s*rand(.1,.3),age:0,life:.42,float:1});}
   const g=GROANS[groanAt];
   if(g&&count>=g[0]){groanAt++;const id=pick(g[1]);if(say(id,{by:ROUND-(T-t0),wait:.4}))pop(LINE[id].text);}
 }
@@ -310,11 +340,11 @@ function finish() {
   end=endOf(count,rare,firstAt);endT0=T;
   const E=ENDINGS[end], g=generation, isBest=count>best;
   const fresh=!found.has(end);found.add(end);
-  const score=isBest?LG(`<b>ベスト更新！</b> ${count}個`,`<b>신기록!</b> ${count}개`):best?LG(`ベスト ${best}個`,`최고 기록 ${best}개`):'';
-  $('best').innerHTML=(score?`<span>${score}</span>`:'')+`<span class="found">${fresh?'<b>NEW</b> ':''}${LG('エンディング','엔딩')} ${found.size}/${Object.keys(ENDINGS).length}</span>`;
+  const score=isBest?LG(`<b>ベスト更新！</b> ${count}個`,`<b>신기록!</b> ${count}개`,`<b>New best!</b> ${count}`):best?LG(`ベスト ${best}個`,`최고 기록 ${best}개`,`Best ${best}`):'';
+  $('best').innerHTML=(score?`<span>${score}</span>`:'')+`<span class="found">${fresh?'<b>NEW</b> ':''}${LG('エンディング','엔딩','Endings')} ${found.size}/${Object.keys(ENDINGS).length}</span>`;
   if(isBest)best=count;
   try{localStorage.setItem('kinoko.best',String(best));localStorage.setItem('kinoko.found',JSON.stringify([...found]));}catch(_){}
-  shareText=LG(`${E.share(count)}【${E.title}】`,`${E.share(count)} [${E.title}]`)+`\n${T_ASK} ${HASHTAG}`;
+  shareText=LG(`${E.share(count)}【${E.title}】`,`${E.share(count)} [${E.title}]`,`${E.share(count)} [${E.title}]`)+`\n${T_ASK} ${HASHTAG}`;
   $('share').href='https://x.com/intent/post?text='+encodeURIComponent(shareText)+'&url='+encodeURIComponent(URL_CARD+CARD_ID(end)+'.html');
   setState('reveal');pops=[];
   tone('sine',660,440,.3,.2);
@@ -590,9 +620,11 @@ function label(text,x,y,size,fill='#fff',{align='center',stroke=INK,sw=.2,font=D
 function counter(x,y,size,pop=1,plain=false,hot=false) {
   const n=String(count);
   ctx.save();ctx.translate(x,y);ctx.scale(pop,pop);
-  ctx.font=DISPLAY.replace('X',size+'px');const wn=ctx.measureText(n).width, wk=size*.5;
+  const unit=LG('個','개','eaten');
+  ctx.font=ROUNDED.replace('X',size*.46+'px');const wu=ctx.measureText(unit).width;
+  ctx.font=DISPLAY.replace('X',size+'px');const wn=ctx.measureText(n).width, wk=EN?wu+size*.06:size*.5;   // the unit's room, to centre number and unit together
   label(n,-wk/2,0,size,plain?INK:hot?GOLD:'#fff',{stroke:plain?null:INK,sh:plain?0:.07});
-  label(LG('個','개'),wn/2+size*.06,size*.16,size*.46,plain?INK:'#fff',{font:ROUNDED,sw:.3,stroke:plain?null:INK,sh:plain?0:.07});
+  label(unit,EN?(wn-wk)/2+size*.06+wu/2:wn/2+size*.06,size*.16,size*.46,plain?INK:'#fff',{font:ROUNDED,sw:.3,stroke:plain?null:INK,sh:plain?0:.07});
   ctx.restore();
 }
 function draw() {
@@ -617,7 +649,7 @@ function draw() {
   if(state==='play') {
     const big=Math.max(0,1-mileT/.3);
     counter(CX,top+50*U,80*U,1+.25*Math.max(0,1-popT/.12)+.25*big,false,big>0);
-    if(r<.7) label(LG('連打！','연타!'),CX,top+118*U,36*U,GOLD,{sh:.07});
+    if(r<.7) label(LG('連打！','연타!','Tap fast!'),CX,top+118*U,36*U,GOLD,{sh:.07});
     else {   // time bar
       const w=250*U, h=20*U, x=CX-w/2, y=top+106*U, k=clamp(1-r/ROUND,0,1);
       rr(x,y,w,h,h/2);fillStroke(CREAM,4);
@@ -627,7 +659,7 @@ function draw() {
   if(ending) {
     const E=ENDINGS[end];
     counter(CX,top+44*U,72*U);
-    if(!shown&&r<.7) label(LG('そこまで！','그만!'),CX,top+110*U,34*U,GOLD,{sh:.07});
+    if(!shown&&r<.7) label(LG('そこまで！','그만!',"Time's up!"),CX,top+110*U,34*U,GOLD,{sh:.07});
     if(shown) {
       const k=1+.3*Math.max(0,1-(r-E.at)/.15);
       label(E.title,CX,top+106*U,34*U*k,E.good?'#8fe39d':GOLD,{sw:.17,maxW:W-28,sh:.08});
@@ -708,7 +740,7 @@ function stillParts(id) {
   return list.sort((a,b)=>(a.land?a.y:1e9)-(b.land?b.y:1e9));
 }
 async function drawShareImage(what,cardEnd) {
-  const all=TITLE.join('')+EYEBROW+T_LEAD+T_ASK+'0123456789'+LG('個','개')+T_FREE+Object.values(ENDINGS).map(e=>e.title).join('');
+  const all=TITLE.join('')+EYEBROW+T_LEAD+T_ASK+'0123456789'+LG('個','개','eaten')+T_FREE+Object.values(ENDINGS).map(e=>e.title).join('');
   await document.fonts?.load('60px "Dela Gothic One"',all);
   await document.fonts?.load('800 30px "M PLUS Rounded 1c"',all+T_RULE1+T_RULE2+Q('')+Object.values(ENDINGS).map(e=>e.line).join(''));
   if(KO)await document.fonts?.load('60px KoDisplay',all);
@@ -731,8 +763,9 @@ async function drawShareImage(what,cardEnd) {
     ctx.restore();
     rr(36,36,420,603,28);line(6);
     // Title, top right.
-    ctx.font=DISPLAY.replace('X','72px');const hw=ctx.measureText(TITLE[0]).width;
-    label(TITLE[0],490,74,72,'#fff',{align:'left',sw:.16});label(TITLE[1],490+hw+LG(4,24),74,72,RED,{align:'left',sw:.16});
+    ctx.font=DISPLAY.replace('X','72px');let hw=ctx.measureText(TITLE[0]).width, ts=72;
+    if(EN){const k=Math.min(1,670/(ctx.measureText(SP(TITLE.join(' '))).width+24));ts*=k;ctx.font=DISPLAY.replace('X',ts+'px');hw=ctx.measureText(SP(TITLE[0])).width;}   // the English title fits the space beside him
+    label(TITLE[0],490,74,ts,'#fff',{align:'left',sw:.16});label(TITLE[1],490+hw+LG(4,24,24*ts/72),74,ts,RED,{align:'left',sw:.16});
     // The score plate.
     rr(490,136,674,400,24);fillStroke(CREAM,5);
     label(EYEBROW,827,178,26,'#8a7a70',{font:ROUNDED,stroke:null});
@@ -758,10 +791,10 @@ async function prepareShare(g) {
   try {
     const blob=await drawShareImage('result');
     if(g!==generation||!blob)return;
-    shareFile=new File([blob],LG('kinoko.png','beoseot-nyamnyam.png'),{type:'image/png'});
+    shareFile=new File([blob],LG('kinoko.png','beoseot-nyamnyam.png','mushroom-munch.png'),{type:'image/png'});
     // Phones that can share files: the picture is the main way to post, so its button leads.
     const sheet=canShareFile();
-    $('save').textContent=sheet?LG('画像でシェア','이미지로 공유'):LG('画像を保存','이미지 저장');
+    $('save').textContent=sheet?LG('画像でシェア','이미지로 공유','Share picture'):LG('画像を保存','이미지 저장','Save picture');
     $('save').className=sheet?'':'alt';
     $('save').style.display=TOUCH?'inline-flex':'none';
     resize();
@@ -776,15 +809,15 @@ function download() {
 function note(text) { const el=$('tip');el.textContent=text;el.style.display='block';resize(); }
 // On PC the picture goes to the clipboard first (⌘V / Ctrl+V into the post), falling back to a download;
 // X opens after the copy, while the page still has focus.
-if(!TOUCH)$('share').innerHTML=LG('Xでポスト<small>画像もコピー</small>','X에 올리기<small>이미지도 복사</small>');
+if(!TOUCH)$('share').innerHTML=LG('Xでポスト<small>画像もコピー</small>','X에 올리기<small>이미지도 복사</small>','Post on X<small>also copies the picture</small>');
 $('share').addEventListener('click',async e=>{
   if(TOUCH||!shareFile)return;
   e.preventDefault();
   const href=$('share').href, paste=/Mac/.test(navigator.platform)?'⌘V':'Ctrl+V';
   try {
     await navigator.clipboard.write([new ClipboardItem({'image/png':shareFile})]);
-    note(LG(`リンクにカードが付きます。自分の結果の画像も付けるなら ${paste}`,`링크에 카드가 표시돼요. 내 결과 이미지도 넣으려면 ${paste}로 붙여 넣으세요`));
-  } catch(err) { console.warn('clipboard',err);download();note(LG('画像を保存しました。投稿に添付してください','이미지를 저장했어요. 게시물에 첨부해 주세요')); }
+    note(LG(`リンクにカードが付きます。自分の結果の画像も付けるなら ${paste}`,`링크에 카드가 표시돼요. 내 결과 이미지도 넣으려면 ${paste}로 붙여 넣으세요`,`The link adds a preview card. Want your result picture in the post too? Paste it with ${paste}`));
+  } catch(err) { console.warn('clipboard',err);download();note(LG('画像を保存しました。投稿に添付してください','이미지를 저장했어요. 게시물에 첨부해 주세요','Picture saved. Add it to your post.')); }
   window.open(href,'_blank','noopener');
 });
 $('save').addEventListener('click',e=>{
