@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>部長に注げ！</title>
-<meta name="description" content="泡田部長のグラスに、5秒で瓶ビールを注ぐゲーム。黄金比はビール7：泡3。押しっぱなしは泡だらけ、注ぎすぎるとこぼれる。あなたはうまく注げる？無料ミニゲーム。">
+<meta name="description" content="泡田部長のグラスに、6秒で瓶ビールを注ぐゲーム。黄金比はビール7：泡3。押しっぱなしは泡だらけ、注ぎすぎるとこぼれる。あなたはうまく注げる？無料ミニゲーム。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="部長に注げ！">
-<meta property="og:description" content="部長のグラスに5秒でビールを注げ。黄金比はビール7：泡3。">
+<meta property="og:description" content="部長のグラスに6秒でビールを注げ。黄金比はビール7：泡3。">
 <meta property="og:url" content="https://lys-games.github.io/mini-games/beer/">
 <meta property="og:image" content="https://lys-games.github.io/mini-games/beer/thumb.jpg">
 <meta property="og:image:width" content="1200">
@@ -64,7 +64,7 @@ html:lang(ko) .t{font-family:"Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","
 <canvas id="cv" aria-label="居酒屋で、グラスを差し出す泡田部長。画面を押しているあいだ、瓶ビールを注ぐ。"></canvas>
 <div id="ui" class="ui-box">
   <header id="title" class="t"><span class="eyebrow">黄金比は ビール7：泡3</span><h1>部長に<span>注げ！</span></h1></header>
-  <section id="home"><div id="home-instructions"><p class="lead">5秒で、うまく注げる？</p><p class="sub">押しているあいだ、注ぐ。<br>押しっぱなしは勢いがついて、泡だらけ。<br>注ぎすぎると…？</p></div><button id="go">お注ぎします！</button><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=beer" target="_blank" rel="noopener">『Gopher It』Steamで発売中</a></div><div class="voice-credit">音声 VOICEVOX:麒ヶ島宗麟　VOICEVOX:白上虎太郎</div></section>
+  <section id="home"><div id="home-instructions"><p class="lead">6秒で、うまく注げる？</p><p class="sub">押しているあいだ、注ぐ。<br>押しっぱなしは勢いがついて、泡だらけ。<br>注ぎすぎると…？</p></div><button id="go">お注ぎします！</button><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=beer" target="_blank" rel="noopener">『Gopher It』Steamで発売中</a></div><div class="voice-credit">音声 VOICEVOX:麒ヶ島宗麟　VOICEVOX:白上虎太郎</div></section>
   <section id="result" aria-label="結果" hidden><div class="actions"><button id="again">もう一回</button><a id="share" class="btn alt" target="_blank" rel="noopener">Xでポスト</a><button id="save" class="alt">画像を保存</button></div><p id="tip" role="status"></p><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=beer" target="_blank" rel="noopener">『Gopher It』Steamで発売中</a></div><div class="voice-credit">音声 VOICEVOX:麒ヶ島宗麟　VOICEVOX:白上虎太郎</div></section>
 </div>
 <script>
@@ -90,14 +90,14 @@ const HASHTAG=LG('#部長に注げ','#부장님께한잔');
 const DISPLAY=KO?'X "Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'X "Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
 const ROUND=KO?'800 X "M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'800 X "M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
 const TITLE=LG(['部長に','注げ！'],['부장님께','한 잔!']);
-const T_ASK=LG('あなたは、うまく注げる？','잘 따를 수 있을까?'), T_LEAD=LG('5秒で、うまく注げる？','5초 안에 잘 따를 수 있을까?');
+const T_ASK=LG('あなたは、うまく注げる？','잘 따를 수 있을까?'), T_LEAD=LG('6秒で、うまく注げる？','6초 안에 잘 따를 수 있을까?');
 const T_GOLD=LG('黄金比は ビール7：泡3','황금비율은 맥주 7 : 거품 3');
 const T_HOLD=LG('押しっぱなしは、泡だらけ。','계속 누르면 거품투성이.'), T_OVER=LG('注ぎすぎると、こぼれる。','너무 많이 따르면 넘친다.');
 // The ratio as the game writes it, beer then foam: 「ビール6.9：泡3.1」.
 const RATIO_SEP=LG('：',':'), ratioWords=r=>LG(`ビール${r.replace('：','：泡')}`,`맥주 ${r.replace(':',' : 거품 ')}`);
 if(KO) {
   document.documentElement.lang=HL;document.title=TITLE.join(' ');
-  document.querySelector('meta[name=description]').content='부장님 잔에 5초 안에 병맥주를 따르는 게임. 황금비율은 맥주 7 : 거품 3. 계속 누르면 거품투성이, 너무 많이 따르면 넘친다. 잘 따를 수 있을까? 무료 미니게임.';
+  document.querySelector('meta[name=description]').content='부장님 잔에 6초 안에 병맥주를 따르는 게임. 황금비율은 맥주 7 : 거품 3. 계속 누르면 거품투성이, 너무 많이 따르면 넘친다. 잘 따를 수 있을까? 무료 미니게임.';
   cv.setAttribute('aria-label','술집에서 잔을 내미는 부장님. 화면을 누르고 있는 동안 병맥주를 따른다.');
   const t=$('title');t.querySelector('.eyebrow').textContent=T_GOLD;t.querySelector('h1').innerHTML=`${TITLE[0]} <span>${TITLE[1]}</span>`;
   $('home').querySelector('.lead').textContent=T_LEAD;
@@ -112,7 +112,7 @@ if(KO) {
 const INK='#2a2140', RED='#e8483d', BLUE='#3b82d6', GOLD='#ffc83a', CREAM='#fffdf6', GREY='#7b7390', SKIN='#f2bf9a', GREEN='#2f9e56', AMBER='#f5a623', FOAM='#fff8e6';
 
 /* ---------- tuning ---------- */
-const PLAY_S=5;              // the round: seconds to pour
+const PLAY_S=6;              // the round: seconds to pour
 const GLASS_ML=300;          // the glass, full
 const BOTTLE=211;            // what the bottle holds, in % of the glass (a 633 ml bottle)
 const R0=18, R1=60;          // the pour, in % of the glass per second: as the hold starts, and at full flow
@@ -222,7 +222,7 @@ function setState(s) { state=s;show('title',s==='home');show('home',s==='home');
 /* ---------- audio ---------- */
 // Optional files: a missing or undecodable recording is skipped silently, and its text still shows.
 const AUDIO_NAMES=['k_confirmation_001',...SAY.map(l=>'v_'+l.id)];
-const BUILD=5;
+const BUILD=6;
 const rawAudio={}, buffers={}, decoded={};
 for(const name of AUDIO_NAMES) rawAudio[name]=fetch('sfx/'+name+'.mp3?v='+BUILD).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
 let ac=null, master=null, noise=null;
@@ -380,13 +380,13 @@ const endOf=()=>{
 };
 const pointsOf=()=>spill>0||level()<=0?0:Math.round(clamp(100-2.5*Math.abs(foamPct()-30)-1.2*(100-level()),0,100));
 const SHARE={
-  kara:()=>'部長のグラスに、5秒間一滴も注がなかった。「…わしのは？」',
+  kara:()=>'部長のグラスに、6秒間一滴も注がなかった。「…わしのは？」',
   akibin:()=>'部長に注ごうとしたら、瓶が空だった。「…入っとらんぞ」',
   kobore:r=>`部長にビールを注いだら、${r.spill}mlこぼした。「わしの手がビールまみれだ」`,
   kouzui:r=>`部長にビールを注いだら、${r.spill}mlこぼした。「わしのスーツがぁ！」`,
 };
 const SHARE_KO={
-  kara:()=>'부장님 잔에 5초 동안 한 방울도 안 따랐다. “…내 잔은?”',
+  kara:()=>'부장님 잔에 6초 동안 한 방울도 안 따랐다. “…내 잔은?”',
   akibin:()=>'부장님께 따르려고 했더니 빈 병이었다. “…텅 비었는데”',
   kobore:r=>`부장님께 맥주를 따르다가 ${r.spill}ml 흘렸다. “내 손이 맥주 범벅이야”`,
   kouzui:r=>`부장님께 맥주를 따르다가 ${r.spill}ml 흘렸다. “내 양복이 다 젖었어!”`,
