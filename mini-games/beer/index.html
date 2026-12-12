@@ -158,7 +158,7 @@ function setState(s) { state=s;show('title',s==='home');show('home',s==='home');
 /* ---------- audio ---------- */
 // Optional files: a missing or undecodable recording is skipped silently, and its text still shows.
 const AUDIO_NAMES=['k_confirmation_001',...SAY.map(l=>'v_'+l.id)];
-const BUILD=2;
+const BUILD=3;
 const rawAudio={}, buffers={}, decoded={};
 for(const name of AUDIO_NAMES) rawAudio[name]=fetch('sfx/'+name+'.mp3?v='+BUILD).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
 let ac=null, master=null, noise=null;
@@ -425,10 +425,10 @@ function drawBoss(c,t,m,wet) {
   c.fillStyle='#39456e';c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
   c.beginPath();c.moveTo(X-22,254);c.lineTo(X,330);c.lineTo(X+22,254);c.closePath();c.fillStyle='#fff';c.fill();c.lineWidth=3;c.stroke();
   c.beginPath();c.moveTo(X-6,268);c.lineTo(X+7,268);c.lineTo(X+12,322);c.lineTo(X+2,336);c.lineTo(X-8,322);c.closePath();c.fillStyle=RED;c.fill();c.stroke();
-  // The arm that holds the glass.
-  for(const [lw,col] of [[47,INK],[40,'#39456e']]){c.beginPath();c.moveTo(186,318);c.quadraticCurveTo(204,410,172,452);c.lineWidth=lw;c.strokeStyle=col;c.stroke();}
-  if(wet>0){c.globalAlpha=Math.min(.6,wet);c.beginPath();c.moveTo(192,380);c.quadraticCurveTo(200,420,174,450);c.lineWidth=38;c.strokeStyle='#1f2747';c.stroke();c.globalAlpha=1;}
-  ell(c,170,456,25,22,'#fff',3);ell(c,174,462,22,20,SKIN,3);
+  // The arm that holds the glass: the upper arm down his side, the forearm pointing at us; seen through the glass.
+  const arm=new Path2D('M188 300Q208 330 206 392Q204 432 182 448');
+  for(const [lw,col] of [[46,INK],[39,'#39456e']]){c.lineWidth=lw;c.strokeStyle=col;c.stroke(arm);}
+  if(wet>0){c.globalAlpha=Math.min(.6,wet);c.lineWidth=36;c.strokeStyle='#1f2747';c.stroke(new Path2D('M205 372Q204 432 182 448'));c.globalAlpha=1;}
   // Head.
   const face=m==='angry'?'#ee8f78':'#f4b596';
   ell(c,X-R+2,Y+4,9,13,face,3);ell(c,X+R-2,Y+4,9,13,face,3);
@@ -496,8 +496,10 @@ function drawGlass(c,t,b,f,sp) {
   if(full){c.beginPath();c.ellipse(232,300,63,12+Math.min(10,sp/20),0,Math.PI,0);c.closePath();c.fillStyle=FOAM;c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();}
   c.lineJoin='round';c.lineWidth=4;c.strokeStyle=INK;c.stroke(GLASS);
   c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(184,322);c.lineTo(191,470);c.stroke();
-  // His fingers, in front.
-  for(let i=0;i<4;i++)ell(c,186+i*1.5,424+i*20,13,9.5,SKIN,3);
+  // His hand, in front: the sleeve end and cuff, the back of the hand on the glass's edge, the fingers round the front.
+  ell(c,168,450,25,29,'#39456e',3.5);ell(c,171,450,18,23,'#fff',3);
+  rr(c,166,418,30,62,14);c.fillStyle=SKIN;c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();
+  [30,34,32,26].forEach((l,i)=>{rr(c,180,419+i*14.5,l,16,8);c.fillStyle=SKIN;c.fill();c.stroke();});
 }
 // The bottle, turning about its mouth. k 0..1: from held back to pouring.
 function drawBottle(c,k,r) {
