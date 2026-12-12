@@ -53,6 +53,10 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:4px solid var(--
 #save{display:none}
 #tip{display:none;margin:6px 0 0;padding:6px;font-size:13px;font-weight:800;line-height:1.4;background:var(--ink);color:#fff;border-radius:10px}
 #result .credit{margin-top:6px;font-size:11px}
+/* Korean (?hl=ko): the web fonts have no Hangul, so Hangul falls back to a heavy local system face. */
+@font-face{font-family:"KoDisplay";src:local("AppleSDGothicNeo-Heavy"),local("Apple SD Gothic Neo Heavy"),local("AppleSDGothicNeo-ExtraBold"),local("Malgun Gothic Bold"),local("MalgunGothicBold"),local("NotoSansKR-Black"),local("Noto Sans KR Black"),local("NotoSansCJKkr-Black"),local("Noto Sans CJK KR Black");unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7FF}
+html:lang(ko) body,html:lang(ko) #title .eyebrow{font-family:"M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;word-break:keep-all}
+html:lang(ko) .t{font-family:"Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;word-spacing:.18em}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -71,11 +75,40 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const show=(id,on)=>{$(id).hidden=!on;};
 const query=new URLSearchParams(location.search), CARD_MODE=query.has('card');
 const TOUCH=matchMedia('(pointer: coarse)').matches;
-const URL_PUBLIC='https://lys-games.github.io/mini-games/beer/', URL_CARD=URL_PUBLIC+'card/';
-const HASHTAG='#部長に注げ';
-const DISPLAY='X "Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
-const ROUND='800 X "M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
-const T_ASK='あなたは、うまく注げる？';
+
+/* ---------- language ---------- */
+// ?hl=ja or ?hl=ko picks the language; otherwise the first device language the game has (navigator.languages,
+// then navigator.language), and Japanese when none matches. The voices stay the Japanese recordings in every
+// language; only the text changes.
+const HL=((L)=>{const q=query.get('hl');if(L.includes(q))return q;for(const n of [...(navigator.languages||[]),navigator.language||'']){const p=String(n).toLowerCase().split(/[-_]/)[0];if(L.includes(p))return p;}return 'ja';})(['ja','ko']);
+const KO=HL==='ko';
+const LG=(ja,ko)=>KO?ko:ja;
+// Dela Gothic One's space is very narrow and the outline closes it up, so Korean display text gets a wider one.
+const SP=str=>KO?String(str).replace(/ /g,'\u2004'):String(str);
+const URL_PUBLIC='https://lys-games.github.io/mini-games/beer/', URL_CARD=URL_PUBLIC+'card/'+LG('','ko/');
+const HASHTAG=LG('#部長に注げ','#부장님께한잔');
+const DISPLAY=KO?'X "Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'X "Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+const ROUND=KO?'800 X "M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'800 X "M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+const TITLE=LG(['部長に','注げ！'],['부장님께','한 잔!']);
+const T_ASK=LG('あなたは、うまく注げる？','잘 따를 수 있을까?'), T_LEAD=LG('5秒で、うまく注げる？','5초 안에 잘 따를 수 있을까?');
+const T_GOLD=LG('黄金比は ビール7：泡3','황금비율은 맥주 7 : 거품 3');
+const T_HOLD=LG('押しっぱなしは、泡だらけ。','계속 누르면 거품투성이.'), T_OVER=LG('注ぎすぎると、こぼれる。','너무 많이 따르면 넘친다.');
+// The ratio as the game writes it, beer then foam: 「ビール6.9：泡3.1」.
+const RATIO_SEP=LG('：',':'), ratioWords=r=>LG(`ビール${r.replace('：','：泡')}`,`맥주 ${r.replace(':',' : 거품 ')}`);
+if(KO) {
+  document.documentElement.lang=HL;document.title=TITLE.join(' ');
+  document.querySelector('meta[name=description]').content='부장님 잔에 5초 안에 병맥주를 따르는 게임. 황금비율은 맥주 7 : 거품 3. 계속 누르면 거품투성이, 너무 많이 따르면 넘친다. 잘 따를 수 있을까? 무료 미니게임.';
+  cv.setAttribute('aria-label','술집에서 잔을 내미는 부장님. 화면을 누르고 있는 동안 병맥주를 따른다.');
+  const t=$('title');t.querySelector('.eyebrow').textContent=T_GOLD;t.querySelector('h1').innerHTML=`${TITLE[0]} <span>${TITLE[1]}</span>`;
+  $('home').querySelector('.lead').textContent=T_LEAD;
+  $('home').querySelector('.sub').innerHTML='누르고 있는 동안 따른다.<br>계속 누르면 콸콸 쏟아져서 거품투성이.<br>너무 많이 따르면…?';
+  $('go').textContent='따라 드리겠습니다!';
+  $('result').setAttribute('aria-label','결과');
+  $('again').textContent='한 번 더';$('share').textContent='X에 올리기';$('save').textContent='이미지 저장';
+  const steam=`<a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=beer_${HL}" target="_blank" rel="noopener">『Gopher It』 Steam에서 판매 중</a>`;
+  for(const el of document.querySelectorAll('.credit'))el.innerHTML='제작 '+steam;
+  for(const el of document.querySelectorAll('.voice-credit'))el.innerHTML=el.innerHTML.replace('音声','음성');
+}
 const INK='#2a2140', RED='#e8483d', BLUE='#3b82d6', GOLD='#ffc83a', CREAM='#fffdf6', GREY='#7b7390', SKIN='#f2bf9a', GREEN='#2f9e56', AMBER='#f5a623', FOAM='#fff8e6';
 
 /* ---------- tuning ---------- */
@@ -116,6 +149,34 @@ const SAY = [
   {"id":"kara","text":"…わしのは？","m":"low"},
   {"id":"akibin","text":"…入っとらんぞ","m":"low"}
 ];
+// The same lines written in Korean, by id (?hl=ko). The voices stay the Japanese recordings; ja keeps the Japanese
+// text, whose length sets a line's time when its recording is not loaded.
+const SAY_KO={
+  t_intro:'부장님, 한 잔 따라 드리겠습니다!',
+  b_intro:'오, |고맙네',
+  b_go:'부탁하네',
+  b_otto0:'어어어|어어…',
+  b_otto1:'어어, |그만하면 됐네',
+  b_awa0:'거품이 많잖나',
+  b_awa1:'거품, 거품!',
+  b_more0:'좀 더, |콸콸 따르게',
+  b_more1:'아끼지 말고 따르게',
+  b_wait0:'…아직인가?',
+  b_spill0:'넘친다, |넘쳐!',
+  b_spill1:'그만, |그만!',
+  b_flood0:'앗, 차가워!',
+  b_flood1:'바지까지|다 젖었잖아!',
+  ougon:'캬, 이 맛이지!|자네, 출세하겠구먼!',
+  futsu:'음, |그럭저럭이군',
+  awa:'거품밖에|없잖나!',
+  nuke:'김이 빠졌구먼…',
+  kechi:'…이게 다인가?',
+  kobore:'내 손이|맥주 범벅이야',
+  kouzui:'내 양복이|다 젖었어!',
+  kara:'…내 잔은?',
+  akibin:'…텅 비었는데'
+};
+if(KO)for(const l of SAY){l.ja=l.text;l.text=SAY_KO[l.id];}
 const LINE=Object.fromEntries(SAY.map(l=>[l.id,l]));
 // The endings. share is how the post tells it. Card pages (card/e<k>.html) follow this order.
 const ENDINGS={
@@ -129,6 +190,9 @@ const ENDINGS={
   kara:{title:'空のグラス',mood:'sad'},
   akibin:{title:'まさかの空き瓶',mood:'bored'},
 };
+// Korean ending titles.
+const END_KO={ougon:'황금비율',futsu:'그럭저럭',awa:'거품투성이',nuke:'거품 없음',kechi:'찔끔',kobore:'어이쿠 실수',kouzui:'맥주 홍수',kara:'빈 잔',akibin:'알고 보니 빈 병'};
+if(KO)for(const id in ENDINGS)ENDINGS[id].title=END_KO[id];
 const CARD_ID=id=>'e'+(Object.keys(ENDINGS).indexOf(id)+1);
 
 /* ---------- layout ---------- */
@@ -158,7 +222,7 @@ function setState(s) { state=s;show('title',s==='home');show('home',s==='home');
 /* ---------- audio ---------- */
 // Optional files: a missing or undecodable recording is skipped silently, and its text still shows.
 const AUDIO_NAMES=['k_confirmation_001',...SAY.map(l=>'v_'+l.id)];
-const BUILD=3;
+const BUILD=5;
 const rawAudio={}, buffers={}, decoded={};
 for(const name of AUDIO_NAMES) rawAudio[name]=fetch('sfx/'+name+'.mp3?v='+BUILD).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
 let ac=null, master=null, noise=null;
@@ -218,7 +282,7 @@ function pourSound(rate) {
 let T=0, voiceUntil=0, speaker=null, bub=null, voiceQueue=[], generation=0, pops=[];
 const lastSaid={};
 const estimate=text=>clamp(.35+.12*text.replace('|','').length,.7,3);
-const durOf=id=>buffers['v_'+id]?.duration??estimate(LINE[id].text);
+const durOf=id=>buffers['v_'+id]?.duration??estimate(LINE[id].ja??LINE[id].text);
 function speak(id,o={}) {
   const l=LINE[id], s=durOf(id);
   speaker=play('v_'+id,1);
@@ -251,7 +315,7 @@ let best=null, isBest=false, shareFile=null, shareText='';
 try{const b=parseFloat(localStorage.getItem('beer.best'));if(isFinite(b))best=b;}catch(_){}
 const later=(s,fn)=>{const g=generation;timers.push({at:T+s,fn:()=>{if(g===generation)fn();}});};
 const level=()=>beer+foam, foamPct=()=>level()>0?100*foam/level():0;
-const ratioText=(b,f)=>{const l=b+f;if(l<=0)return '0：0';const fb=Math.round(100*b/l)/10;return `${fb.toFixed(1)}：${(10-fb).toFixed(1)}`;};
+const ratioText=(b,f)=>{const l=b+f;if(l<=0)return '0'+RATIO_SEP+'0';const fb=Math.round(100*b/l)/10;return `${fb.toFixed(1)}${RATIO_SEP}${(10-fb).toFixed(1)}`;};
 function reset() {
   playT=0;beer=0;foam=0;spill=0;poured=0;holdT=0;pouring=false;everPoured=false;tilt=0;rate=0;said={};splash=[];pops=[];res=null;isBest=false;shareFile=null;mood='calm';
 }
@@ -287,11 +351,11 @@ function pourStep(dt) {
     const room=Math.max(0,100-level()), into=Math.min(v,room), f=foamOf(rate);
     beer+=into*(1-f);foam+=into*f;
     const over=v-into;
-    if(over>0){const was=spill;spill+=over*GLASS_ML/100;if(Math.floor(spill/40)>Math.floor(was/40)){sSplat();pops.push({text:pick(['ジャバー','ドボドボ','あふれた']),x:232+rand(-50,50),y:286,t0:T,s:.7,col:RED});}}
+    if(over>0){const was=spill;spill+=over*GLASS_ML/100;if(Math.floor(spill/40)>Math.floor(was/40)){sSplat();pops.push({text:pick(LG(['ジャバー','ドボドボ','あふれた'],['콸콸','철철','넘쳤다'])),x:232+rand(-50,50),y:286,t0:T,s:.7,col:RED});}}
     if(Math.random()<dt*rate*.5)splash.push({x:232+rand(-26,26),t0:T,r:rand(3,7)});
   } else if(pouring) {
     holdT+=dt;
-    if(holdT>.5&&T-lastDrop>.9){lastDrop=T;sDrop();pops.push({text:'ぽたっ',x:258,y:330,t0:T,s:.7,col:GREY});}
+    if(holdT>.5&&T-lastDrop>.9){lastDrop=T;sDrop();pops.push({text:LG('ぽたっ','똑'),x:258,y:330,t0:T,s:.7,col:GREY});}
   }
   pourSound(rate);
   // What he makes of it.
@@ -321,13 +385,20 @@ const SHARE={
   kobore:r=>`部長にビールを注いだら、${r.spill}mlこぼした。「わしの手がビールまみれだ」`,
   kouzui:r=>`部長にビールを注いだら、${r.spill}mlこぼした。「わしのスーツがぁ！」`,
 };
+const SHARE_KO={
+  kara:()=>'부장님 잔에 5초 동안 한 방울도 안 따랐다. “…내 잔은?”',
+  akibin:()=>'부장님께 따르려고 했더니 빈 병이었다. “…텅 비었는데”',
+  kobore:r=>`부장님께 맥주를 따르다가 ${r.spill}ml 흘렸다. “내 손이 맥주 범벅이야”`,
+  kouzui:r=>`부장님께 맥주를 따르다가 ${r.spill}ml 흘렸다. “내 양복이 다 젖었어!”`,
+};
+if(KO)Object.assign(SHARE,SHARE_KO);
 function finish() {
   pouring=false;rate=0;pourSound(0);
   const end=endOf(), e=ENDINGS[end];
   res={end,points:pointsOf(),ratio:ratioText(beer,foam),level:Math.round(level()),spill:Math.round(spill),t0:T};
   setState('reveal');voiceQueue=[];held=false;
   if(e.good&&(best===null||res.points>best)){best=res.points;isBest=true;try{localStorage.setItem('beer.best',String(best));}catch(_){}}
-  shareText=(SHARE[end]?SHARE[end](res):`部長にビールを注いだら、ビール${res.ratio.replace('：','：泡')}で${res.points}点。`)+`【${e.title}】\n${T_ASK} ${HASHTAG}`;
+  shareText=(SHARE[end]?SHARE[end](res):LG(`部長にビールを注いだら、${ratioWords(res.ratio)}で${res.points}点。`,`부장님께 맥주를 따랐더니 ${ratioWords(res.ratio)}, ${res.points}점.`))+LG(`【${e.title}】`,` [${e.title}]`)+`\n${T_ASK} ${HASHTAG}`;
   $('share').href='https://x.com/intent/post?text='+encodeURIComponent(shareText)+'&url='+encodeURIComponent(URL_CARD+CARD_ID(end)+'.html');
   // His verdict waits for whatever he is still saying.
   const wait=Math.max(.5,voiceUntil-T+.15);
@@ -367,7 +438,7 @@ $('again').addEventListener('click',start);
 /* ---------- art ---------- */
 function txt(c,str,x,y,size,fill,o={}) {
   c.save();c.translate(x,y);if(o.rot)c.rotate(o.rot);
-  const font=o.font||DISPLAY;c.font=font.replace('X',size+'px');c.textAlign=o.align||'center';c.textBaseline='middle';c.lineJoin='round';
+  const font=o.font||DISPLAY;if(font===DISPLAY)str=SP(str);c.font=font.replace('X',size+'px');c.textAlign=o.align||'center';c.textBaseline='middle';c.lineJoin='round';
   if(o.maxW){const w=c.measureText(str).width;if(w>o.maxW){size*=o.maxW/w;c.font=font.replace('X',size+'px');}}
   if(o.stroke!==null){c.lineWidth=size*(o.sw??.18);c.strokeStyle=o.stroke||INK;c.strokeText(str,0,0);}
   c.fillStyle=fill;c.fillText(str,0,0);c.restore();
@@ -403,7 +474,7 @@ function drawPlace(c,t,bare) {
   c.fillStyle='#d9b578';for(let x=-40-58*35;x<2400;x+=58)c.fillRect(x,0,5,470);
   if(!bare){
   // Menu strips.
-  [['枝豆',250],['唐揚げ',292],['冷奴',334]].forEach(([s,x],i)=>{
+  LG([['枝豆',250],['唐揚げ',292],['冷奴',334]],[['땅콩',250],['노가리',292],['치킨',334]]).forEach(([s,x],i)=>{
     c.save();c.translate(x,34);c.rotate((i-1)*.02);rr(c,-17,0,34,[62,82,62][i],3);c.fillStyle='#fffaf0';c.fill();c.lineWidth=2.5;c.strokeStyle=INK;c.stroke();
     [...s].forEach((ch,j)=>plain(c,ch,0,16+j*20,16,INK));c.restore();
   });
@@ -425,10 +496,11 @@ function drawBoss(c,t,m,wet) {
   c.fillStyle='#39456e';c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
   c.beginPath();c.moveTo(X-22,254);c.lineTo(X,330);c.lineTo(X+22,254);c.closePath();c.fillStyle='#fff';c.fill();c.lineWidth=3;c.stroke();
   c.beginPath();c.moveTo(X-6,268);c.lineTo(X+7,268);c.lineTo(X+12,322);c.lineTo(X+2,336);c.lineTo(X-8,322);c.closePath();c.fillStyle=RED;c.fill();c.stroke();
-  // The arm that holds the glass: the upper arm down his side, the forearm pointing at us; seen through the glass.
-  const arm=new Path2D('M188 300Q208 330 206 392Q204 432 182 448');
+  // The arm that holds the glass, on his left (screen right): the upper arm down his side, the forearm out to the
+  // glass's right edge, behind the hand; seen through the glass.
+  const arm=new Path2D('M192 298Q222 330 223 384Q224 436 274 456');
   for(const [lw,col] of [[46,INK],[39,'#39456e']]){c.lineWidth=lw;c.strokeStyle=col;c.stroke(arm);}
-  if(wet>0){c.globalAlpha=Math.min(.6,wet);c.lineWidth=36;c.strokeStyle='#1f2747';c.stroke(new Path2D('M205 372Q204 432 182 448'));c.globalAlpha=1;}
+  if(wet>0){c.globalAlpha=Math.min(.6,wet);c.lineWidth=36;c.strokeStyle='#1f2747';c.stroke(new Path2D('M223 380Q224 436 274 456'));c.globalAlpha=1;}
   // Head.
   const face=m==='angry'?'#ee8f78':'#f4b596';
   ell(c,X-R+2,Y+4,9,13,face,3);ell(c,X+R-2,Y+4,9,13,face,3);
@@ -496,10 +568,10 @@ function drawGlass(c,t,b,f,sp) {
   if(full){c.beginPath();c.ellipse(232,300,63,12+Math.min(10,sp/20),0,Math.PI,0);c.closePath();c.fillStyle=FOAM;c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();}
   c.lineJoin='round';c.lineWidth=4;c.strokeStyle=INK;c.stroke(GLASS);
   c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(184,322);c.lineTo(191,470);c.stroke();
-  // His hand, in front: the sleeve end and cuff, the back of the hand on the glass's edge, the fingers round the front.
-  ell(c,168,450,25,29,'#39456e',3.5);ell(c,171,450,18,23,'#fff',3);
-  rr(c,166,418,30,62,14);c.fillStyle=SKIN;c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();
-  [30,34,32,26].forEach((l,i)=>{rr(c,180,419+i*14.5,l,16,8);c.fillStyle=SKIN;c.fill();c.stroke();});
+  // His hand, in front: the back of the hand on the glass's right edge, the fingers round the front, low and clear of
+  // the stream (x 247) and of the readout (x 300 on).
+  rr(c,265,426,30,62,14);c.fillStyle=SKIN;c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();
+  [22,26,24,20].forEach((l,i)=>{rr(c,281-l,427+i*14.5,l,16,8);c.fillStyle=SKIN;c.fill();c.stroke();});
 }
 // The bottle, turning about its mouth. k 0..1: from held back to pouring.
 function drawBottle(c,k,r) {
@@ -509,7 +581,7 @@ function drawBottle(c,k,r) {
   c.fillStyle='#8a5320';c.fill();c.lineJoin='round';c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
   c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(14,-4);c.lineTo(62,-5);c.moveTo(116,-19);c.lineTo(206,-19);c.stroke();
   rr(c,128,-22,62,44,5);c.fillStyle='#fffaf0';c.fill();c.lineWidth=2.5;c.strokeStyle=INK;c.stroke();
-  txt(c,'生',159,1,26,RED,{stroke:null});
+  txt(c,LG('生','생'),159,1,26,RED,{stroke:null});
   rr(c,-2,-11,10,22,3);c.fillStyle='#d9b24a';c.fill();c.lineWidth=2.5;c.stroke();
   c.restore();
   return {tx,ty};
@@ -520,11 +592,12 @@ function drawRoom(c,w,h) {
 // The live numbers beside the glass.
 function drawReadout(c) {
   const lv=level();
-  plain(c,'ビール：泡',346,392,14,INK,{stroke:'#fff',sw:.35,font:ROUND});
+  plain(c,LG('ビール：泡','맥주 : 거품'),346,392,14,INK,{stroke:'#fff',sw:.35,font:ROUND});
   const fp=foamPct(), ok=lv>0&&fp>=22&&fp<=38;
-  txt(c,lv<=0?'−：−':ratioText(beer,foam),346,420,23,lv<=0?INK:ok?GREEN:RED,{stroke:'#fff',sw:.26,maxW:96});
+  const rt=lv<=0?'−'+RATIO_SEP+'−':ratioText(beer,foam);
+  txt(c,LG(rt,rt.replace(':',' : ')),346,420,23,lv<=0?INK:ok?GREEN:RED,{stroke:'#fff',sw:.26,maxW:96});
   rr(c,300,440,92,24,12);c.fillStyle=GOLD;c.fill();c.lineWidth=2.5;c.strokeStyle=INK;c.stroke();
-  plain(c,'めざせ 7：3',346,453,13,INK);
+  plain(c,LG('めざせ 7：3','목표 7 : 3'),346,453,13,INK);
 }
 function drawScene(c,t) {
   const m=state==='home'||state==='intro'||state==='count'?'calm':mood;
@@ -556,7 +629,7 @@ function drawScene(c,t) {
   }
   if(state==='count'&&countN)txt(c,String(countN),110,400,150,'#fff',{sw:.12});
   if(state==='play'&&!everPoured&&playT<2.5){
-    txt(c,'押しているあいだ、注ぐ',200,592,24,'#fff',{sw:.24,maxW:380});txt(c,'押しっぱなしは泡だらけ！',200,626,22,GOLD,{sw:.26,maxW:380});
+    txt(c,LG('押しているあいだ、注ぐ','누르고 있는 동안 따른다'),200,592,24,'#fff',{sw:.24,maxW:380});txt(c,LG('押しっぱなしは泡だらけ！','계속 누르면 거품투성이!'),200,626,22,GOLD,{sw:.26,maxW:380});
   }
   if(res&&res.shown) {
     // The score plate.
@@ -566,7 +639,7 @@ function drawScene(c,t) {
       rr(c,-186,-56,372,112,16);c.fillStyle=CREAM;c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
       txt(c,e.title,0,-28,28,e.good?GREEN:RED,{stroke:null,maxW:340});
       drawStats(c,0,10,1);
-      plain(c,isBest?'自己ベスト！':best!==null?`ベスト ${best}点`:'こぼさずに注ぐと記録が残る',0,40,13,isBest?RED:GREY,{maxW:350});
+      plain(c,isBest?LG('自己ベスト！','최고 기록 경신!'):best!==null?LG(`ベスト ${best}点`,`최고 기록 ${best}점`):LG('こぼさずに注ぐと記録が残る','흘리지 않고 따르면 기록이 남아요'),0,40,13,isBest?RED:GREY,{maxW:350});
       c.restore();
     }
   }
@@ -574,13 +647,13 @@ function drawScene(c,t) {
 // The round's numbers on one line: the points (or what was spilled), then the ratio and how full.
 function drawStats(c,x,y,k) {
   const wOf=(str,font,size)=>{c.font=font.replace('X',size+'px');return c.measureText(str).width;};
-  if(res.end==='kara'||res.end==='akibin'){plain(c,res.end==='kara'?'一滴も注がなかった':'瓶が空だった',x,y+1*k,17*k,INK);return;}
-  const sp=res.spill>0, a=sp?['こぼした',String(res.spill),'ml']:['点数',String(res.points),'点'];
+  if(res.end==='kara'||res.end==='akibin'){plain(c,res.end==='kara'?LG('一滴も注がなかった','한 방울도 안 따랐다'):LG('瓶が空だった','병이 비어 있었다'),x,y+1*k,17*k,INK);return;}
+  const sp=res.spill>0, a=sp?[LG('こぼした','흘린 양'),String(res.spill),'ml']:[LG('点数','점수'),String(res.points),LG('点','점')];
   plain(c,a[0],x-172*k,y+1*k,14*k,INK,{align:'left'});
   const lx=wOf(a[0],ROUND,14*k)+5*k;
   txt(c,a[1],x-172*k+lx,y,25*k,sp||!ENDINGS[res.end].good?RED:GREEN,{stroke:null,align:'left'});
   plain(c,a[2],x-172*k+lx+wOf(a[1],DISPLAY,25*k)+3*k,y+2*k,14*k,INK,{align:'left'});
-  plain(c,`ビール${res.ratio.replace('：','：泡')}　量${res.level}%`,x+172*k,y+2*k,13*k,INK,{align:'right'});
+  plain(c,LG(`ビール${res.ratio.replace('：','：泡')}　量${res.level}%`,`${ratioWords(res.ratio)}  양 ${res.level}%`),x+172*k,y+2*k,13*k,INK,{align:'right'});
 }
 function frame(now) {
   const t=now/1000, dt=Math.min(.05,frame.last?t-frame.last:0);frame.last=t;
@@ -597,9 +670,10 @@ function frame(now) {
 // ending (cardEnd) or, with none, of the game. 'thumb': the game's thumbnail.
 const CARD_FILL={ougon:[70,30,0],futsu:[62,22,0],awa:[30,62,0],nuke:[60,5,0],kechi:[22,4,0],kobore:[55,45,60],kouzui:[40,60,330],kara:[0,0,0],akibin:[0,0,0]};
 async function drawShareImage(what,cardEnd) {
-  const all='部長に注げ！黄金比はビール7：泡3'+T_ASK+'0123456789.：点量%mlこぼした数'+Object.values(ENDINGS).map(e=>e.title).join('')+'生枝豆唐揚げ冷奴';
+  const all=LG('部長に注げ！黄金比はビール7：泡3','')+TITLE.join('')+T_GOLD+T_ASK+'0123456789.：:'+LG('点量%mlこぼした数','점양%ml흘린수')+Object.values(ENDINGS).map(e=>e.title).join('')+LG('生枝豆唐揚げ冷奴','생');
   await document.fonts?.load('60px "Dela Gothic One"',all);
-  await document.fonts?.load('800 30px "M PLUS Rounded 1c"',all+SAY.map(l=>l.text).join('')+'押しっぱなしは泡だらけ。注ぎすぎると、こぼれる。');
+  await document.fonts?.load('800 30px "M PLUS Rounded 1c"',all+SAY.map(l=>l.text).join('')+LG('押しっぱなしは泡だらけ。注ぎすぎると、こぼれる。',T_HOLD+T_OVER));
+  if(KO)await document.fonts?.load('60px KoDisplay',all);
   const c=document.createElement('canvas');c.width=1200;c.height=675;
   const x=c.getContext('2d'), result=what==='result', id=result?res.end:cardEnd, e=id?ENDINGS[id]:null;
   x.fillStyle='#f3d9a4';x.fillRect(0,0,1200,675);
@@ -612,7 +686,8 @@ async function drawShareImage(what,cardEnd) {
   x.restore();
   rr(x,36,36,420,603,28);x.lineWidth=6;x.strokeStyle=INK;x.stroke();
   // Title, top right.
-  txt(x,'部長に',490,76,56,INK,{align:'left',stroke:'#fff',sw:.22});txt(x,'注げ！',690,68,84,RED,{align:'left',sw:.12});
+  if(KO){x.font=DISPLAY.replace('X','56px');const hw=x.measureText(SP(TITLE[0])).width;txt(x,TITLE[0],490,76,56,INK,{align:'left',stroke:'#fff',sw:.22});txt(x,TITLE[1],490+hw+28,68,84,RED,{align:'left',sw:.12});}
+  else{txt(x,'部長に',490,76,56,INK,{align:'left',stroke:'#fff',sw:.22});txt(x,'注げ！',690,68,84,RED,{align:'left',sw:.12});}
   // What he says: the box and its tail are one path.
   const line=(e?LINE[id].text:LINE.b_intro.text).split('|');
   const bx=520,by=132,bw=644,bh=132,r=30;
@@ -626,24 +701,24 @@ async function drawShareImage(what,cardEnd) {
   if(result) {
     txt(x,e.title,827,358,70,e.good?GREEN:RED,{stroke:INK,sw:.1,maxW:620});
     drawStats(x,827,462,1.78);
-    txt(x,'黄金比は ビール7：泡3',827,520,24,GREY,{font:ROUND,stroke:null});
+    txt(x,T_GOLD,827,520,24,GREY,{font:ROUND,stroke:null});
   } else {
     if(e)txt(x,e.title,827,366,70,e.good?GREEN:RED,{stroke:INK,sw:.1,maxW:620});
-    else txt(x,'黄金比は ビール7：泡3',827,356,50,RED,{stroke:INK,sw:.1,maxW:620});
-    txt(x,'押しっぱなしは、泡だらけ。',827,e?452:446,34,INK,{font:ROUND,stroke:null,maxW:620});
-    txt(x,'注ぎすぎると、こぼれる。',827,e?504:498,34,INK,{font:ROUND,stroke:null,maxW:620});
+    else txt(x,T_GOLD,827,356,50,RED,{stroke:INK,sw:.1,maxW:620});
+    txt(x,T_HOLD,827,e?452:446,34,INK,{font:ROUND,stroke:null,maxW:620});
+    txt(x,T_OVER,827,e?504:498,34,INK,{font:ROUND,stroke:null,maxW:620});
   }
-  txt(x,what==='thumb'?'5秒で、うまく注げる？':T_ASK,827,606,44,'#fff',{sw:.22,maxW:660});
+  txt(x,what==='thumb'?T_LEAD:T_ASK,827,606,44,'#fff',{sw:.22,maxW:660});
   return new Promise(res2=>c.toBlob(res2,'image/png'));
 }
 async function prepareShare(g) {
   try {
     const blob=await drawShareImage('result');
     if(g!==generation||!blob)return;
-    shareFile=new File([blob],'buchou-ni-tsuge.png',{type:'image/png'});
+    shareFile=new File([blob],LG('buchou-ni-tsuge.png','bujangnimkke-han-jan.png'),{type:'image/png'});
     // Phones that can share files: the picture is the main way to post, so its button leads.
     const sheet=canShareFile();
-    $('save').textContent=sheet?'画像でシェア':'画像を保存';
+    $('save').textContent=sheet?LG('画像でシェア','이미지로 공유'):LG('画像を保存','이미지 저장');
     $('save').className=sheet?'':'alt';
     $('save').style.display=TOUCH?'inline-flex':'none';
     resize();
@@ -658,15 +733,15 @@ function download() {
 function note(text) { const el=$('tip');el.textContent=text;el.style.display='block';resize(); }
 // On PC the picture goes to the clipboard first (⌘V / Ctrl+V into the post), falling back to a download;
 // X opens after the copy, while the page still has focus.
-if(!TOUCH)$('share').innerHTML='Xでポスト<small>画像もコピー</small>';
+if(!TOUCH)$('share').innerHTML=LG('Xでポスト<small>画像もコピー</small>','X에 올리기<small>이미지도 복사</small>');
 $('share').addEventListener('click',async e=>{
   if(TOUCH||!shareFile)return;
   e.preventDefault();
   const href=$('share').href, paste=/Mac/.test(navigator.platform)?'⌘V':'Ctrl+V';
   try {
     await navigator.clipboard.write([new ClipboardItem({'image/png':shareFile})]);
-    note(`リンクにカードが付きます。自分の結果の画像も付けるなら ${paste}`);
-  } catch(err) { console.warn('clipboard',err);download();note('画像を保存しました。投稿に添付してください'); }
+    note(LG(`リンクにカードが付きます。自分の結果の画像も付けるなら ${paste}`,`링크에 카드가 표시돼요. 내 결과 이미지도 넣으려면 ${paste}로 붙여 넣으세요`));
+  } catch(err) { console.warn('clipboard',err);download();note(LG('画像を保存しました。投稿に添付してください','이미지를 저장했어요. 게시물에 첨부해 주세요')); }
   window.open(href,'_blank','noopener');
 });
 $('save').addEventListener('click',e=>{
