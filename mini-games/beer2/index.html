@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>部長、傾けすぎ！</title>
+<meta name="description" content="手伝いたがりの泡田部長のグラスに、6秒で瓶ビールを注ぐゲーム。注ぐほど、部長がグラスを傾けてくれる。傾けすぎるくらいに。黄金比はビール7：泡3。あなたはうまく注げる？無料ミニゲーム。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="部長、傾けすぎ！">
+<meta property="og:description" content="注ぐほど、部長がグラスを傾けてくれる。傾けすぎるくらいに。黄金比はビール7：泡3。">
+<meta property="og:url" content="https://lys-games.github.io/mini-games/beer2/">
+<meta property="og:image" content="https://lys-games.github.io/mini-games/beer2/thumb.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lys-games.github.io/mini-games/beer2/thumb.jpg">
+<meta name="theme-color" content="#f3d9a4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2a2140;--bg:#f3d9a4;--red:#e8483d;--blue:#3b82d6;--gold:#ffc83a;--cream:#fffdf6;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--toolbar:calc(16vh + var(--safe-bottom))}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-weight:400}
+html{font-synthesis:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink)}
+body{font-family:"M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif;font-size:16px;font-weight:700;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+.ui-box{position:fixed;top:var(--safe-top);bottom:var(--toolbar);left:50%;width:min(420px,100%);transform:translateX(-50%);pointer-events:none}
+[hidden]{display:none!important}
+.t{font-family:"Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif;font-weight:400;line-height:1.2;letter-spacing:.02em}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;flex-direction:column;min-height:44px;text-decoration:none;font:inherit;font-size:20px;font-weight:800;color:#fff;background:var(--red);border:3px solid var(--ink);border-radius:16px;padding:10px 14px;box-shadow:0 4px 0 var(--ink);cursor:pointer;pointer-events:auto;touch-action:manipulation}
+button:active,.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:focus-visible,.btn:focus-visible,a:focus-visible{outline:4px solid var(--blue);outline-offset:4px}
+.alt{background:var(--ink);color:#fff}
+#title{position:absolute;left:0;right:0;top:8px;text-align:center;transform:rotate(-2deg)}
+#title .eyebrow{font-family:"M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif;font-size:clamp(12px,3.7vw,15px);font-weight:800;display:inline-block;color:var(--ink);background:var(--gold);border:3px solid var(--ink);border-radius:99px;padding:1px 12px;white-space:nowrap}
+#title h1{font-size:min(5.2dvh,8.4vw,40px);margin:6px 0 0;line-height:1.08;color:var(--ink);-webkit-text-stroke:.16em #fff;paint-order:stroke fill;white-space:nowrap}
+#title h1 span{font-size:1.32em;color:var(--red);-webkit-text-stroke:.06em var(--ink);paint-order:stroke fill;text-shadow:0 .07em 0 var(--ink)}
+#home{position:absolute;left:10px;right:10px;bottom:0;text-align:center}
+#home-instructions{background:var(--cream);border:3px solid var(--ink);border-radius:16px;padding:7px 10px;margin:0 4px 10px;box-shadow:0 4px 0 var(--ink)}
+#home .lead{font-size:19px;font-weight:800;line-height:1.35;margin:0}
+#home .sub{font-size:14px;font-weight:800;line-height:1.5;margin:3px 0 0}
+#go{font-size:23px;min-width:250px;min-height:52px;padding:6px 16px}
+.credit{font-size:12px;font-weight:700;line-height:1.5;text-align:center;margin:8px 0 0;pointer-events:auto}
+.credit a{color:inherit}
+.voice-credit{font-size:10px;line-height:1.5;text-align:center;margin-top:3px}
+#home .voice-credit{position:absolute;top:100%;left:0;right:0;margin-top:8px}
+#result{position:absolute;left:8px;right:8px;bottom:0;text-align:center;pointer-events:auto;background:var(--cream);border:3px solid var(--ink);border-radius:18px;padding:8px 8px 6px;box-shadow:0 4px 0 var(--ink)}
+.actions{display:flex;justify-content:center;gap:6px}
+.actions .btn,.actions button{font-size:15px;white-space:nowrap;flex:1;padding:5px 3px;min-height:48px;border-radius:12px}
+.actions small{font-size:11px;font-weight:700;line-height:1.3}
+#save{display:none}
+#tip{display:none;margin:6px 0 0;padding:6px;font-size:13px;font-weight:800;line-height:1.4;background:var(--ink);color:#fff;border-radius:10px}
+#result .credit{margin-top:6px;font-size:11px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="居酒屋で、グラスを差し出す泡田部長。画面を押しているあいだ瓶ビールを注ぎ、注ぐほど部長がグラスを傾ける。"></canvas>
+<div id="ui" class="ui-box">
+  <header id="title" class="t"><span class="eyebrow">「グラス傾けろよ」の声にお応えして</span><h1>部長、<span>傾けすぎ！</span></h1></header>
+  <section id="home"><div id="home-instructions"><p class="lead">6秒で、うまく注げる？</p><p class="sub">押しているあいだ、注ぐ。<br>注ぐほど、部長がグラスを傾けてくれる。<br>…傾けすぎるくらいに。</p></div><button id="go">お注ぎします！</button><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=beer2" target="_blank" rel="noopener">『Gopher It』Steamで発売中</a></div><div class="voice-credit">音声 VOICEVOX:麒ヶ島宗麟　VOICEVOX:白上虎太郎</div></section>
+  <section id="result" aria-label="結果" hidden><div class="actions"><button id="again">もう一回</button><a id="share" class="btn alt" target="_blank" rel="noopener">Xでポスト</a><button id="save" class="alt">画像を保存</button></div><p id="tip" role="status"></p><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=beer2" target="_blank" rel="noopener">『Gopher It』Steamで発売中</a></div><div class="voice-credit">音声 VOICEVOX:麒ヶ島宗麟　VOICEVOX:白上虎太郎</div></section>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), cv=$('cv'), ctx=cv.getContext('2d');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rand=(a,b)=>a+Math.random()*(b-a), lerp=(a,b,k)=>a+(b-a)*k;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const show=(id,on)=>{$(id).hidden=!on;};
+const query=new URLSearchParams(location.search), CARD_MODE=query.has('card');
+const TOUCH=matchMedia('(pointer: coarse)').matches;
+const URL_PUBLIC='https://lys-games.github.io/mini-games/beer2/', URL_CARD=URL_PUBLIC+'card/';
+const HASHTAG='#部長傾けすぎ';
+const DISPLAY='X "Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+const ROUND='800 X "M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+const T_ASK='あなたは、うまく注げる？', T_LEAD='6秒で、うまく注げる？', T_GOLD='黄金比は ビール7：泡3';
+const T_HELP='注ぐほど、部長が傾けてくれる。', T_OVER='傾けすぎるくらいに。';
+const INK='#2a2140', RED='#e8483d', BLUE='#3b82d6', GOLD='#ffc83a', CREAM='#fffdf6', GREY='#7b7390', SKIN='#f2bf9a', GREEN='#2f9e56', AMBER='#f5a623', FOAM='#fff8e6';
+
+/* model:start */
+// The pour and the tilt, without any drawing; tools/difficulty.cjs runs this block as it is.
+const PLAY_S=6;              // the round: seconds to pour
+const GLASS_ML=300;          // the glass, full
+const BOTTLE=211;            // what the bottle holds, in % of the glass (a 633 ml bottle)
+const Q=38;                  // the pour, in % of the glass per second
+const TILT_LAG=.13;          // seconds of holding before he starts to tilt: a quick tap pours into a glass that stays put
+const W0=40, W1=14;          // his tilt while the pour goes on, degrees per second: at first, and what each second of holding adds
+const WD=45;                 // degrees per second he comes back up once the pour stops
+const TILT_MAX=172;          // as far as he goes: the glass upside down
+const ENTER_MAX=83;          // past this the mouth of the glass faces sideways and nothing goes in
+const FOAM_TH=20;            // degrees from which a pour makes almost no foam
+const FLOOD_ML=150;          // spilled this much: ビール洪水
+const SAKASA=150;            // tilted this far in the round: グラス逆さま
+const NUKE=18;               // under this % of foam: 泡なし
+const JACKPOT=1/16;          // he tilts himself instead of the glass
+const LEAN_MAX=24;           // how far he leans then, degrees
+// The inside of the glass about the point he holds it by (the pivot): rim left, rim right, bottom right, bottom left.
+const GL=[[-60,-150],[60,-150],[48,56],[-48,56]];
+const rot=(p,a)=>{const c=Math.cos(a),s=Math.sin(a);return [p[0]*c-p[1]*s,p[0]*s+p[1]*c];};
+const polyArea=q=>{let a=0;for(let i=0;i<q.length;i++){const p=q[i],n=q[(i+1)%q.length];a+=p[0]*n[1]-n[0]*p[1];}return Math.abs(a)/2;};
+// The part of a polygon under the level y (y grows downward).
+const under=(q,y)=>{const o=[];for(let i=0;i<q.length;i++){const p=q[i],n=q[(i+1)%q.length],pi=p[1]>=y,ni=n[1]>=y;if(pi)o.push(p);if(pi!==ni){const k=(y-p[1])/(n[1]-p[1]);o.push([p[0]+(n[0]-p[0])*k,y]);}}return o;};
+const GL_AREA=polyArea(GL);
+const glassAt=deg=>GL.map(p=>rot(p,deg*Math.PI/180));
+// How much the glass can hold at that tilt (0..1): what sits under its lower lip.
+const capOf=deg=>{if(deg<=0)return 1;const q=glassAt(deg);return polyArea(under(q,Math.max(q[0][1],q[1][1])))/GL_AREA;};
+// How much of what goes in at that tilt turns to foam: nearly all into an upright glass, nearly none down a tilted side.
+const foamOf=deg=>.04+.86*Math.max(0,1-deg/FOAM_TH)**1.5;
+const newRound=(jackpot,zest)=>({th:0,lean:0,beer:0,foam:0,spill:0,head:0,poured:0,holdT:0,pouring:false,ever:false,maxT:0,jackpot:!!jackpot,zest:zest||1});
+// One step of a round. Returns what came out of the bottle (% of a glass), where it went, and what left the glass.
+function modelStep(S,dt) {
+  let flow=0, where=null, out=0;
+  if(S.pouring) {
+    S.holdT+=dt;
+    const h=S.holdT-TILT_LAG;
+    if(S.jackpot)S.lean=Math.min(LEAN_MAX,S.lean+150*dt);
+    else if(h>0)S.th=Math.min(TILT_MAX,S.th+(W0+W1*h)*S.zest*dt);
+    else S.th=Math.max(0,S.th-WD*dt);
+    if(S.poured<BOTTLE) {
+      flow=Math.min(Q*dt,BOTTLE-S.poured);S.poured+=flow;
+      if(S.jackpot&&S.lean>14){S.head+=flow*GLASS_ML/100;where='head';}
+      else if(S.th<ENTER_MAX){const f=foamOf(S.th);S.beer+=flow*(1-f);S.foam+=flow*f;where='glass';}
+      else{S.spill+=flow*GLASS_ML/100;where='out';}
+    }
+  } else {
+    S.th=Math.max(0,S.th-WD*dt);S.lean=Math.max(0,S.lean-70*dt);
+  }
+  S.maxT=Math.max(S.maxT,S.th);
+  // What no longer fits at this tilt runs over the lower lip, the foam first.
+  const lim=capOf(S.th)*100, lv=S.beer+S.foam;
+  if(lv>lim+1e-9){const ex=lv-lim, df=Math.min(S.foam,ex);S.foam-=df;S.beer=Math.max(0,S.beer-(ex-df));S.spill+=ex*GLASS_ML/100;out=ex;}
+  return {flow,where,out};
+}
+const levelOf=S=>S.beer+S.foam, foamPctOf=S=>levelOf(S)>0?100*S.foam/levelOf(S):0;
+const endOf=S=>{
+  if(!S.ever)return 'kara';
+  if(S.head>0)return 'fusa';
+  if(S.spill>0)return S.maxT>=SAKASA?'sakasa':S.spill>=FLOOD_ML?'kouzui':'sugi';
+  const lv=levelOf(S), fp=foamPctOf(S);
+  if(lv<50)return 'kechi';
+  if(fp>45)return 'awa';
+  if(fp<NUKE)return 'nuke';
+  return lv>=85&&fp>=22&&fp<=38?'ougon':'futsu';
+};
+const pointsOf=S=>S.spill>0||S.head>0||levelOf(S)<=0?0:Math.round(Math.max(0,Math.min(100,100-2.5*Math.abs(foamPctOf(S)-30)-1.2*(100-levelOf(S)))));
+/* model:end */
+
+// Every spoken line. b_* and the endings: 泡田部長 (VOICEVOX:麒ヶ島宗麟), in his bubble. t_*: the player
+// (VOICEVOX:白上虎太郎), no bubble. '|' is a line break. Kept as JSON so tools/voices.py reads it.
+const SAY = [
+  {"id":"t_intro","text":"部長、お注ぎします！","m":"t"},
+  {"id":"b_intro","text":"よし、わしも|手伝ってやろう","m":"glad"},
+  {"id":"b_go0","text":"わしが傾ける","m":"calm"},
+  {"id":"b_go1","text":"遠慮はいらんぞ","m":"calm"},
+  {"id":"b_go2","text":"まかせなさい","m":"calm"},
+  {"id":"b_tilt0","text":"ほれ、傾けたぞ","m":"glad"},
+  {"id":"b_tilt1","text":"こうだろう？","m":"glad"},
+  {"id":"b_more0","text":"もっと傾けるか？","m":"glad"},
+  {"id":"b_more1","text":"まだまだ|手伝うぞ！","m":"glad"},
+  {"id":"b_spill0","text":"こぼれとる、|こぼれとる！","m":"panic"},
+  {"id":"b_spill1","text":"おっとっと、|出とる出とる！","m":"panic"},
+  {"id":"b_saka0","text":"逆さまだぞ！","m":"panic"},
+  {"id":"b_saka1","text":"全部出たぞ！","m":"panic"},
+  {"id":"b_awa0","text":"泡が多いぞ","m":"grumble"},
+  {"id":"b_awa1","text":"泡、泡！","m":"grumble"},
+  {"id":"b_otto0","text":"おっとっと|っと…","m":"otto"},
+  {"id":"b_otto1","text":"おっとっと、|そのへんで","m":"otto"},
+  {"id":"b_lack0","text":"遠慮するな","m":"calm"},
+  {"id":"b_lack1","text":"もっと、|ぐいっと","m":"calm"},
+  {"id":"b_wait0","text":"…まだかね？","m":"grumble"},
+  {"id":"b_head0","text":"冷たっ！","m":"panic"},
+  {"id":"b_head1","text":"そこは|グラスじゃない！","m":"panic"},
+  {"id":"ougon","text":"うまい！|手伝ったかいがあった！","m":"glad"},
+  {"id":"futsu","text":"うむ、|まあまあだな","m":"calm"},
+  {"id":"awa","text":"泡しか|ないじゃないか！","m":"grumble"},
+  {"id":"nuke","text":"泡がなくて|さみしいな…","m":"low"},
+  {"id":"kechi","text":"…これだけか？","m":"low"},
+  {"id":"sugi","text":"手伝って|やったのに！","m":"grumble"},
+  {"id":"kouzui","text":"わしの|ズボンがぁ！","m":"panic"},
+  {"id":"sakasa","text":"…傾けすぎたか？","m":"low"},
+  {"id":"kara","text":"手伝う気|まんまんだったのに…","m":"low"},
+  {"id":"fusa","text":"おお…|髪が生えた！","m":"glad"}
+];
+const LINE=Object.fromEntries(SAY.map(l=>[l.id,l]));
+// The endings. Card pages (card/e<k>.html) follow this order.
+const ENDINGS={
+  ougon:{title:'黄金比',good:true,mood:'glad'},
+  futsu:{title:'まあまあ',good:true,mood:'calm'},
+  awa:{title:'泡だらけ',mood:'worry'},
+  nuke:{title:'泡なし',mood:'bored'},
+  kechi:{title:'ちょっとだけ',mood:'sad'},
+  sugi:{title:'傾けすぎ',mood:'shock'},
+  kouzui:{title:'ビール洪水',mood:'angry'},
+  sakasa:{title:'グラス逆さま',mood:'bored'},
+  kara:{title:'空のグラス',mood:'sad'},
+  fusa:{title:'フサフサ部長',mood:'glad'},
+};
+const CARD_ID=id=>'e'+(Object.keys(ENDINGS).indexOf(id)+1);
+
+/* ---------- layout ---------- */
+// Stage units: 400 wide, 680 tall. Each screen fits a band of the stage between the UI blocks. The result band starts
+// below the clock bar, so the score plate stays readable on short phones.
+const VIEW={home:[84,524],play:[0,680],result:[120,680]};
+let scale=1, ox=0, oy=0, dpr=1;
+let state='home';
+const layoutGroup=()=>state==='home'?'home':state==='done'?'result':'play';
+function resize() {
+  const box=$('ui').getBoundingClientRect(), g=layoutGroup();
+  let top=box.top+4, bottom=box.bottom;
+  if(g==='home'){top=$('title').getBoundingClientRect().bottom+6;bottom=$('home').getBoundingClientRect().top-6;}
+  if(g==='result')bottom=$('result').getBoundingClientRect().top-8;
+  const [y0,y1]=VIEW[g];
+  scale=Math.max(.2,Math.min((Math.min(innerWidth,520)-8)/400,(bottom-top)/(y1-y0)));
+  const extra=Math.max(0,(bottom-top)-(y1-y0)*scale);
+  ox=(innerWidth-400*scale)/2;oy=top-y0*scale+(g==='play'?extra/2:extra);   // home and result sit on the panel below them; spare room shows more of the scene above
+  dpr=Math.min(devicePixelRatio||1,3);
+  const w=Math.round(innerWidth*dpr), h=Math.round(innerHeight*dpr);
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
+}
+addEventListener('resize',resize);
+if(window.ResizeObserver)new ResizeObserver(resize).observe($('ui'));
+document.fonts?.ready.then(resize);
+function setState(s) { state=s;show('title',s==='home');show('home',s==='home');show('result',s==='done');resize(); }
+/* ---------- audio ---------- */
+// Optional files: a missing or undecodable recording is skipped silently, and its text still shows.
+const AUDIO_NAMES=['k_confirmation_001',...SAY.map(l=>'v_'+l.id)];
+const BUILD=2;
+const rawAudio={}, buffers={}, decoded={};
+for(const name of AUDIO_NAMES) rawAudio[name]=fetch('sfx/'+name+'.mp3?v='+BUILD).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+let ac=null, master=null, noise=null;
+function initAudio() {
+  try {
+    if(ac){ac.resume().catch(()=>{});return;}
+    const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+    ac=new Ctx();master=ac.createGain();master.gain.value=query.has('mute')?0:.8;master.connect(ac.destination);   // ?mute=1: silent, for tests and recordings
+    for(const name of AUDIO_NAMES) decoded[name]=rawAudio[name].then(async b=>{if(b)try{buffers[name]=await ac.decodeAudioData(b);}catch(_){}});
+    const len=ac.sampleRate, d=(noise=ac.createBuffer(1,len,ac.sampleRate)).getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+    ac.resume().catch(()=>{});
+  } catch(_) {}
+}
+function play(name,volume=1,rate=1,delay=0) {
+  if(!ac||!buffers[name])return null;
+  const source=ac.createBufferSource(), gain=ac.createGain();source.buffer=buffers[name];source.playbackRate.value=rate;gain.gain.value=volume;
+  source.connect(gain);gain.connect(master);source.start(ac.currentTime+delay);return source;
+}
+function tone(type,f0,f1,s,vol=.2,delay=0) {
+  if(!ac)return;
+  try {
+    const t=ac.currentTime+delay, o=ac.createOscillator(), g=ac.createGain();
+    o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+s);
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+s);
+    o.connect(g);g.connect(master);o.start(t);o.stop(t+s+.02);
+  } catch(_) {}
+}
+function burst(f,s,vol,delay=0) {
+  if(!ac||!noise)return;
+  try {
+    const t=ac.currentTime+delay, n=ac.createBufferSource(), fl=ac.createBiquadFilter(), g=ac.createGain();
+    n.buffer=noise;fl.type='lowpass';fl.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+s);
+    n.connect(fl);fl.connect(g);g.connect(master);n.start(t);n.stop(t+s+.02);
+  } catch(_) {}
+}
+const sBeep=(hi)=>tone('square',hi?1320:880,hi?1320:880,hi?.25:.1,.07);
+const sSad=()=>{tone('sawtooth',233,220,.22,.1);tone('sawtooth',175,150,.4,.1,.2);};
+const sDrop=()=>tone('sine',900,420,.09,.14);
+const sSplat=()=>{burst(900,.18,.35);};
+// The pour: a looping hiss whose loudness follows the flow; a foamy pour (upright glass) sounds brighter.
+let pourNode=null;
+function pourSound(on,foamy) {
+  if(!ac||!noise)return;
+  try {
+    if(!pourNode){
+      const n=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain();
+      n.buffer=noise;n.loop=true;f.type='bandpass';f.Q.value=.7;g.gain.value=0;n.connect(f);f.connect(g);g.connect(master);n.start();pourNode={n,f,g};
+    }
+    pourNode.g.gain.setTargetAtTime(on?.1+.12*foamy:0,ac.currentTime,.03);
+    pourNode.f.frequency.setTargetAtTime(900+1300*foamy,ac.currentTime,.05);
+  } catch(_) {}
+}
+// His tilt: a slide whistle that climbs with the angle and only sounds while the glass moves.
+let tiltNode=null;
+function tiltSound(deg,moving) {
+  if(!ac)return;
+  try {
+    if(!tiltNode){
+      const o=ac.createOscillator(), g=ac.createGain();o.type='sine';g.gain.value=0;o.connect(g);g.connect(master);o.start();tiltNode={o,g};
+    }
+    tiltNode.g.gain.setTargetAtTime(moving?.07:0,ac.currentTime,.04);
+    tiltNode.o.frequency.setTargetAtTime(330*2**(deg/75),ac.currentTime,.03);
+  } catch(_) {}
+}
+
+/* ---------- voice ---------- */
+// One voice at a time: a line never cuts another, and during play no line starts that would run past the end.
+let T=0, voiceUntil=0, speaker=null, bub=null, voiceQueue=[], generation=0, pops=[];
+const lastSaid={};
+const estimate=text=>clamp(.35+.12*text.replace('|','').length,.7,3);
+const durOf=id=>buffers['v_'+id]?.duration??estimate(LINE[id].text);
+function speak(id,o={}) {
+  const l=LINE[id], s=durOf(id);
+  speaker=play('v_'+id,1);
+  if(!id.startsWith('t_'))bub={text:l.text,until:o.hold?Infinity:T+Math.max(1,s+.35),t0:T};
+  voiceUntil=T+s+.08;
+  window.__said?.(id,s);
+  return s;
+}
+function say(id,o={}) {
+  if(state==='play'&&playT+durOf(id)>PLAY_S)return false;
+  if(T<voiceUntil){if(o.queue)voiceQueue.push({id,o,g:generation,exp:T+(o.ttl??2.5)});return false;}
+  speak(id,o);return true;
+}
+function pumpVoice() {
+  while(voiceQueue.length&&T>=voiceUntil){const q=voiceQueue.shift();if(q.g===generation&&q.exp>=T)speak(q.id,q.o);}
+  if(bub&&T>=bub.until)bub=null;
+}
+function stopVoices() { try{speaker?.stop();}catch(_){} speaker=null;voiceUntil=0;voiceQueue=[];bub=null; }
+// A random line of a family, never the one said last.
+function pickId(prefix) {
+  const ids=SAY.filter(l=>l.id.startsWith(prefix)&&/\d$/.test(l.id)).map(l=>l.id), options=ids.length>1?ids.filter(id=>id!==lastSaid[prefix]):ids;
+  return lastSaid[prefix]=options[Math.floor(Math.random()*options.length)];
+}
+/* ---------- round ---------- */
+let hasStarted=false, timers=[];
+let playT=0, countN=0, S=newRound(), auto=null, plan=null;
+let tip=0, flowNow=null, mood='calm', said={}, splash=[], lastDrop=0, lastOut=-9, puddleX=300, band=0;
+let res=null;             // {end,points,ratio,level,spill,maxT,head,shown}
+let best=null, isBest=false, shareFile=null, shareText='';
+try{const b=parseFloat(localStorage.getItem('beer2.best'));if(isFinite(b))best=b;}catch(_){}
+const later=(s,fn)=>{const g=generation;timers.push({at:T+s,fn:()=>{if(g===generation)fn();}});};
+const level=()=>levelOf(S), foamPct=()=>foamPctOf(S);
+const ratioText=(b,f)=>{const l=b+f;if(l<=0)return '0：0';const fb=Math.round(100*b/l)/10;return `${fb.toFixed(1)}：${(10-fb).toFixed(1)}`;};
+const ratioWords=r=>`ビール${r.replace('：','：泡')}`;
+function reset(jackpot,zest) {
+  playT=0;S=newRound(jackpot,zest);tip=0;flowNow=null;said={};splash=[];pops=[];res=null;isBest=false;shareFile=null;mood='calm';lastOut=-9;puddleX=300;band=0;
+}
+function start() {
+  initAudio();generation++;timers=[];stopVoices();
+  // ?fusa forces the rare round, ?fusa=0 rules it out; ?zest=1 fixes how eager he is.
+  reset(query.has('fusa')?query.get('fusa')!=='0':Math.random()<JACKPOT,parseFloat(query.get('zest'))||rand(.92,1.1));
+  $('tip').style.display='none';$('save').style.display='none';
+  const first=!hasStarted;hasStarted=true;
+  setState('intro');
+  const g=generation;
+  const count=()=>{
+    setState('count');countN=3;sBeep();
+    later(.6,()=>{countN=2;sBeep();speak(first?'b_go0':pickId('b_go'));});   // his line ends about as play starts
+    later(1.2,()=>{countN=1;sBeep();});
+    later(1.8,()=>{countN=0;sBeep(true);setState('play');playT=0;if(held)pressDown();});
+  };
+  if(!first)return count();
+  // First tap of a visit: give the opening line a moment to decode, or it is silent. Then the talk, then 3, 2, 1.
+  Promise.race([decoded['v_t_intro']||Promise.resolve(),new Promise(r=>setTimeout(r,700))]).then(()=>{
+    if(g!==generation)return;
+    const a=speak('t_intro');
+    later(a+.15,()=>{const b=speak('b_intro');later(b+.2,count);});
+  });
+}
+function pressDown() { if(state!=='play'||S.pouring)return;S.pouring=true;S.ever=true;S.holdT=0; }
+function pressUp() { S.pouring=false;S.holdT=0; }
+// One line of a family, once a round.
+const once=(key,id,o)=>{if(said[key])return;id=id||pickId('b_'+key);if(playT+durOf(id)>PLAY_S)return;if(say(id,o)||o?.queue)said[key]=true;};
+const POP_BANDS=[[45,'ぐいっ'],[90,'ぐいーん'],[150,'くるっ']];
+function pourStep(dt) {
+  const was=S.spill, th0=S.th;
+  flowNow=modelStep(S,dt);
+  if(flowNow.out>0||flowNow.where==='out'){
+    lastOut=T;puddleX=lerp(puddleX,clamp(lipOf(S.th)[0],170,330),.2);
+    if(Math.floor(S.spill/40)>Math.floor(was/40)){sSplat();pops.push({text:pick(['ジャバー','ドボドボ','こぼれた']),x:puddleX+rand(-40,40),y:520,t0:T,s:.7,col:RED});}
+  }
+  if(flowNow.where==='glass'&&Math.random()<dt*(4+26*foamOf(S.th)))splash.push({t0:T,r:rand(3,7),dx:rand(-14,14)});
+  if(flowNow.where==='head'&&Math.random()<dt*18)splash.push({t0:T,r:rand(3,6),dx:rand(-20,20)});
+  if(S.pouring&&!flowNow.flow){   // the bottle is empty
+    if(S.holdT>.5&&T-lastDrop>.9){lastDrop=T;sDrop();pops.push({text:'ぽたっ',x:streamX()+10,y:300,t0:T,s:.7,col:GREY});}
+  }
+  while(band<POP_BANDS.length&&S.th>=POP_BANDS[band][0]){const p=rimMid(S.th);pops.push({text:POP_BANDS[band][1],x:p[0],y:p[1]-34,t0:T,s:.7,col:BLUE});band++;}
+  while(band>0&&S.th<POP_BANDS[band-1][0]-12)band--;
+  pourSound(flowNow.flow>0,flowNow.where==='glass'?foamOf(S.th):flowNow.where==='head'?1:.5);
+  tiltSound(S.jackpot?S.lean*3:S.th,S.jackpot?S.pouring&&S.lean<LEAN_MAX:Math.abs(S.th-th0)>.05);
+  // What he makes of it.
+  const lv=level(), fp=foamPct();
+  if(S.head>0){mood='shock';once('head',null,{queue:true,ttl:1});}
+  else if(S.th>=SAKASA-10){mood='shock';once('saka',null,{queue:true,ttl:2.2});}
+  else if(S.spill>=FLOOD_ML){mood='angry';once('spill',null,{queue:true,ttl:1.7});}
+  else if(S.spill>0){mood='shock';once('spill',null,{queue:true,ttl:1.7});}
+  else if(S.th>=55){mood='glad';once('more');}
+  else if(S.th>=28){mood='glad';once('tilt');}
+  else if(lv>35&&fp>50){mood='worry';once('awa');}
+  else if(lv>=80){mood='otto';once('otto');}
+  else if(S.pouring)mood='calm';
+  if(playT>2.3&&S.spill===0&&!S.head){if(!S.ever)once('wait','b_wait0');else if(lv<22)once('lack');}
+}
+const SHARE={
+  kara:()=>'グラスを差し出す部長に、6秒間一滴も注がなかった。「手伝う気まんまんだったのに…」',
+  fusa:r=>`部長がグラスじゃなくて自分を傾けたので、頭に${r.head}ml注いだ。「おお…髪が生えた！」`,
+  sugi:r=>`部長がグラスを${r.maxT}°傾けて、${r.spill}mlこぼれた。「手伝ってやったのに！」`,
+  kouzui:r=>`部長がグラスを${r.maxT}°傾けて、${r.spill}mlこぼれた。「わしのズボンがぁ！」`,
+  sakasa:r=>`部長がグラスを${r.maxT}°傾けて逆さまにした。${r.spill}mlこぼれた。「…傾けすぎたか？」`,
+};
+const resultOf=()=>({end:endOf(S),points:pointsOf(S),ratio:ratioText(S.beer,S.foam),level:Math.round(level()),spill:S.spill>0?Math.max(1,Math.round(S.spill)):0,maxT:Math.round(S.maxT),head:Math.round(S.head)});
+function finish() {
+  S.pouring=false;flowNow=null;pourSound(false,0);tiltSound(0,false);
+  res={...resultOf(),t0:T};
+  const end=res.end, e=ENDINGS[end];
+  setState('reveal');voiceQueue=[];held=false;
+  if(e.good&&(best===null||res.points>best)){best=res.points;isBest=true;try{localStorage.setItem('beer2.best',String(best));}catch(_){}}
+  shareText=(SHARE[end]?SHARE[end](res):res.maxT<10?`部長にビールを注いだら、${ratioWords(res.ratio)}で${res.points}点。`:`部長がグラスを${res.maxT}°傾けてくれて、${ratioWords(res.ratio)}で${res.points}点。`)+`【${e.title}】\n${T_ASK} ${HASHTAG}`;
+  $('share').href='https://x.com/intent/post?text='+encodeURIComponent(shareText)+'&url='+encodeURIComponent(URL_CARD+CARD_ID(end)+'.html');
+  // His verdict waits for whatever he is still saying.
+  const wait=Math.max(.5,voiceUntil-T+.15);
+  later(wait,()=>{
+    res.shown=T;mood=e.mood;
+    if(e.good||end==='fusa')play('k_confirmation_001',.5);else sSad();
+    speak(end,{hold:true});
+  });
+  later(wait+2.6,()=>{setState('done');prepareShare(generation);});
+}
+function update(dt) {
+  pumpVoice();
+  for(let i=timers.length-1;i>=0;i--)if(T>=timers[i].at){const [t]=timers.splice(i,1);t.fn();}
+  pops=pops.filter(p=>T-p.t0<p.s);splash=splash.filter(p=>T-p.t0<.5);
+  tip=clamp(tip+(S.pouring&&state==='play'?9:-7)*dt,0,1);
+  if(state==='play') {
+    playT+=dt;
+    if(auto)autopilot();
+    pourStep(dt);
+    if(playT>=PLAY_S){playT=PLAY_S;finish();}
+  } else if(state==='reveal'||state==='done') {
+    // After the round he brings the glass back up, or sets it down upside down.
+    if(res.end==='sakasa')S.th=Math.min(165,S.th+120*dt);else S.th=Math.max(0,S.th-90*dt);
+    S.lean=Math.max(0,S.lean-70*dt);
+  }
+}
+
+/* ---------- input ---------- */
+let pointerId=null, held=false;   // held: a finger is down, also before play starts
+cv.addEventListener('pointerdown',e=>{
+  if(pointerId!==null)return;
+  pointerId=e.pointerId;try{cv.setPointerCapture(e.pointerId);}catch(_){}
+  held=true;
+  if(state==='play')pressDown();   // a finger that lands during the countdown pours as soon as play starts
+});
+function up(e) { if(e.pointerId!==pointerId)return;pointerId=null;held=false;if(state==='play')pressUp(); }
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+$('go').addEventListener('click',start);
+$('again').addEventListener('click',start);
+
+/* ---------- art ---------- */
+function txt(c,str,x,y,size,fill,o={}) {
+  c.save();c.translate(x,y);if(o.rot)c.rotate(o.rot);
+  const font=o.font||DISPLAY;c.font=font.replace('X',size+'px');c.textAlign=o.align||'center';c.textBaseline='middle';c.lineJoin='round';
+  if(o.maxW){const w=c.measureText(str).width;if(w>o.maxW){size*=o.maxW/w;c.font=font.replace('X',size+'px');}}
+  if(o.stroke!==null){c.lineWidth=size*(o.sw??.18);c.strokeStyle=o.stroke||INK;c.strokeText(str,0,0);}
+  c.fillStyle=fill;c.fillText(str,0,0);c.restore();
+}
+const plain=(c,str,x,y,size,fill,o={})=>txt(c,str,x,y,size,fill,{font:ROUND,stroke:null,...o});
+function rr(c,x,y,w,h,r) { c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath(); }
+function ell(c,x,y,rx,ry,fill,lw=3,stroke=INK) { c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,Math.PI*2);if(fill){c.fillStyle=fill;c.fill();}if(lw){c.lineWidth=lw;c.strokeStyle=stroke;c.stroke();} }
+const easeOut=k=>1-(1-clamp(k,0,1))**3;
+// A speech bubble: the rounded box and its tail are one closed path, filled and stroked once. The tail leaves the
+// left side at ty and points to (px,py).
+function bubble(c,x,y,w,h,px,py,lines,size) {
+  const r=Math.min(16,h/2), ty=clamp(py,y+r+9,y+h-r-9);
+  c.beginPath();
+  c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.arcTo(x+w,y,x+w,y+r,r);c.lineTo(x+w,y+h-r);c.arcTo(x+w,y+h,x+w-r,y+h,r);
+  c.lineTo(x+r,y+h);c.arcTo(x,y+h,x,y+h-r,r);
+  c.lineTo(x,ty+8);c.lineTo(px,py);c.lineTo(x,ty-8);
+  c.lineTo(x,y+r);c.arcTo(x,y,x+r,y,r);c.closePath();
+  c.fillStyle='#fff';c.fill();c.lineJoin='round';c.lineWidth=3;c.strokeStyle=INK;c.stroke();
+  lines.forEach((l,i)=>plain(c,l,x+w/2,y+h/2+(i-(lines.length-1)/2)*(size*1.25)+1,size,INK,{maxW:w-18}));
+}
+function drawBubble(c,text,k=1) {
+  const lines=text.split('|'), size=21;
+  c.font=ROUND.replace('X',size+'px');
+  const w=clamp(Math.max(...lines.map(l=>c.measureText(l).width))+30,96,196), h=lines.length*size*1.25+22;
+  c.save();c.translate(180,196);c.scale(k,k);c.translate(-180,-196);
+  bubble(c,196,166-h/2,w,h,170,206,lines,size);
+  c.restore();
+}
+// The izakaya: wall, menu strips, a lantern, the table.
+function drawPlace(c,t,bare) {
+  // Wide fills, so the room reaches the screen's sides however small the stage is drawn.
+  c.fillStyle='#e9c98f';c.fillRect(-2000,0,4400,470);
+  c.fillStyle='#d9b578';for(let x=-40-58*35;x<2400;x+=58)c.fillRect(x,0,5,470);
+  if(!bare){
+  // Menu strips.
+  [['枝豆',250],['唐揚げ',292],['冷奴',334]].forEach(([s,x],i)=>{
+    c.save();c.translate(x,34);c.rotate((i-1)*.02);rr(c,-17,0,34,[62,82,62][i],3);c.fillStyle='#fffaf0';c.fill();c.lineWidth=2.5;c.strokeStyle=INK;c.stroke();
+    [...s].forEach((ch,j)=>plain(c,ch,0,16+j*20,16,INK));c.restore();
+  });
+  // Lantern.
+  c.strokeStyle=INK;c.lineWidth=3;c.beginPath();c.moveTo(40,0);c.lineTo(40,34);c.stroke();
+  ell(c,40,66,24,32,'#e8483d',3);rr(c,26,30,28,8,2);c.fillStyle=INK;c.fill();rr(c,26,94,28,8,2);c.fill();
+  c.strokeStyle='rgba(42,33,64,.35)';c.lineWidth=2;for(const dx of [-12,0,12]){c.beginPath();c.ellipse(40,66,Math.abs(dx)+.1,32,0,-Math.PI/2,Math.PI/2,dx<0);c.stroke();}
+  }
+  // Table.
+  c.fillStyle='#b9793f';c.fillRect(-2000,470,4400,1000);c.fillStyle='#a3682f';for(let y=500;y<1460;y+=46)c.fillRect(-2000,y,4400,4);   // the table runs on under the UI
+  c.fillStyle=INK;c.fillRect(-2000,467,4400,5);
+}
+// Where he holds the glass: it turns about this point. Glass points on the stage at a tilt of deg.
+const PX=208, PY=424, TABLE_Y=548, RAD=Math.PI/180;
+const onStage=(p,deg)=>{const r=rot(p,deg*RAD);return [PX+r[0],PY+r[1]];};
+const lipOf=deg=>onStage(GL[1],deg);                       // the lower lip, where it runs over
+const rimMid=deg=>onStage([0,-150],deg);
+const handOf=deg=>onStage([52,8],deg);
+// His seat: in the rare round he leans about it, to the right, head over the glass.
+const SEAT=[112,470], HEAD=[112,196], HEAD_R=56;
+const leaned=(p,lean)=>{const r=rot([p[0]-SEAT[0],p[1]-SEAT[1]],lean*RAD);return [SEAT[0]+r[0],SEAT[1]+r[1]];};
+// 泡田部長 behind the table, holding out his glass. m is the face he makes; wet 0..1 soaks his sleeve; deg is the
+// glass's tilt (his hand follows it); lean tips him over; hair is the foam on his head, in ml.
+function drawBoss(c,t,m,wet,deg=0,lean=0,hair=0) {
+  const sh=m==='angry'||m==='shock'?Math.sin(t*46)*2:0, X=112+sh, Y=196, R=HEAD_R;
+  c.lineJoin='round';c.lineCap='round';
+  const tipOver=()=>{c.save();c.translate(SEAT[0],SEAT[1]);c.rotate(lean*RAD);c.translate(-SEAT[0],-SEAT[1]);};
+  // Jacket, shirt, tie.
+  tipOver();
+  c.beginPath();c.moveTo(14,470);c.lineTo(22,300);c.quadraticCurveTo(40,256,X,252);c.quadraticCurveTo(190,258,206,306);c.lineTo(214,470);c.closePath();
+  c.fillStyle='#39456e';c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
+  c.beginPath();c.moveTo(X-22,254);c.lineTo(X,330);c.lineTo(X+22,254);c.closePath();c.fillStyle='#fff';c.fill();c.lineWidth=3;c.stroke();
+  c.beginPath();c.moveTo(X-6,268);c.lineTo(X+7,268);c.lineTo(X+12,322);c.lineTo(X+2,336);c.lineTo(X-8,322);c.closePath();c.fillStyle=RED;c.fill();c.stroke();
+  c.restore();
+  // The arm that holds the glass, on his left (screen right): the upper arm down his side, the forearm out to his
+  // hand on the glass, wherever the tilt has taken it; seen through the glass.
+  const s0=leaned([192,298],lean), el=leaned([223,384],lean*.5), h=handOf(deg);
+  const arm=new Path2D(`M${s0[0]} ${s0[1]}Q${el[0]-1} ${el[1]-54} ${el[0]} ${el[1]}Q${(el[0]+h[0])/2-10} ${(el[1]+h[1])/2+14} ${h[0]} ${h[1]}`);
+  for(const [lw,col] of [[46,INK],[39,'#39456e']]){c.lineWidth=lw;c.strokeStyle=col;c.stroke(arm);}
+  if(wet>0){c.globalAlpha=Math.min(.6,wet);c.lineWidth=36;c.strokeStyle='#1f2747';c.stroke(new Path2D(`M${el[0]} ${el[1]}Q${(el[0]+h[0])/2-10} ${(el[1]+h[1])/2+14} ${h[0]} ${h[1]}`));c.globalAlpha=1;}
+  // Head.
+  tipOver();
+  const face=m==='angry'?'#ee8f78':'#f4b596';
+  ell(c,X-R+2,Y+4,9,13,face,3);ell(c,X+R-2,Y+4,9,13,face,3);
+  ell(c,X,Y,R,R*1.04,face,3.5);
+  c.strokeStyle='#8d8a96';c.lineWidth=7;for(const s of [-1,1]){c.beginPath();c.arc(X+s*(R-7),Y-12,17,s<0?.85*Math.PI:-.5*Math.PI,s<0?1.5*Math.PI:.15*Math.PI);c.stroke();}
+  c.lineWidth=3;c.beginPath();c.moveTo(X-30,Y-R+8);c.quadraticCurveTo(X,Y-R-8,X+34,Y-R+10);c.stroke();
+  // The foam on his head: puffs along the top, one outline round them all.
+  if(hair>0){
+    const n=clamp(Math.ceil(hair/11),1,17), puffs=[];
+    for(let i=0;i<n;i++){const a=(-90+(i%2?1:-1)*Math.ceil(i/2)*10)*RAD, d=R+1+(i*7%3)*4, r=12+(i*5%4)*2+Math.min(6,hair/40);puffs.push([X+Math.cos(a)*d,Y+Math.sin(a)*d*1.02,r]);}
+    c.fillStyle=INK;for(const [x,y,r] of puffs){c.beginPath();c.arc(x,y,r+3,0,Math.PI*2);c.fill();}
+    c.fillStyle=FOAM;for(const [x,y,r] of puffs){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();}
+    c.fillStyle='#fff';for(const [x,y,r] of puffs){c.beginPath();c.arc(x-r*.3,y-r*.3,r*.3,0,Math.PI*2);c.fill();}
+  }
+  c.globalAlpha=.55;ell(c,X-R*.6,Y+R*.3,11,7,'#ff6b6b',0);ell(c,X+R*.6,Y+R*.3,11,7,'#ff6b6b',0);c.globalAlpha=1;
+  // Glasses, eyes, brows.
+  const ex=R*.42, ey=Y-R*.1;
+  c.strokeStyle=INK;c.lineWidth=3;
+  for(const s of [-1,1]){rr(c,X+s*ex-17,ey-13,34,26,8);c.fillStyle='rgba(255,255,255,.55)';c.fill();c.stroke();}
+  c.beginPath();c.moveTo(X-ex+17,ey);c.lineTo(X+ex-17,ey);c.stroke();
+  c.lineWidth=4;
+  for(const s of [-1,1]) {
+    const x=X+s*ex;
+    c.beginPath();
+    if(m==='glad'){c.arc(x,ey+4,8,1.15*Math.PI,1.85*Math.PI);c.stroke();}
+    else if(m==='shock'||m==='otto'){ell(c,x,ey,m==='shock'?6:5,m==='shock'?7:6,INK,0);if(m==='otto')ell(c,x+2,ey+3,2,2,'#fff',0);}
+    else if(m==='angry'){c.moveTo(x-s*8,ey-5);c.lineTo(x+s*7,ey+1);c.stroke();ell(c,x,ey+3,3.6,3.6,INK,0);}
+    else if(m==='bored'||m==='sad'){c.moveTo(x-8,ey-1);c.lineTo(x+8,ey-1);c.stroke();ell(c,x,ey+4,3.2,3.2,INK,0);}
+    else{ell(c,x,ey,4.4,5,INK,0);}
+    const w=m==='worry'||m==='sad'||m==='shock', a=m==='angry';
+    c.lineWidth=5;c.strokeStyle='#6d6a78';c.beginPath();c.moveTo(x-s*13,ey-22+(w?-6:a?6:0));c.lineTo(x+s*13,ey-22+(w?3:a?-5:0));c.stroke();c.strokeStyle=INK;c.lineWidth=4;
+  }
+  // Moustache and mouth.
+  const my=Y+R*.52;
+  c.fillStyle='#6d6a78';c.beginPath();c.ellipse(X-10,my-13,12,5,-.25,0,Math.PI*2);c.ellipse(X+10,my-13,12,5,.25,0,Math.PI*2);c.fill();
+  c.lineWidth=3.5;c.strokeStyle=INK;
+  if(m==='angry'||m==='shock'){c.beginPath();c.ellipse(X,my+4,m==='angry'?17:11,m==='angry'?14:12,0,0,Math.PI*2);c.fillStyle='#7a2430';c.fill();c.stroke();if(m==='angry'){c.fillStyle='#fff';c.fillRect(X-10,my-8,20,5);}}
+  else if(m==='otto'){ell(c,X,my+3,7,8,'#7a2430',3.5);}
+  else if(m==='glad'){c.beginPath();c.arc(X,my-4,14,.1*Math.PI,.9*Math.PI);c.closePath();c.fillStyle='#7a2430';c.fill();c.stroke();}
+  else if(m==='worry'){c.beginPath();c.moveTo(X-12,my+3);c.quadraticCurveTo(X-6,my-3,X,my+3);c.quadraticCurveTo(X+6,my+9,X+12,my+3);c.stroke();}
+  else if(m==='sad'||m==='bored'){c.beginPath();c.moveTo(X-11,my+6);c.quadraticCurveTo(X,my-1,X+11,my+6);c.stroke();}
+  else{c.beginPath();c.arc(X,my-3,11,.15*Math.PI,.85*Math.PI);c.stroke();}
+  if(m==='shock'||m==='worry'){ell(c,X+R*.8,Y-R*.5,5,8,'#8fd3ff',2.5);}
+  if(m==='sad'){const k=(t*1.2)%1;ell(c,X-ex-4,ey+18+k*14,3.5,5.5,'#8fd3ff',2);}
+  if(m==='angry'){c.save();c.translate(X+R*.62,Y-R*.78);c.lineCap='round';for(const [lw,col] of [[6,'#fff'],[3,RED]]){c.lineWidth=lw;c.strokeStyle=col;for(let i=0;i<4;i++){c.rotate(Math.PI/2);c.beginPath();c.arc(8,8,5.5,Math.PI,1.5*Math.PI);c.stroke();}}c.restore();}
+  c.restore();
+}
+// The glass, drawn about the pivot. The liquid keeps a level surface whatever the tilt.
+const GLASS=new Path2D('M-62 -150L-50 56Q-48 66 -36 66L36 66Q48 66 50 56L62 -150Z');
+// The level (stage y) under which a share (0..1) of the glass's inside lies, at that tilt.
+function surfaceY(q,share) {
+  let lo=Math.min(...q.map(p=>p[1])), hi=Math.max(...q.map(p=>p[1]));
+  for(let i=0;i<18;i++){const mid=(lo+hi)/2;if(polyArea(under(q,mid))>share*GL_AREA)lo=mid;else hi=mid;}
+  return (lo+hi)/2;
+}
+function drawGlass(c,t,deg,b,f,sp,px=puddleX,running=false) {
+  const q=glassAt(deg).map(p=>[PX+p[0],PY+p[1]]), lim=capOf(deg)*100;
+  // Only what fits is drawn.
+  if(b+f>lim){const ex=b+f-lim, df=Math.min(f,ex);f-=df;b=Math.max(0,b-(ex-df));}
+  const lv=b+f, lip=lipOf(deg);
+  // The puddle on the table, and what runs over the lip.
+  if(sp>0){
+    const k=Math.min(1,sp/400);
+    ell(c,px,TABLE_Y,54+96*k,10+14*k,AMBER,3);c.globalAlpha=.8;ell(c,px-16*k,TABLE_Y-3,30+60*k,5+8*k,FOAM,0);c.globalAlpha=1;
+  }
+  if(running&&lip[1]<TABLE_Y-6){
+    const x=lip[0]+(deg>3?3:0), w=9;
+    c.fillStyle=INK;c.fillRect(x-w/2-2.5,lip[1]-2,w+5,TABLE_Y-lip[1]);
+    c.fillStyle=AMBER;c.fillRect(x-w/2,lip[1]-2,w,TABLE_Y-lip[1]+2);
+    c.fillStyle=FOAM;c.fillRect(x-w/2+1,lip[1]-2,3,TABLE_Y-lip[1]+2);
+  }
+  c.save();
+  c.translate(PX,PY);c.rotate(deg*RAD);c.clip(GLASS);c.rotate(-deg*RAD);c.translate(-PX,-PY);
+  c.fillStyle='rgba(255,255,255,.28)';c.fillRect(0,150,420,480);
+  if(lv>.05){
+    const yb=surfaceY(q,b/100), yt=surfaceY(q,lv/100);
+    c.fillStyle=AMBER;c.fillRect(0,yb,420,700-yb);
+    c.fillStyle='#ffc552';c.fillRect(0,yb,420,12);
+    if(b>2){c.fillStyle='rgba(255,255,255,.75)';for(let i=0;i<9;i++){const u=(t*(.5+i*.07)+i*.37)%1, y=yb+10+(1-u)*90;c.fillRect(q[3][0]+14+i*13,y,3,3);}}
+    c.fillStyle=FOAM;c.fillRect(0,yt,420,yb-yt);
+    if(f>.5&&lv<lim-.2){for(let x=4;x<420;x+=17){c.beginPath();c.arc(x+6,yt+1,9,Math.PI,0);c.fill();}}
+    c.strokeStyle='rgba(42,33,64,.28)';c.lineWidth=2;c.beginPath();c.moveTo(0,yb);c.lineTo(420,yb);c.stroke();
+  }
+  c.restore();
+  c.save();c.translate(PX,PY);c.rotate(deg*RAD);
+  // Where the foam should start, marked on the glass.
+  c.save();c.clip(GLASS);c.setLineDash([7,6]);c.strokeStyle='rgba(42,33,64,.55)';c.lineWidth=2.5;c.beginPath();c.moveTo(-62,56-.7*206);c.lineTo(62,56-.7*206);c.stroke();c.setLineDash([]);c.restore();
+  if(deg<1&&lv>=99.9){c.beginPath();c.ellipse(0,-150,62,12+Math.min(10,sp/20),0,Math.PI,0);c.closePath();c.fillStyle=FOAM;c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();}
+  c.lineJoin='round';c.lineWidth=4;c.strokeStyle=INK;c.stroke(GLASS);
+  c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(-47,-128);c.lineTo(-40,20);c.stroke();
+  // His hand, in front: the back of the hand on the glass's right edge, the fingers round the front.
+  rr(c,35,-24,30,62,14);c.fillStyle=SKIN;c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();
+  [22,26,24,20].forEach((l,i)=>{rr(c,51-l,-23+i*14.5,l,16,8);c.fillStyle=SKIN;c.fill();c.stroke();});
+  c.restore();
+}
+// The bottle. Its mouth waits up to the right, and comes over the mouth of the glass to pour (as far as the glass can
+// be followed); in the rare round it comes over his head.
+const headAt=lean=>leaned(HEAD,lean);
+function pourSpot(deg,lean) {
+  const d=Math.min(deg,80), a=onStage(GL[0],d), b=onStage(GL[1],d);
+  let x=lerp(a[0],b[0],.6), y=lerp(a[1],b[1],.6)-20, ang=lerp(-.42,-1,d/80);
+  if(lean>0){const h=headAt(lean), k=clamp(lean/14,0,1);x=lerp(x,h[0]+8,k);y=lerp(y,h[1]-HEAD_R-46,k);ang=lerp(ang,-.7,k);}
+  return {x,y,ang};
+}
+const streamX=()=>pourSpot(S.th,S.lean).x;
+function drawBottle(c,k,deg,lean) {
+  const p=pourSpot(deg,lean), tx=lerp(304,p.x,k), ty=lerp(238,p.y,k), a=lerp(.36,p.ang,k);
+  c.save();c.translate(tx,ty);c.rotate(a);
+  c.beginPath();c.moveTo(0,-9);c.lineTo(66,-10);c.quadraticCurveTo(96,-12,108,-28);c.lineTo(214,-28);c.quadraticCurveTo(224,-28,224,-18);c.lineTo(224,18);c.quadraticCurveTo(224,28,214,28);c.lineTo(108,28);c.quadraticCurveTo(96,12,66,10);c.lineTo(0,9);c.closePath();
+  c.fillStyle='#8a5320';c.fill();c.lineJoin='round';c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
+  c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(14,-4);c.lineTo(62,-5);c.moveTo(116,-19);c.lineTo(206,-19);c.stroke();
+  rr(c,128,-22,62,44,5);c.fillStyle='#fffaf0';c.fill();c.lineWidth=2.5;c.strokeStyle=INK;c.stroke();
+  txt(c,'生',159,1,26,RED,{stroke:null});
+  rr(c,-2,-11,10,22,3);c.fillStyle='#d9b24a';c.fill();c.lineWidth=2.5;c.stroke();
+  c.restore();
+}
+// Where the stream from (x,y0) ends: inside the glass (on the beer or on the glass's side), on the outside of a
+// glass that is turned away, on his head, or on the table.
+function streamEnd(x,y0,deg,lean) {
+  if(lean>14){const h=headAt(lean), dx=x-h[0];if(Math.abs(dx)<HEAD_R)return {y:h[1]-Math.sqrt(HEAD_R*HEAD_R-dx*dx)*1.04-Math.min(14,S.head/20),on:'head'};}
+  const q=glassAt(deg).map(p=>[PX+p[0],PY+p[1]]), hits=[];
+  for(let i=0;i<4;i++){const p=q[i],n=q[(i+1)%4];if((p[0]-x)*(n[0]-x)<0){const y=p[1]+(n[1]-p[1])*(x-p[0])/(n[0]-p[0]);if(y>y0)hits.push([y,i]);}}
+  hits.sort((a,b)=>a[0]-b[0]);
+  if(!hits.length)return {y:TABLE_Y,on:'table'};
+  if(hits[0][1]!==0)return {y:hits[0][0],on:'out'};
+  const lv=Math.min(level(),capOf(deg)*100), wall=hits[1]?hits[1][0]:TABLE_Y;
+  return {y:lv>.05?Math.min(wall,surfaceY(q,lv/100)):wall,on:'glass'};
+}
+function drawRoom(c,w,h) {
+  c.fillStyle='#f3d9a4';c.fillRect(0,0,w,h);
+}
+// The live numbers, on the table to the left: his tilt, and the ratio.
+function drawReadout(c) {
+  const lv=level(), deg=Math.round(S.th), over=T-lastOut<.3||S.th>=ENTER_MAX, good=S.th>=FOAM_TH&&!over;
+  plain(c,'グラスの傾き',88,488,15,INK,{stroke:'#fff',sw:.35,font:ROUND});
+  txt(c,deg+'°',88,520,38,over?RED:good?GREEN:INK,{stroke:'#fff',sw:.24});
+  plain(c,'ビール：泡',88,553,14,INK,{stroke:'#fff',sw:.35,font:ROUND});
+  const fp=foamPct(), ok=lv>0&&fp>=22&&fp<=38;
+  txt(c,lv<=0?'−：−':ratioText(S.beer,S.foam),88,577,23,lv<=0?INK:ok?GREEN:RED,{stroke:'#fff',sw:.26,maxW:120});
+  rr(c,42,594,92,24,12);c.fillStyle=GOLD;c.fill();c.lineWidth=2.5;c.strokeStyle=INK;c.stroke();
+  plain(c,'めざせ 7：3',88,607,13,INK);
+}
+function drawScene(c,t) {
+  const home=state==='home';
+  const m=home?'glad':state==='intro'||state==='count'?'calm':mood;
+  // On the title screen he shows off his tilt, and the picture stops where the panel starts.
+  const deg=home?40+7*Math.sin(t*2.2):S.th;
+  c.save();if(home){c.beginPath();c.rect(-2000,0,4400,524);c.clip();}
+  drawPlace(c,t,home);   // the title sits where the menu hangs
+  drawBoss(c,t,m,S.spill/200,deg,S.lean,S.head);
+  // The stream, from the bottle's mouth to where it lands.
+  const spot=pourSpot(S.th,S.lean);
+  let land=null;
+  if(flowNow&&flowNow.flow>0&&tip>.6){
+    land=streamEnd(spot.x,spot.y+2,S.th,S.lean);
+    const w=8;
+    c.fillStyle=INK;c.fillRect(spot.x-w/2-2.5,spot.y+2,w+5,land.y-spot.y);
+    c.fillStyle=AMBER;c.fillRect(spot.x-w/2,spot.y+2,w,land.y-spot.y+3);
+    c.fillStyle='#ffd27a';c.fillRect(spot.x-w/2+1,spot.y+2,2.5,land.y-spot.y+3);
+  }
+  drawGlass(c,t,deg,S.beer,S.foam,S.spill,puddleX,state==='play'&&T-lastOut<.12&&!(flowNow&&flowNow.where==='out'));
+  if(land&&land.on!=='glass'){ell(c,spot.x,land.y,11,5,FOAM,2.5);}
+  const sy=land?land.y:spot.y+60;
+  for(const s of splash){const u=(T-s.t0)/.5;c.globalAlpha=1-u;ell(c,spot.x+s.dx,sy-u*18,s.r,s.r,FOAM,2);c.globalAlpha=1;}
+  drawBottle(c,tip,S.th,S.lean);
+  c.restore();
+  if(home)drawBubble(c,LINE.b_tilt0.text,1);
+  else if(bub)drawBubble(c,bub.text,.7+.3*easeOut((T-bub.t0)/.12));
+  for(const p of pops){const u=(T-p.t0)/p.s;c.globalAlpha=clamp((1-u)*3,0,1);txt(c,p.text,clamp(p.x,70,330),p.y-u*26,22,p.col,{stroke:'#fff',sw:.3});c.globalAlpha=1;}
+  if(state==='play'||state==='count'||state==='reveal'||state==='done') {
+    const left=Math.max(0,PLAY_S-playT);
+    if(state!=='done'||oy+8*scale>=0){   // the result view can start below the bar: then it is left out, not cut
+      rr(c,16,10,368,16,8);c.fillStyle='#fff';c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();
+      if(left>0){rr(c,19,13,Math.max(10,362*left/PLAY_S),10,5);c.fillStyle=left<1.5?RED:GOLD;c.fill();}
+    }
+    if(state==='play'||state==='count')drawReadout(c);
+  }
+  if(state==='count'&&countN)txt(c,String(countN),110,400,150,'#fff',{sw:.12});
+  if(state==='play'&&!S.ever&&playT<2.5){
+    txt(c,'押しているあいだ、注ぐ',262,628,22,'#fff',{sw:.24,maxW:260});txt(c,'注ぐほど、部長が傾ける！',262,658,21,GOLD,{sw:.26,maxW:260});
+  }
+  if(res&&res.shown) {
+    // The score plate.
+    const e=ENDINGS[res.end], k=easeOut((T-res.shown-.5)/.3);
+    if(k>0){
+      c.save();c.translate(200,620);c.scale(.6+.4*k,.6+.4*k);c.globalAlpha=k;
+      rr(c,-186,-54,372,108,16);c.fillStyle=CREAM;c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
+      txt(c,e.title,0,-27,28,e.good||res.end==='fusa'?GREEN:RED,{stroke:null,maxW:340});
+      drawStats(c,0,10,1);
+      plain(c,res.end==='fusa'?'16回に1回のレア！':isBest?'自己ベスト！':best!==null?`ベスト ${best}点`:'こぼさずに注ぐと記録が残る',0,39,13,isBest||res.end==='fusa'?RED:GREY,{maxW:350});
+      c.restore();
+    }
+  }
+}
+// The round's numbers on one line: the points (or what was spilled), then the ratio and how full, or how far he tilted.
+function drawStats(c,x,y,k) {
+  const wOf=(str,font,size)=>{c.font=font.replace('X',size+'px');return c.measureText(str).width;};
+  if(res.end==='kara'){plain(c,'一滴も注がなかった',x,y+1*k,17*k,INK);return;}
+  const sp=res.spill>0, hd=res.end==='fusa', a=hd?['頭に注いだ',String(res.head),'ml']:sp?['こぼれた',String(res.spill),'ml']:['点数',String(res.points),'点'];
+  plain(c,a[0],x-172*k,y+1*k,14*k,INK,{align:'left'});
+  const lx=wOf(a[0],ROUND,14*k)+5*k;
+  txt(c,a[1],x-172*k+lx,y,25*k,hd||(!sp&&ENDINGS[res.end].good)?GREEN:RED,{stroke:null,align:'left'});
+  plain(c,a[2],x-172*k+lx+wOf(a[1],DISPLAY,25*k)+3*k,y+2*k,14*k,INK,{align:'left'});
+  plain(c,hd?'グラスじゃなく、部長が傾いた':sp?`最大の傾き ${res.maxT}°`:`ビール${res.ratio.replace('：','：泡')}　量${res.level}%`,x+172*k,y+2*k,13*k,INK,{align:'right',maxW:hd?170*k:400});
+}
+function frame(now) {
+  const t=now/1000, dt=Math.min(.05,frame.last?t-frame.last:0);frame.last=t;
+  if(!document.hidden){T+=dt;update(dt);}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  drawRoom(ctx,innerWidth,innerHeight);
+  ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*ox,dpr*oy);
+  drawScene(ctx,T);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- share picture ---------- */
+// 1200x675. 'result': the glass as the round left it, his verdict and the numbers. 'card': the link preview of an
+// ending (cardEnd) or, with none, of the game. 'thumb': the game's thumbnail.
+// What an ending's card shows: beer, foam, spilled ml, the glass's tilt, foam on his head (ml).
+const CARD_FILL={ougon:[70,30,0,0,0],futsu:[58,20,0,0,0],awa:[30,62,0,0,0],nuke:[68,6,0,0,0],kechi:[20,5,0,0,0],sugi:[44,0,70,60,0],kouzui:[0,0,330,97,0],sakasa:[0,0,420,165,0],kara:[0,0,0,0,0],fusa:[4,10,0,0,190]};
+async function drawShareImage(what,cardEnd) {
+  const all='部長、傾けすぎ！'+T_GOLD+T_ASK+T_LEAD+'0123456789.：°'+'点量%mlこぼれた最大の傾き頭に注いだ'+Object.values(ENDINGS).map(e=>e.title).join('')+'生';
+  await document.fonts?.load('60px "Dela Gothic One"',all);
+  await document.fonts?.load('800 30px "M PLUS Rounded 1c"',all+SAY.map(l=>l.text).join('')+T_HELP+T_OVER+'一滴も注がなかったグラスじゃなく、部長が傾いた');
+  const c=document.createElement('canvas');c.width=1200;c.height=675;
+  const x=c.getContext('2d'), result=what==='result', id=result?res.end:cardEnd, e=id?ENDINGS[id]:null;
+  x.fillStyle='#f3d9a4';x.fillRect(0,0,1200,675);
+  x.fillStyle='#ecca8a';for(let j=0;j<1200;j+=64)x.fillRect(j,0,8,675);
+  // Him and the glass, on the left, in a frame. With no ending (the game's own card) he shows off his tilt.
+  const [fb,ff,fs,fd,fh]=result?[S.beer,S.foam,S.spill,res.end==='sakasa'?165:0,S.head]:e?CARD_FILL[id]:[0,0,0,46,0];
+  rr(x,36,36,420,603,28);x.fillStyle='#e9c98f';x.fill();
+  x.save();rr(x,36,36,420,603,28);x.clip();x.translate(36-20*1.22,36-96*1.22);x.scale(1.22,1.22);
+  drawPlace(x,.4,true);drawBoss(x,.4,e?e.mood:'glad',fs/200,fd,0,fh);drawGlass(x,.4,fd,fb,ff,fs,fd>3?clamp(lipOf(fd)[0],170,300):208);   // bare: the menu strips and the bottle would only peek in as stubs at the frame's edge
+  x.restore();
+  rr(x,36,36,420,603,28);x.lineWidth=6;x.strokeStyle=INK;x.stroke();
+  // Title, top right.
+  txt(x,'部長、',490,76,56,INK,{align:'left',stroke:'#fff',sw:.22});txt(x,'傾けすぎ！',672,68,84,RED,{align:'left',sw:.12,maxW:480});
+  // What he says: the box and its tail are one path.
+  const line=(e?LINE[id].text:LINE.b_tilt0.text).split('|');
+  const bx=520,by=132,bw=644,bh=132,r=30;
+  x.beginPath();
+  x.moveTo(bx+r,by);x.lineTo(bx+bw-r,by);x.arcTo(bx+bw,by,bx+bw,by+r,r);x.lineTo(bx+bw,by+bh-r);x.arcTo(bx+bw,by+bh,bx+bw-r,by+bh,r);
+  x.lineTo(bx+r,by+bh);x.arcTo(bx,by+bh,bx,by+bh-r,r);x.lineTo(bx,by+86);x.lineTo(232,by+56);x.lineTo(bx,by+50);x.lineTo(bx,by+r);x.arcTo(bx,by,bx+r,by,r);x.closePath();
+  x.fillStyle='#fff';x.fill();x.lineJoin='round';x.lineWidth=5;x.strokeStyle=INK;x.stroke();
+  line.forEach((l,i)=>txt(x,l,bx+bw/2,by+bh/2+(i-(line.length-1)/2)*50+2,line.length>1?40:48,INK,{font:ROUND,stroke:null,maxW:590}));
+  // The score plate.
+  rr(x,490,292,674,260,24);x.fillStyle=CREAM;x.fill();x.lineWidth=5;x.strokeStyle=INK;x.stroke();
+  if(result) {
+    txt(x,e.title,827,358,70,e.good||id==='fusa'?GREEN:RED,{stroke:INK,sw:.1,maxW:620});
+    drawStats(x,827,462,1.78);
+    txt(x,T_GOLD,827,520,24,GREY,{font:ROUND,stroke:null});
+  } else {
+    if(e)txt(x,e.title,827,366,70,e.good||id==='fusa'?GREEN:RED,{stroke:INK,sw:.1,maxW:620});
+    else txt(x,T_GOLD,827,356,50,RED,{stroke:INK,sw:.1,maxW:620});
+    txt(x,T_HELP,827,e?452:446,34,INK,{font:ROUND,stroke:null,maxW:620});
+    txt(x,T_OVER,827,e?504:498,34,INK,{font:ROUND,stroke:null,maxW:620});
+  }
+  txt(x,what==='thumb'?T_LEAD:T_ASK,827,606,44,'#fff',{sw:.22,maxW:660});
+  return new Promise(res2=>c.toBlob(res2,'image/png'));
+}
+async function prepareShare(g) {
+  try {
+    const blob=await drawShareImage('result');
+    if(g!==generation||!blob)return;
+    shareFile=new File([blob],'buchou-katamukesugi.png',{type:'image/png'});
+    // Phones that can share files: the picture is the main way to post, so its button leads.
+    const sheet=canShareFile();
+    $('save').textContent=sheet?'画像でシェア':'画像を保存';
+    $('save').className=sheet?'':'alt';
+    $('save').style.display=TOUCH?'inline-flex':'none';
+    resize();
+  } catch(err) { console.warn('share image',err); }
+}
+const canShareFile=()=>!!(TOUCH&&shareFile&&navigator.canShare&&navigator.share&&navigator.canShare({files:[shareFile]}));
+function download() {
+  const a=document.createElement('a'), url=URL.createObjectURL(shareFile);
+  a.href=url;a.download=shareFile.name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+function note(text) { const el=$('tip');el.textContent=text;el.style.display='block';resize(); }
+// On PC the picture goes to the clipboard first (⌘V / Ctrl+V into the post), falling back to a download;
+// X opens after the copy, while the page still has focus.
+if(!TOUCH)$('share').innerHTML='Xでポスト<small>画像もコピー</small>';
+$('share').addEventListener('click',async e=>{
+  if(TOUCH||!shareFile)return;
+  e.preventDefault();
+  const href=$('share').href, paste=/Mac/.test(navigator.platform)?'⌘V':'Ctrl+V';
+  try {
+    await navigator.clipboard.write([new ClipboardItem({'image/png':shareFile})]);
+    note(`リンクにカードが付きます。自分の結果の画像も付けるなら ${paste}`);
+  } catch(err) { console.warn('clipboard',err);download();note('画像を保存しました。投稿に添付してください'); }
+  window.open(href,'_blank','noopener');
+});
+$('save').addEventListener('click',e=>{
+  e.currentTarget.blur();
+  if(!shareFile)return;
+  if(!canShareFile())return download();
+  navigator.share({files:[shareFile],text:shareText,url:URL_PUBLIC}).catch(err=>{
+    if(err.name!=='AbortError'){console.warn('share',err);download();}   // AbortError: the sheet was closed
+  });
+});
+function showPicture(blob) {
+  const i=new Image();i.id='preview';i.src=URL.createObjectURL(blob);
+  i.style.cssText='position:fixed;left:0;top:0;width:1200px;height:675px;z-index:99';document.body.append(i);
+}
+/* ---------- boot ---------- */
+// ?card draws the thumbnail, ?card=card the link preview (&end=<ending id>: that ending's card), ?card=<ending id> a
+// sample of that ending's result picture. ?fusa forces the rare round (?fusa=0 rules it out), ?zest=1 fixes how eager
+// he is, ?mute=1 silences everything.
+setState('home');
+requestAnimationFrame(frame);
+// The autopilot, for tests, cards and the promo recorder: a list of [second, hold].
+function autopilot() {
+  if(!plan)plan=auto.map(a=>({at:a[0],h:a[1],st:0}));
+  for(const a of plan) {
+    if(a.st===0&&playT>=a.at){a.st=1;pressDown();}
+    if(a.st===1&&playT>=a.at+a.h){a.st=2;pressUp();}
+  }
+}
+const SAMPLE={
+  ougon:[[.1,1.25],[1.75,.42],[2.55,.36],[3.35,.25],[4.5,.1],[4.8,.1],[5.1,.1]],
+  futsu:[[.1,1.2],[1.7,.45],[2.5,.3],[4.2,.1]],
+  awa:Array.from({length:14},(_,i)=>[.1+i*.3,.12]),
+  nuke:[[.1,1.22],[1.7,.42],[2.5,.3]],
+  kechi:[[.5,.7]],
+  sugi:[[.2,1.45]],
+  kouzui:[[.2,1.7],[2.6,1.5]],
+  sakasa:[[.1,5.8]],
+  kara:[],
+  fusa:[[.3,2.4],[3.2,1.6]],
+};
+// Plays a whole round at once, without sound.
+function simulate(id,p) {
+  generation++;timers=[];reset(id==='fusa',1);auto=p||SAMPLE[id];plan=null;state='play';
+  while(playT<PLAY_S){playT+=1/60;T+=1/60;autopilot();modelStep(S,1/60);}
+  playT=PLAY_S;S.pouring=false;
+  const r=resultOf();
+  auto=null;plan=null;voiceQueue=[];stopVoices();
+  if(r.end==='sakasa')S.th=165;else S.th=0;
+  S.lean=0;
+  return r;
+}
+if(CARD_MODE) {
+  show('home',false);show('title',false);
+  const what=query.get('card')||'thumb';
+  if(ENDINGS[what]){const r=simulate(what);res={...r,t0:T,shown:T};pops=[];mood=ENDINGS[r.end].mood;state='done';}
+  const cardEnd=what==='card'&&ENDINGS[query.get('end')]?query.get('end'):null;
+  setTimeout(()=>drawShareImage(ENDINGS[what]?'result':what==='card'?'card':'thumb',cardEnd).then(showPicture),300);
+}
+// Where the bubble's tail meets its box, in screen pixels (for the tail-joint check).
+window.__bubbleAt=()=>bub||state==='home'?{x:ox+190*scale,y:oy+184*scale}:null;
+// For tests and the promo recorder.
+window.__game={set auto(a){auto=a;plan=null;},get state(){return state;},get res(){return res;},get end(){return res?res.end:null;},get playT(){return playT;},get level(){return level();},get tilt(){return S.th;},get round(){return S;},simulate,toScreen:(x,y)=>({x:ox+x*scale,y:oy+y*scale})};
+</script>
+</body>
+</html>
