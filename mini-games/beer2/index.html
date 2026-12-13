@@ -53,6 +53,18 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:4px solid var(--
 #save{display:none}
 #tip{display:none;margin:6px 0 0;padding:6px;font-size:13px;font-weight:800;line-height:1.4;background:var(--ink);color:#fff;border-radius:10px}
 #result .credit{margin-top:6px;font-size:11px}
+/* Korean (?hl=ko): the web fonts have no Hangul, so Hangul falls back to a heavy local system face. */
+@font-face{font-family:"KoDisplay";src:local("AppleSDGothicNeo-Heavy"),local("Apple SD Gothic Neo Heavy"),local("AppleSDGothicNeo-ExtraBold"),local("Malgun Gothic Bold"),local("MalgunGothicBold"),local("NotoSansKR-Black"),local("Noto Sans KR Black"),local("NotoSansCJKkr-Black"),local("Noto Sans CJK KR Black");unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7FF}
+html:lang(ko) body,html:lang(ko) #title .eyebrow{font-family:"M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;word-break:keep-all}
+html:lang(ko) .t{font-family:"Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;word-spacing:.18em}
+/* English (?hl=en): Dela Gothic One's space is very narrow, and the outline closes it up. Korean and English titles go on two lines. */
+html:lang(en) .t{word-spacing:.18em}
+html:lang(ko) #title h1,html:lang(en) #title h1{line-height:1.02}
+html:lang(en) #home .lead{font-size:clamp(16px,4.7vw,19px)}
+html:lang(en) #home .lead span,html:lang(en) #home .sub span{display:block;text-wrap:balance}
+html:lang(ko) #home .sub,html:lang(en) #home .sub{text-wrap:balance}
+/* 「Share picture」 is wider than its Japanese, so the three buttons of the result row get a smaller size on narrow phones. */
+@media(max-width:380px){html:lang(en) .actions .btn,html:lang(en) .actions button{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -71,12 +83,44 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const show=(id,on)=>{$(id).hidden=!on;};
 const query=new URLSearchParams(location.search), CARD_MODE=query.has('card');
 const TOUCH=matchMedia('(pointer: coarse)').matches;
-const URL_PUBLIC='https://lys-games.github.io/mini-games/beer2/', URL_CARD=URL_PUBLIC+'card/';
-const HASHTAG='#部長傾けすぎ';
-const DISPLAY='X "Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
-const ROUND='800 X "M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
-const T_ASK='あなたは、うまく注げる？', T_LEAD='6秒で、うまく注げる？', T_GOLD='黄金比は ビール7：泡3';
-const T_HELP='注ぐほど、部長が傾けてくれる。', T_OVER='傾けすぎるくらいに。';
+
+/* ---------- language ---------- */
+// ?hl=ja, ?hl=ko or ?hl=en picks the language; otherwise the first device language the game has (navigator.languages,
+// then navigator.language), and Japanese when none matches. The voices stay the Japanese recordings in every
+// language; only the text changes.
+const HL=((L)=>{const q=query.get('hl');if(L.includes(q))return q;for(const n of [...(navigator.languages||[]),navigator.language||'']){const p=String(n).toLowerCase().split(/[-_]/)[0];if(L.includes(p))return p;}return 'ja';})(['ja','ko','en']);
+const KO=HL==='ko', EN=HL==='en';
+const LG=(ja,ko,en)=>KO?ko:EN?en:ja;
+// Dela Gothic One's space is very narrow and the outline closes it up, so Korean and English display text get a wider one.
+const SP=str=>KO||EN?String(str).replace(/ /g,' '):String(str);
+const URL_PUBLIC='https://lys-games.github.io/mini-games/beer2/', URL_CARD=URL_PUBLIC+'card/'+LG('','ko/','en/');
+const HASHTAG=LG('#部長傾けすぎ','#부장님너무기울이셨어요','#TheBossTiltsTooMuch');
+const DISPLAY=KO||EN?'X "Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'X "Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+const ROUND=KO||EN?'800 X "M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'800 X "M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+const TITLE=LG(['部長、','傾けすぎ！'],['부장님,','너무 기울이셨어요!'],['The Boss Tilts','Too Much!']);
+const T_ASK=LG('あなたは、うまく注げる？','잘 따를 수 있을까?','Can you pour it right?'), T_LEAD=LG('6秒で、うまく注げる？','6초 안에 잘 따를 수 있을까?','Can you pour it right in 6 seconds?');
+const T_GOLD=LG('黄金比は ビール7：泡3','황금비율은 맥주 7 : 거품 3','Golden ratio: 7 beer to 3 foam');
+const T_CUSTOM=LG(0,0,'At Japanese work drinking parties, you pour for your boss, and he tilts his glass to receive it.');
+const T_HELP=LG('注ぐほど、部長が傾けてくれる。','따를수록 부장님이 잔을 기울여 주신다.','The more you pour, the more he tilts.'), T_OVER=LG('傾けすぎるくらいに。','과할 정도로.','A bit too much.');
+// The ratio as the game writes it, beer then foam: 「ビール6.9：泡3.1」.
+const ratioWords=r=>LG(`ビール${r.replace('：','：泡')}`,`맥주 ${r.replace('：',' : 거품 ')}`,`${r.replace('：',' beer to ')} foam`);
+const ratioShow=r=>LG(r,r.replace('：',' : '),r.replace('：',' : '));
+if(KO||EN) {
+  document.documentElement.lang=HL;document.title=TITLE.join(' ');
+  document.querySelector('meta[name=description]').content=LG(0,'돕고 싶어 안달인 부장님 잔에 6초 안에 병맥주를 따르는 게임. 따를수록 부장님이 잔을 기울여 주신다. 과할 정도로. 황금비율은 맥주 7 : 거품 3. 잘 따를 수 있을까? 무료 미니게임.',
+    'At Japanese work drinking parties, you pour for your boss, and he tilts his glass to receive it. This boss really wants to help: the more you pour, the more he tilts. A bit too much. You have 6 seconds to pour him a bottle of beer, and the golden ratio is 7 beer to 3 foam. Can you pour it right? A free mini game.');
+  cv.setAttribute('aria-label',LG(0,'술집에서 잔을 내미는 부장님. 화면을 누르고 있는 동안 병맥주를 따르고, 따를수록 부장님이 잔을 기울인다.','At the izakaya, the boss holds out his glass. Hold the screen to pour him a bottle of beer; the more you pour, the more he tilts his glass.'));
+  const t=$('title');t.querySelector('.eyebrow').textContent=LG(0,'“잔 좀 기울여라!” 요청에 부응하여','');t.querySelector('h1').innerHTML=`${TITLE[0]}<br><span>${TITLE[1]}</span>`;
+  if(EN){t.querySelector('.eyebrow').hidden=true;$('home').querySelector('.lead').innerHTML=`<span>${T_CUSTOM}</span><span>${T_LEAD}</span>`;}
+  else $('home').querySelector('.lead').textContent=T_LEAD;
+  $('home').querySelector('.sub').innerHTML=LG(0,'누르고 있는 동안 따른다.<br>따를수록 부장님이 잔을 기울여 주신다.<br>…과할 정도로.','<span>Hold to pour.</span><span>The longer you pour, the more he tilts to help.</span><span>...A bit too much.</span>');
+  $('go').textContent=LG(0,'따라 드리겠습니다!','Allow me!');
+  $('result').setAttribute('aria-label',LG(0,'결과','Result'));
+  $('again').textContent=LG(0,'한 번 더','Play again');$('share').textContent=LG(0,'X에 올리기','Post on X');$('save').textContent=LG(0,'이미지 저장','Save picture');
+  const steam=`<a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=beer2_${HL}" target="_blank" rel="noopener">${LG(0,'『Gopher It』 Steam에서 판매 중','Gopher It, out now on Steam')}</a>`;
+  for(const el of document.querySelectorAll('.credit'))el.innerHTML=LG(0,'제작 ','Made by ')+steam;
+  for(const el of document.querySelectorAll('.voice-credit'))el.innerHTML=el.innerHTML.replace('音声',LG(0,'음성','Voices'));
+}
 const INK='#2a2140', RED='#e8483d', BLUE='#3b82d6', GOLD='#ffc83a', CREAM='#fffdf6', GREY='#7b7390', SKIN='#f2bf9a', GREEN='#2f9e56', AMBER='#f5a623', FOAM='#fff8e6';
 
 /* model:start */
@@ -183,6 +227,78 @@ const SAY = [
   {"id":"kara","text":"手伝う気|まんまんだったのに…","m":"low"},
   {"id":"fusa","text":"おお…|髪が生えた！","m":"glad"}
 ];
+// The same lines written in Korean, by id (?hl=ko). The voices stay the Japanese recordings; ja keeps the Japanese
+// text, whose length sets a line's time when its recording is not loaded.
+const SAY_KO={
+  t_intro:'부장님, 한 잔 따라 드리겠습니다!',
+  b_intro:'좋아, 나도|거들어 주지',
+  b_go0:'내가 기울여 주지',
+  b_go1:'사양 말게',
+  b_go2:'나한테 맡기게',
+  b_tilt0:'자, 이만큼 기울였네',
+  b_tilt1:'이렇게 하는 거지?',
+  b_more0:'더 기울여 줄까?',
+  b_more1:'얼마든지|거들어 주지!',
+  b_spill0:'넘친다, |넘쳐!',
+  b_spill1:'어어, |다 쏟아진다!',
+  b_saka0:'거꾸로 됐잖나!',
+  b_saka1:'다 쏟아졌네!',
+  b_awa0:'거품이 많잖나',
+  b_awa1:'거품, 거품!',
+  b_otto0:'어어어|어어…',
+  b_otto1:'어어, |그만하면 됐네',
+  b_lack0:'아끼지 말고 따르게',
+  b_lack1:'좀 더, |콸콸 따르게',
+  b_wait0:'…아직인가?',
+  b_head0:'앗, 차가워!',
+  b_head1:'거긴|잔이 아니잖나!',
+  ougon:'캬, 이 맛이지!|도와준 보람이 있구먼!',
+  futsu:'음, |그럭저럭이군',
+  awa:'거품밖에|없잖나!',
+  nuke:'거품이 없으니|허전하구먼…',
+  kechi:'…이게 다인가?',
+  sugi:'거들어|줬더니만!',
+  kouzui:'내 바지가|다 젖었어!',
+  sakasa:'…너무|기울였나?',
+  kara:'거들어 줄 생각에|들떠 있었는데…',
+  fusa:'오오…|머리가 났다!'
+};
+// The same lines written in English, by id (?hl=en).
+const SAY_EN={
+  t_intro:'Allow me, boss!',
+  b_intro:'Right, let me|give you a hand',
+  b_go0:'I\'ll tilt it',
+  b_go1:'Don\'t hold back',
+  b_go2:'Leave it to me',
+  b_tilt0:'There,|tilted!',
+  b_tilt1:'Like this,|right?',
+  b_more0:'More tilt?',
+  b_more1:'I can help|even more!',
+  b_spill0:'It\'s spilling,|it\'s spilling!',
+  b_spill1:'Whoa, it\'s|pouring out!',
+  b_saka0:'It\'s upside|down!',
+  b_saka1:'It all|came out!',
+  b_awa0:'That\'s a lot|of foam',
+  b_awa1:'Foam! Foam!',
+  b_otto0:'Whoa, whoa,|whoa...',
+  b_otto1:'Whoa, that\'s|enough',
+  b_lack0:'Don\'t be shy',
+  b_lack1:'Come on,|fill it up',
+  b_wait0:'...Any time|now?',
+  b_head0:'Ah, cold!',
+  b_head1:'That\'s not|the glass!',
+  ougon:'Ahh, perfect!|Glad I helped!',
+  futsu:'Mm.|Not bad.',
+  awa:'This is|all foam!',
+  nuke:'No head at all?|How sad...',
+  kechi:'...That\'s it?',
+  sugi:'And I was|only helping!',
+  kouzui:'My pants!|My poor pants!',
+  sakasa:'...Was that|too much tilt?',
+  kara:'I was all set|to help...',
+  fusa:'Ooh...|I\'ve got hair!'
+};
+if(KO||EN)for(const l of SAY){l.ja=l.text;l.text=(KO?SAY_KO:SAY_EN)[l.id];}
 const LINE=Object.fromEntries(SAY.map(l=>[l.id,l]));
 // The endings. Card pages (card/e<k>.html) follow this order.
 const ENDINGS={
@@ -197,6 +313,11 @@ const ENDINGS={
   kara:{title:'空のグラス',mood:'sad'},
   fusa:{title:'フサフサ部長',mood:'glad'},
 };
+// Korean ending titles.
+const END_KO={ougon:'황금비율',futsu:'그럭저럭',awa:'거품투성이',nuke:'거품 실종',kechi:'찔끔',sugi:'기울기 과잉',kouzui:'맥주 홍수',sakasa:'뒤집힌 잔',kara:'빈 잔',fusa:'머리숱 부자 부장님'};
+// English ending titles.
+const END_EN={ougon:'Golden Ratio',futsu:'Not Bad',awa:'All Foam',nuke:'Flat Beer',kechi:'Just a Splash',sugi:'Tilted Too Far',kouzui:'Beer Flood',sakasa:'Upside Down',kara:'Empty Glass',fusa:'A Full Head of Hair'};
+if(KO||EN)for(const id in ENDINGS)ENDINGS[id].title=(KO?END_KO:END_EN)[id];
 const CARD_ID=id=>'e'+(Object.keys(ENDINGS).indexOf(id)+1);
 
 /* ---------- layout ---------- */
@@ -332,7 +453,6 @@ try{const b=parseFloat(localStorage.getItem('beer2.best'));if(isFinite(b))best=b
 const later=(s,fn)=>{const g=generation;timers.push({at:T+s,fn:()=>{if(g===generation)fn();}});};
 const level=()=>levelOf(S), foamPct=()=>foamPctOf(S);
 const ratioText=(b,f)=>{const l=b+f;if(l<=0)return '0：0';const fb=Math.round(100*b/l)/10;return `${fb.toFixed(1)}：${(10-fb).toFixed(1)}`;};
-const ratioWords=r=>`ビール${r.replace('：','：泡')}`;
 function reset(jackpot,zest) {
   playT=0;S=newRound(jackpot,zest);tip=0;flowNow=null;said={};splash=[];pops=[];res=null;isBest=false;shareFile=null;mood='calm';lastOut=-9;puddleX=300;band=0;
 }
@@ -362,18 +482,18 @@ function pressDown() { if(state!=='play'||S.pouring)return;S.pouring=true;S.ever
 function pressUp() { S.pouring=false;S.holdT=0; }
 // One line of a family, once a round.
 const once=(key,id,o)=>{if(said[key])return;id=id||pickId('b_'+key);if(playT+durOf(id)>PLAY_S)return;if(say(id,o)||o?.queue)said[key]=true;};
-const POP_BANDS=[[45,'ぐいっ'],[90,'ぐいーん'],[150,'くるっ']];
+const POP_BANDS=LG([[45,'ぐいっ'],[90,'ぐいーん'],[150,'くるっ']],[[45,'쓱!'],[90,'기우뚱!'],[150,'빙글!']],[[45,'tilt!'],[90,'tiiilt!'],[150,'flip!']]);
 function pourStep(dt) {
   const was=S.spill, th0=S.th;
   flowNow=modelStep(S,dt);
   if(flowNow.out>0||flowNow.where==='out'){
     lastOut=T;puddleX=lerp(puddleX,clamp(lipOf(S.th)[0],170,330),.2);
-    if(Math.floor(S.spill/40)>Math.floor(was/40)){sSplat();pops.push({text:pick(['ジャバー','ドボドボ','こぼれた']),x:puddleX+rand(-40,40),y:520,t0:T,s:.7,col:RED});}
+    if(Math.floor(S.spill/40)>Math.floor(was/40)){sSplat();pops.push({text:pick(LG(['ジャバー','ドボドボ','こぼれた'],['콸콸','철철','넘쳤다'],['splash!','glug!','slosh!'])),x:puddleX+rand(-40,40),y:520,t0:T,s:.7,col:RED});}
   }
   if(flowNow.where==='glass'&&Math.random()<dt*(4+26*foamOf(S.th)))splash.push({t0:T,r:rand(3,7),dx:rand(-14,14)});
   if(flowNow.where==='head'&&Math.random()<dt*18)splash.push({t0:T,r:rand(3,6),dx:rand(-20,20)});
   if(S.pouring&&!flowNow.flow){   // the bottle is empty
-    if(S.holdT>.5&&T-lastDrop>.9){lastDrop=T;sDrop();pops.push({text:'ぽたっ',x:streamX()+10,y:300,t0:T,s:.7,col:GREY});}
+    if(S.holdT>.5&&T-lastDrop>.9){lastDrop=T;sDrop();pops.push({text:LG('ぽたっ','똑','drip'),x:streamX()+10,y:300,t0:T,s:.7,col:GREY});}
   }
   while(band<POP_BANDS.length&&S.th>=POP_BANDS[band][0]){const p=rimMid(S.th);pops.push({text:POP_BANDS[band][1],x:p[0],y:p[1]-34,t0:T,s:.7,col:BLUE});band++;}
   while(band>0&&S.th<POP_BANDS[band-1][0]-12)band--;
@@ -399,6 +519,24 @@ const SHARE={
   kouzui:r=>`部長がグラスを${r.maxT}°傾けて、${r.spill}mlこぼれた。「わしのズボンがぁ！」`,
   sakasa:r=>`部長がグラスを${r.maxT}°傾けて逆さまにした。${r.spill}mlこぼれた。「…傾けすぎたか？」`,
 };
+const SHARE_KO={
+  kara:()=>'잔을 내민 부장님께 6초 동안 한 방울도 안 따랐다. “거들어 줄 생각에 들떠 있었는데…”',
+  fusa:r=>`부장님이 잔 대신 자기 몸을 기울여서 머리에 ${r.head}ml 따랐다. “오오… 머리가 났다!”`,
+  sugi:r=>`부장님이 잔을 ${r.maxT}° 기울여서 ${r.spill}ml 넘쳤다. “거들어 줬더니만!”`,
+  kouzui:r=>`부장님이 잔을 ${r.maxT}° 기울여서 ${r.spill}ml 넘쳤다. “내 바지가 다 젖었어!”`,
+  sakasa:r=>`부장님이 잔을 ${r.maxT}° 기울이다 못해 완전히 뒤집어 버렸다. ${r.spill}ml 쏟아졌다. “…너무 기울였나?”`,
+};
+const SHARE_EN={
+  kara:()=>'My boss held out his glass, and I didn\'t pour a drop in 6 seconds. “I was all set to help...”',
+  fusa:r=>`My boss tilted himself instead of the glass, so I poured ${r.head} ml on his head. “Ooh... I've got hair!”`,
+  sugi:r=>`My boss tilted his glass ${r.maxT}° and ${r.spill} ml spilled. “And I was only helping!”`,
+  kouzui:r=>`My boss tilted his glass ${r.maxT}° and ${r.spill} ml spilled. “My pants! My poor pants!”`,
+  sakasa:r=>`My boss tilted his glass ${r.maxT}°, all the way upside down. ${r.spill} ml spilled. “...Was that too much tilt?”`,
+};
+if(KO||EN)Object.assign(SHARE,KO?SHARE_KO:SHARE_EN);
+// The share line of the endings without their own: the ratio and the points, with his tilt once he tilted.
+const shareDefault=r=>r.maxT<10?LG(`部長にビールを注いだら、${ratioWords(r.ratio)}で${r.points}点。`,`부장님께 맥주를 따랐더니 ${ratioWords(r.ratio)}, ${r.points}점.`,`I poured my boss a beer: ${ratioWords(r.ratio)}, ${r.points} points.`)
+  :LG(`部長がグラスを${r.maxT}°傾けてくれて、${ratioWords(r.ratio)}で${r.points}点。`,`부장님이 잔을 ${r.maxT}° 기울여 주셔서 ${ratioWords(r.ratio)}, ${r.points}점.`,`My boss tilted his glass ${r.maxT}° to help: ${ratioWords(r.ratio)}, ${r.points} points.`);
 const resultOf=()=>({end:endOf(S),points:pointsOf(S),ratio:ratioText(S.beer,S.foam),level:Math.round(level()),spill:S.spill>0?Math.max(1,Math.round(S.spill)):0,maxT:Math.round(S.maxT),head:Math.round(S.head)});
 function finish() {
   S.pouring=false;flowNow=null;pourSound(false,0);tiltSound(0,false);
@@ -406,7 +544,7 @@ function finish() {
   const end=res.end, e=ENDINGS[end];
   setState('reveal');voiceQueue=[];held=false;
   if(e.good&&(best===null||res.points>best)){best=res.points;isBest=true;try{localStorage.setItem('beer2.best',String(best));}catch(_){}}
-  shareText=(SHARE[end]?SHARE[end](res):res.maxT<10?`部長にビールを注いだら、${ratioWords(res.ratio)}で${res.points}点。`:`部長がグラスを${res.maxT}°傾けてくれて、${ratioWords(res.ratio)}で${res.points}点。`)+`【${e.title}】\n${T_ASK} ${HASHTAG}`;
+  shareText=(SHARE[end]?SHARE[end](res):shareDefault(res))+LG(`【${e.title}】`,` [${e.title}]`,` [${e.title}]`)+`\n${T_ASK} ${HASHTAG}`;
   $('share').href='https://x.com/intent/post?text='+encodeURIComponent(shareText)+'&url='+encodeURIComponent(URL_CARD+CARD_ID(end)+'.html');
   // His verdict waits for whatever he is still saying.
   const wait=Math.max(.5,voiceUntil-T+.15);
@@ -450,7 +588,7 @@ $('again').addEventListener('click',start);
 /* ---------- art ---------- */
 function txt(c,str,x,y,size,fill,o={}) {
   c.save();c.translate(x,y);if(o.rot)c.rotate(o.rot);
-  const font=o.font||DISPLAY;c.font=font.replace('X',size+'px');c.textAlign=o.align||'center';c.textBaseline='middle';c.lineJoin='round';
+  const font=o.font||DISPLAY;if(font===DISPLAY)str=SP(str);c.font=font.replace('X',size+'px');c.textAlign=o.align||'center';c.textBaseline='middle';c.lineJoin='round';
   if(o.maxW){const w=c.measureText(str).width;if(w>o.maxW){size*=o.maxW/w;c.font=font.replace('X',size+'px');}}
   if(o.stroke!==null){c.lineWidth=size*(o.sw??.18);c.strokeStyle=o.stroke||INK;c.strokeText(str,0,0);}
   c.fillStyle=fill;c.fillText(str,0,0);c.restore();
@@ -485,9 +623,9 @@ function drawPlace(c,t,bare) {
   c.fillStyle='#e9c98f';c.fillRect(-2000,0,4400,470);
   c.fillStyle='#d9b578';for(let x=-40-58*35;x<2400;x+=58)c.fillRect(x,0,5,470);
   if(!bare){
-  // Menu strips.
-  [['枝豆',250],['唐揚げ',292],['冷奴',334]].forEach(([s,x],i)=>{
-    c.save();c.translate(x,34);c.rotate((i-1)*.02);rr(c,-17,0,34,[62,82,62][i],3);c.fillStyle='#fffaf0';c.fill();c.lineWidth=2.5;c.strokeStyle=INK;c.stroke();
+  // Menu strips, each as tall as its word.
+  LG([['枝豆',250],['唐揚げ',292],['冷奴',334]],[['땅콩',250],['가라아게',292],['노가리',334]],[['枝豆',250],['唐揚げ',292],['冷奴',334]]).forEach(([s,x],i)=>{
+    c.save();c.translate(x,34);c.rotate((i-1)*.02);rr(c,-17,0,34,22+20*[...s].length,3);c.fillStyle='#fffaf0';c.fill();c.lineWidth=2.5;c.strokeStyle=INK;c.stroke();
     [...s].forEach((ch,j)=>plain(c,ch,0,16+j*20,16,INK));c.restore();
   });
   // Lantern.
@@ -640,7 +778,7 @@ function drawBottle(c,k,deg,lean) {
   c.fillStyle='#8a5320';c.fill();c.lineJoin='round';c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
   c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(14,-4);c.lineTo(62,-5);c.moveTo(116,-19);c.lineTo(206,-19);c.stroke();
   rr(c,128,-22,62,44,5);c.fillStyle='#fffaf0';c.fill();c.lineWidth=2.5;c.strokeStyle=INK;c.stroke();
-  txt(c,'生',159,1,26,RED,{stroke:null});
+  txt(c,LG('生','생','生'),159,1,26,RED,{stroke:null});
   rr(c,-2,-11,10,22,3);c.fillStyle='#d9b24a';c.fill();c.lineWidth=2.5;c.stroke();
   c.restore();
 }
@@ -662,13 +800,13 @@ function drawRoom(c,w,h) {
 // The live numbers, on the table to the left: his tilt, and the ratio.
 function drawReadout(c) {
   const lv=level(), deg=Math.round(S.th), over=T-lastOut<.3||S.th>=ENTER_MAX, good=S.th>=FOAM_TH&&!over;
-  plain(c,'グラスの傾き',88,488,15,INK,{stroke:'#fff',sw:.35,font:ROUND});
+  plain(c,LG('グラスの傾き','잔 기울기','Glass tilt'),88,488,15,INK,{stroke:'#fff',sw:.35,font:ROUND});
   txt(c,deg+'°',88,520,38,over?RED:good?GREEN:INK,{stroke:'#fff',sw:.24});
-  plain(c,'ビール：泡',88,553,14,INK,{stroke:'#fff',sw:.35,font:ROUND});
+  plain(c,LG('ビール：泡','맥주 : 거품','beer : foam'),88,553,14,INK,{stroke:'#fff',sw:.35,font:ROUND});
   const fp=foamPct(), ok=lv>0&&fp>=22&&fp<=38;
-  txt(c,lv<=0?'−：−':ratioText(S.beer,S.foam),88,577,23,lv<=0?INK:ok?GREEN:RED,{stroke:'#fff',sw:.26,maxW:120});
+  txt(c,ratioShow(lv<=0?'−：−':ratioText(S.beer,S.foam)),88,577,23,lv<=0?INK:ok?GREEN:RED,{stroke:'#fff',sw:.26,maxW:120});
   rr(c,42,594,92,24,12);c.fillStyle=GOLD;c.fill();c.lineWidth=2.5;c.strokeStyle=INK;c.stroke();
-  plain(c,'めざせ 7：3',88,607,13,INK);
+  plain(c,LG('めざせ 7：3','목표 7 : 3','Aim for 7:3'),88,607,13,INK);
 }
 function drawScene(c,t) {
   const home=state==='home';
@@ -707,7 +845,7 @@ function drawScene(c,t) {
   }
   if(state==='count'&&countN)txt(c,String(countN),110,400,150,'#fff',{sw:.12});
   if(state==='play'&&!S.ever&&playT<2.5){
-    txt(c,'押しているあいだ、注ぐ',262,628,22,'#fff',{sw:.24,maxW:260});txt(c,'注ぐほど、部長が傾ける！',262,658,21,GOLD,{sw:.26,maxW:260});
+    txt(c,LG('押しているあいだ、注ぐ','누르고 있는 동안 따른다','Hold to pour'),262,628,22,'#fff',{sw:.24,maxW:260});txt(c,LG('注ぐほど、部長が傾ける！','따를수록 부장님이 기울이신다!','The more you pour, the more he tilts!'),262,658,21,GOLD,{sw:.26,maxW:260});
   }
   if(res&&res.shown) {
     // The score plate.
@@ -717,7 +855,7 @@ function drawScene(c,t) {
       rr(c,-186,-54,372,108,16);c.fillStyle=CREAM;c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
       txt(c,e.title,0,-27,28,e.good||res.end==='fusa'?GREEN:RED,{stroke:null,maxW:340});
       drawStats(c,0,10,1);
-      plain(c,res.end==='fusa'?'16回に1回のレア！':isBest?'自己ベスト！':best!==null?`ベスト ${best}点`:'こぼさずに注ぐと記録が残る',0,39,13,isBest||res.end==='fusa'?RED:GREY,{maxW:350});
+      plain(c,res.end==='fusa'?LG('16回に1回のレア！','16번에 1번 나오는 레어!','A 1-in-16 rare!'):isBest?LG('自己ベスト！','최고 기록 경신!','New best!'):best!==null?LG(`ベスト ${best}点`,`최고 기록 ${best}점`,`Best: ${best} points`):LG('こぼさずに注ぐと記録が残る','흘리지 않고 따르면 기록이 남아요','Pour without spilling to save your best'),0,39,13,isBest||res.end==='fusa'?RED:GREY,{maxW:350});
       c.restore();
     }
   }
@@ -725,13 +863,15 @@ function drawScene(c,t) {
 // The round's numbers on one line: the points (or what was spilled), then the ratio and how full, or how far he tilted.
 function drawStats(c,x,y,k) {
   const wOf=(str,font,size)=>{c.font=font.replace('X',size+'px');return c.measureText(str).width;};
-  if(res.end==='kara'){plain(c,'一滴も注がなかった',x,y+1*k,17*k,INK);return;}
-  const sp=res.spill>0, hd=res.end==='fusa', a=hd?['頭に注いだ',String(res.head),'ml']:sp?['こぼれた',String(res.spill),'ml']:['点数',String(res.points),'点'];
+  if(res.end==='kara'){plain(c,LG('一滴も注がなかった','한 방울도 안 따랐다','You didn\'t pour a drop'),x,y+1*k,17*k,INK);return;}
+  const sp=res.spill>0, hd=res.end==='fusa', a=hd?[LG('頭に注いだ','머리에 따른 양','On his head'),String(res.head),'ml']:sp?[LG('こぼれた','흘린 양','Spilled'),String(res.spill),'ml']:[LG('点数','점수','Score'),String(res.points),LG('点','점','pts')];
   plain(c,a[0],x-172*k,y+1*k,14*k,INK,{align:'left'});
   const lx=wOf(a[0],ROUND,14*k)+5*k;
   txt(c,a[1],x-172*k+lx,y,25*k,hd||(!sp&&ENDINGS[res.end].good)?GREEN:RED,{stroke:null,align:'left'});
   plain(c,a[2],x-172*k+lx+wOf(a[1],DISPLAY,25*k)+3*k,y+2*k,14*k,INK,{align:'left'});
-  plain(c,hd?'グラスじゃなく、部長が傾いた':sp?`最大の傾き ${res.maxT}°`:`ビール${res.ratio.replace('：','：泡')}　量${res.level}%`,x+172*k,y+2*k,13*k,INK,{align:'right',maxW:hd?170*k:400});
+  const st=hd?LG('グラスじゃなく、部長が傾いた','잔 대신 부장님이 기울었다','He tilted himself|instead of the glass'):sp?LG(`最大の傾き ${res.maxT}°`,`최대 기울기 ${res.maxT}°`,`Widest tilt ${res.maxT}°`):LG(`ビール${res.ratio.replace('：','：泡')}　量${res.level}%`,`${ratioWords(res.ratio)}  양 ${res.level}%`,`${ratioWords(res.ratio)}|${res.level}% full`);
+  if(st.includes('|')){const [r1,r2]=st.split('|');plain(c,r1,x+172*k,y-6*k,13*k,INK,{align:'right'});plain(c,r2,x+172*k,y+10*k,13*k,INK,{align:'right'});}   // too wide for one line beside the score
+  else plain(c,st,x+172*k,y+2*k,13*k,INK,{align:'right',maxW:hd?170*k:400});
 }
 function frame(now) {
   const t=now/1000, dt=Math.min(.05,frame.last?t-frame.last:0);frame.last=t;
@@ -749,9 +889,10 @@ function frame(now) {
 // What an ending's card shows: beer, foam, spilled ml, the glass's tilt, foam on his head (ml).
 const CARD_FILL={ougon:[70,30,0,0,0],futsu:[58,20,0,0,0],awa:[30,62,0,0,0],nuke:[68,6,0,0,0],kechi:[20,5,0,0,0],sugi:[44,0,70,60,0],kouzui:[0,0,330,97,0],sakasa:[0,0,420,165,0],kara:[0,0,0,0,0],fusa:[4,10,0,0,190]};
 async function drawShareImage(what,cardEnd) {
-  const all='部長、傾けすぎ！'+T_GOLD+T_ASK+T_LEAD+'0123456789.：°'+'点量%mlこぼれた最大の傾き頭に注いだ'+Object.values(ENDINGS).map(e=>e.title).join('')+'生';
+  const all=TITLE.join('')+T_GOLD+T_ASK+T_LEAD+'0123456789.：:°'+LG('点量%mlこぼれた最大の傾き頭に注いだ','점양%ml흘린최대기울기머리에따른','ScoreSpilledptsml%fullWidesttiltOnhishead')+Object.values(ENDINGS).map(e=>e.title).join('')+LG('生','생','生');
   await document.fonts?.load('60px "Dela Gothic One"',all);
-  await document.fonts?.load('800 30px "M PLUS Rounded 1c"',all+SAY.map(l=>l.text).join('')+T_HELP+T_OVER+'一滴も注がなかったグラスじゃなく、部長が傾いた');
+  await document.fonts?.load('800 30px "M PLUS Rounded 1c"',all+SAY.map(l=>l.text).join('')+T_HELP+T_OVER+LG('一滴も注がなかったグラスじゃなく、部長が傾いた','한 방울도 안 따랐다잔 대신 부장님이 기울었다','You didn\'t pour a dropHe tilted himselfinstead of the glass'));
+  if(KO)await document.fonts?.load('60px KoDisplay',all);
   const c=document.createElement('canvas');c.width=1200;c.height=675;
   const x=c.getContext('2d'), result=what==='result', id=result?res.end:cardEnd, e=id?ENDINGS[id]:null;
   x.fillStyle='#f3d9a4';x.fillRect(0,0,1200,675);
@@ -764,7 +905,11 @@ async function drawShareImage(what,cardEnd) {
   x.restore();
   rr(x,36,36,420,603,28);x.lineWidth=6;x.strokeStyle=INK;x.stroke();
   // Title, top right.
-  txt(x,'部長、',490,76,56,INK,{align:'left',stroke:'#fff',sw:.22});txt(x,'傾けすぎ！',672,68,84,RED,{align:'left',sw:.12,maxW:480});
+  if(KO||EN){   // the Korean and English titles are wider: both parts shrink together to fit the space beside him
+    x.font=DISPLAY.replace('X','56px');const w0=x.measureText(SP(TITLE[0])).width;x.font=DISPLAY.replace('X','84px');const w1=x.measureText(SP(TITLE[1])).width;
+    const k=Math.min(1,(1164-490-24)/(w0+28+w1));
+    txt(x,TITLE[0],490,76,56*k,INK,{align:'left',stroke:'#fff',sw:.22});txt(x,TITLE[1],490+(w0+28)*k,68,84*k,RED,{align:'left',sw:.12});}
+  else{txt(x,'部長、',490,76,56,INK,{align:'left',stroke:'#fff',sw:.22});txt(x,'傾けすぎ！',672,68,84,RED,{align:'left',sw:.12,maxW:480});}
   // What he says: the box and its tail are one path.
   const line=(e?LINE[id].text:LINE.b_tilt0.text).split('|');
   const bx=520,by=132,bw=644,bh=132,r=30;
@@ -792,10 +937,10 @@ async function prepareShare(g) {
   try {
     const blob=await drawShareImage('result');
     if(g!==generation||!blob)return;
-    shareFile=new File([blob],'buchou-katamukesugi.png',{type:'image/png'});
+    shareFile=new File([blob],LG('buchou-katamukesugi.png','bujangnim-neomu-giurisyeosseoyo.png','the-boss-tilts-too-much.png'),{type:'image/png'});
     // Phones that can share files: the picture is the main way to post, so its button leads.
     const sheet=canShareFile();
-    $('save').textContent=sheet?'画像でシェア':'画像を保存';
+    $('save').textContent=sheet?LG('画像でシェア','이미지로 공유','Share picture'):LG('画像を保存','이미지 저장','Save picture');
     $('save').className=sheet?'':'alt';
     $('save').style.display=TOUCH?'inline-flex':'none';
     resize();
@@ -810,15 +955,15 @@ function download() {
 function note(text) { const el=$('tip');el.textContent=text;el.style.display='block';resize(); }
 // On PC the picture goes to the clipboard first (⌘V / Ctrl+V into the post), falling back to a download;
 // X opens after the copy, while the page still has focus.
-if(!TOUCH)$('share').innerHTML='Xでポスト<small>画像もコピー</small>';
+if(!TOUCH)$('share').innerHTML=LG('Xでポスト<small>画像もコピー</small>','X에 올리기<small>이미지도 복사</small>','Post on X<small>also copies the picture</small>');
 $('share').addEventListener('click',async e=>{
   if(TOUCH||!shareFile)return;
   e.preventDefault();
   const href=$('share').href, paste=/Mac/.test(navigator.platform)?'⌘V':'Ctrl+V';
   try {
     await navigator.clipboard.write([new ClipboardItem({'image/png':shareFile})]);
-    note(`リンクにカードが付きます。自分の結果の画像も付けるなら ${paste}`);
-  } catch(err) { console.warn('clipboard',err);download();note('画像を保存しました。投稿に添付してください'); }
+    note(LG(`リンクにカードが付きます。自分の結果の画像も付けるなら ${paste}`,`링크에 카드가 표시돼요. 내 결과 이미지도 넣으려면 ${paste}로 붙여 넣으세요`,`The link adds a preview card. Want your result picture in the post too? Paste it with ${paste}`));
+  } catch(err) { console.warn('clipboard',err);download();note(LG('画像を保存しました。投稿に添付してください','이미지를 저장했어요. 게시물에 첨부해 주세요','Picture saved. Add it to your post.')); }
   window.open(href,'_blank','noopener');
 });
 $('save').addEventListener('click',e=>{
