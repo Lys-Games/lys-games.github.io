@@ -86,8 +86,7 @@ const INK='#1d1533', RED='#e8483d', GOLD='#ffc83a', CREAM='#fffdf6', GREY='#7b73
 const COUNT_FROM=7;          // the countdown starts here
 const LAST_HEARD=4;          // the last number said out loud; the rest is counted in the head
 const TEMPO=[.7,1.15];       // seconds between two numbers, drawn anew every round
-const KAMI=.005;             // closer than this shows as 0.00
-const PITTARI=.05, HOBO=.15; // good endings, by the gap as shown
+const PITTARI=.01, HOBO=.1;  // good endings, by the gap as shown; 神の指 is a gap shown as 0.000
 const VERY_LATE=1.2;         // later than this and the crowd is leaving
 const GIVE_UP=3.2;           // no press this long after 0: the ceremony ends in the dark
 const JACKPOT=1/12;          // a press that is not a good one can black out the whole town
@@ -101,7 +100,7 @@ const SAY = [
   {"id":"n6","text":"ろく！","m":"num"},
   {"id":"n5","text":"ご！","m":"num"},
   {"id":"n4","text":"よん！","m":"num"},
-  {"id":"kami","text":"0.00秒！|鳥肌が立ちました！","m":"mc"},
+  {"id":"kami","text":"0.000秒！|鳥肌が立ちました！","m":"mc"},
   {"id":"pittari","text":"ぴったり！|お見事です！","m":"mc"},
   {"id":"hobo","text":"ほぼぴったり！|きれいですね〜","m":"mc"},
   {"id":"flying","text":"あっ、まだ早いです！","m":"mc"},
@@ -128,11 +127,11 @@ const ENDINGS={
   teiden:{title:'街ごと停電'},
 };
 const CARD_ID=id=>'e'+(Object.keys(ENDINGS).indexOf(id)+1);
-const shown2=err=>Math.round(Math.abs(err)*100)/100;       // the gap as shown, to the hundredth
+const shown3=err=>Math.round(Math.abs(err)*1000)/1000;     // the gap as shown, to the thousandth
 // The ending of a press err seconds from 0 (negative: early). heard: pressed while the numbers were still said aloud.
 function endOf(err,heard,blackout) {
-  const g=shown2(err);
-  if(Math.abs(err)<KAMI)return 'kami';
+  const g=shown3(err);
+  if(g===0)return 'kami';
   if(g<=PITTARI)return 'pittari';
   if(g<=HOBO)return 'hobo';
   if(blackout)return 'teiden';
@@ -167,7 +166,7 @@ function setState(s) { state=s;show('title',s==='home');show('home',s==='home');
 /* ---------- audio ---------- */
 // Optional files: a missing or undecodable recording is skipped silently, and its text still shows.
 const AUDIO_NAMES=SAY.map(l=>'v_'+l.id);
-const BUILD=1;
+const BUILD=2;
 const rawAudio={}, buffers={}, decoded={};
 for(const name of AUDIO_NAMES) rawAudio[name]=fetch('sfx/'+name+'.mp3?v='+BUILD).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
 let ac=null, master=null, noise=null;
@@ -286,9 +285,9 @@ function finish(end,err) {
   const e=ENDINGS[end];
   res={end,err,t0:T};counting=false;
   setState('reveal');voiceQueue=[];
-  const gap=err===null?null:shown2(err);
+  const gap=err===null?null:shown3(err);
   if(e.good&&(best===null||gap<best)){best=gap;isBest=true;try{localStorage.setItem('tento.best',String(best));}catch(_){}}
-  const G=gap===null?'':gap.toFixed(2), dir=err<0?'早く':'遅く';
+  const G=gap===null?'':gap.toFixed(3), dir=err<0?'早く':'遅く';
   const tell={
     kami:`心の中のカウントダウンだけで、ズレ${G}秒でツリーを点灯した。`,
     pittari:`心の中のカウントダウンで、ズレ${G}秒でツリーを点灯した。`,
@@ -472,7 +471,7 @@ function drawSign(c) {
   const lines=sign.text.split('|');
   lines.forEach((l,i)=>plain(c,l,200,36+(i-(lines.length-1)/2)*21,lines.length>1?17:20,INK,{maxW:340}));
 }
-function gapText() { return res.err===null?'':shown2(res.err).toFixed(2); }
+function gapText() { return res.err===null?'':shown3(res.err).toFixed(3); }
 function drawScene(c,t) {
   const tn=now(), b=state==='count'&&counting?beatAt(tn):null;
   const beat=b&&b.n>=LAST_HEARD?Math.max(0,1-b.age/.3):0;
@@ -503,7 +502,7 @@ function drawScene(c,t) {
     rr(c,-186,-54,372,108,16);c.fillStyle=CREAM;c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
     txt(c,e.title,0,-28,27,e.good?GREEN:RED,{stroke:null,maxW:340});
     drawStats(c,0,9,1);
-    plain(c,isBest?'自己ベスト！':best!==null?`ベスト ズレ${best.toFixed(2)}秒`:'ズレ0.15秒以内で記録が残る',0,39,13,isBest?RED:GREY,{maxW:350});
+    plain(c,isBest?'自己ベスト！':best!==null?`ベスト ズレ${best.toFixed(3)}秒`:'ズレ0.100秒以内で記録が残る',0,39,13,isBest?RED:GREY,{maxW:350});
     c.restore();
   }
 }
@@ -623,7 +622,7 @@ function showPicture(blob) {
 // one, ?tempo=<seconds> fixes the tempo, ?mute=1 silences everything.
 setState('home');
 requestAnimationFrame(frame);
-const SAMPLE={kami:.002,pittari:.03,hobo:-.11,flying:-.46,ky:-3.4,late:.58,verylate:1.9,none:null,teiden:.37};
+const SAMPLE={kami:.0002,pittari:.006,hobo:-.07,flying:-.46,ky:-3.4,late:.58,verylate:1.9,none:null,teiden:.37};
 if(CARD_MODE) {
   show('home',false);show('title',false);
   const what=query.get('card')||'thumb';
