@@ -55,6 +55,11 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:4px solid var(--
 #save{display:none}
 #tip{display:none;margin:6px 0 0;padding:6px;font-size:13px;font-weight:800;line-height:1.4;background:var(--ink);color:#fff;border-radius:10px}
 #result .credit{margin-top:6px;font-size:11px}
+/* Korean (?hl=ko): the web fonts have no Hangul, so Hangul falls back to a heavy local system face. */
+@font-face{font-family:"KoDisplay";src:local("AppleSDGothicNeo-Heavy"),local("Apple SD Gothic Neo Heavy"),local("AppleSDGothicNeo-ExtraBold"),local("Malgun Gothic Bold"),local("MalgunGothicBold"),local("NotoSansKR-Black"),local("Noto Sans KR Black"),local("NotoSansCJKkr-Black"),local("Noto Sans CJK KR Black");unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7FF}
+html:lang(ko) body,html:lang(ko) #title .eyebrow{font-family:"M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;word-break:keep-all}
+html:lang(ko) .t{font-family:"Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;word-spacing:.18em}
+html:lang(ko) #home .sub{text-wrap:balance}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -73,13 +78,38 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const show=(id,on)=>{$(id).hidden=!on;};
 const query=new URLSearchParams(location.search), CARD_MODE=query.has('card');
 const TOUCH=matchMedia('(pointer: coarse)').matches;
-const URL_PUBLIC='https://lys-games.github.io/mini-games/tento/', URL_CARD=URL_PUBLIC+'card/';
-const HASHTAG='#ぴったり点灯';
-const DISPLAY='X "Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
-const ROUND='800 X "M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
-const EYEBROW='クリスマスツリー点灯式', T_ASK='あなたは、0ぴったりで押せる？';
-const T_RULE1='カウントダウンは4まで', T_RULE2='3からは心の中で';
-if(!TOUCH)$('tapword').textContent='クリック';
+
+/* ---------- language ---------- */
+// ?hl=ja or ?hl=ko picks the language; otherwise the first device language the game has (navigator.languages, then
+// navigator.language), and Japanese when none matches. The voices stay the Japanese recordings in every language;
+// only the text changes.
+const HL=((L)=>{const q=query.get('hl');if(L.includes(q))return q;for(const n of [...(navigator.languages||[]),navigator.language||'']){const p=String(n).toLowerCase().split(/[-_]/)[0];if(L.includes(p))return p;}return 'ja';})(['ja','ko']);
+const KO=HL==='ko';
+const LG=(ja,ko)=>KO?ko:ja;
+// Dela Gothic One's space is very narrow and the outline closes it up, so Korean display text gets a wider one.
+const SP=str=>KO?String(str).replace(/ /g,'\u2002'):String(str);
+const URL_PUBLIC='https://lys-games.github.io/mini-games/tento/', URL_CARD=URL_PUBLIC+'card/'+LG('','ko/');
+const HASHTAG=LG('#ぴったり点灯','#딱맞춰점등');
+const DISPLAY=KO?'X "Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'X "Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+const ROUND=KO?'800 X "M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'800 X "M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+const TITLE=LG(['ぴったり','点灯！'],['딱 맞춰','점등!']);
+const EYEBROW=LG('クリスマスツリー点灯式','크리스마스트리 점등식'), T_ASK=LG('あなたは、0ぴったりで押せる？','0에 딱 맞춰 누를 수 있을까?');
+const T_RULE1=LG('カウントダウンは4まで','카운트다운은 4까지'), T_RULE2=LG('3からは心の中で','3부터는 속으로');
+if(KO) {
+  document.documentElement.lang='ko';document.title=TITLE.join(' ');
+  document.querySelector('meta[name=description]').content=LG(0,'크리스마스트리 점등식. 카운트다운이 들리는 건 4까지, 3부터는 속으로 세서 0에 딱 맞춰 스위치를 눌러라. 오차는 몇 초? 무료 미니게임.');
+  cv.setAttribute('aria-label',LG(0,'밤 광장의 크리스마스트리. 카운트다운이 0이 되는 순간 화면을 탭해서 트리에 불을 켠다.'));
+  const t=$('title');t.querySelector('.eyebrow').textContent=EYEBROW;t.querySelector('h1').innerHTML=`${TITLE[0]} <span>${TITLE[1]}</span>`;
+  $('home').querySelector('.lead').textContent=LG(0,'0에 딱 맞춰 불을 켜라!');
+  $('home').querySelector('.sub').innerHTML=LG(0,'카운트다운이 들리는 건 4까지.<br>3, 2, 1은 속으로 세고<br>0이 되는 순간 <span id="tapword">탭</span>!');
+  $('go').textContent=LG(0,'점등식 시작하기');
+  $('result').setAttribute('aria-label',LG(0,'결과'));
+  $('again').textContent=LG(0,'한 번 더');$('share').textContent=LG(0,'X에 올리기');$('save').textContent=LG(0,'이미지 저장');
+  const steam=`<a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=tento_ko" target="_blank" rel="noopener">${LG(0,'『Gopher It』 Steam에서 판매 중')}</a>`;
+  for(const el of document.querySelectorAll('.credit'))el.innerHTML=LG(0,'제작 ')+steam;
+  for(const el of document.querySelectorAll('.voice-credit'))el.innerHTML=el.innerHTML.replace('音声',LG(0,'음성'));
+}
+if(!TOUCH)$('tapword').textContent=LG('クリック','클릭');
 const INK='#1d1533', RED='#e8483d', GOLD='#ffc83a', CREAM='#fffdf6', GREY='#7b7390', GREEN='#2f9e56', SKIN='#ffe0c7';
 
 /* ---------- tuning ---------- */
@@ -113,6 +143,29 @@ const SAY = [
   {"id":"kid_mada","text":"まだー？","m":"kid"},
   {"id":"kid_kurai","text":"まっくらだよー！","m":"cry"}
 ];
+// The same lines written in Korean, by id (?hl=ko). The voices stay the Japanese recordings; ja keeps the Japanese
+// text, whose length sets a line's time when its recording is not loaded. The numbers are spoken only, never shown.
+const SAY_KO={
+  mc_intro:'카운트다운 시작합니다!|3부터는 속으로 세 주세요!',
+  mc_again:'한 번 더 갑니다!',
+  n7:'칠!',
+  n6:'육!',
+  n5:'오!',
+  n4:'사!',
+  kami:'0.000초!|소름 돋았어요!',
+  pittari:'딱 맞췄어요!|대단해요!',
+  hobo:'거의 딱 맞췄어요!|예쁘네요~',
+  flying:'앗, 아직 아니에요!',
+  ky:'카운트다운|듣고 계셨어요?',
+  late:'…아, 켜졌네요.|다행이다',
+  verylate:'여러분~|가지 마세요~!',
+  none:'저기… 스위치|좀 눌러 주세요',
+  teiden:'저, 정전입니다!|침착하세요!',
+  kid_wow:'우와! 예쁘다!',
+  kid_mada:'아직이야?',
+  kid_kurai:'깜깜해!'
+};
+if(KO)for(const l of SAY){l.ja=l.text;l.text=SAY_KO[l.id];}
 const LINE=Object.fromEntries(SAY.map(l=>[l.id,l]));
 // The endings. Card pages (card/e<k>.html) follow this order.
 const ENDINGS={
@@ -126,6 +179,9 @@ const ENDINGS={
   none:{title:'まっくら点灯式'},
   teiden:{title:'街ごと停電'},
 };
+// Korean ending titles.
+const END_KO={kami:'신의 손',pittari:'완벽한 점등',hobo:'거의 완벽',flying:'부정 출발',ky:'성질 급한 사람',late:'깜빡 지각',verylate:'다들 집에 가는 중',none:'깜깜한 점등식',teiden:'온 동네 정전'};
+if(KO)for(const id in ENDINGS)ENDINGS[id].title=END_KO[id];
 const CARD_ID=id=>'e'+(Object.keys(ENDINGS).indexOf(id)+1);
 const shown3=err=>Math.round(Math.abs(err)*1000)/1000;     // the gap as shown, to the thousandth
 // The ending of a press err seconds from 0 (negative: early). heard: pressed while the numbers were still said aloud.
@@ -166,7 +222,7 @@ function setState(s) { state=s;show('title',s==='home');show('home',s==='home');
 /* ---------- audio ---------- */
 // Optional files: a missing or undecodable recording is skipped silently, and its text still shows.
 const AUDIO_NAMES=SAY.map(l=>'v_'+l.id);
-const BUILD=2;
+const BUILD=3;
 const rawAudio={}, buffers={}, decoded={};
 for(const name of AUDIO_NAMES) rawAudio[name]=fetch('sfx/'+name+'.mp3?v='+BUILD).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
 let ac=null, master=null, noise=null;
@@ -219,7 +275,7 @@ const boom=delay=>{burst(300,.5,.4,delay);tone('sine',90,40,.4,.3,delay);burst(4
 let T=0, voiceUntil=0, speaker=null, sign=null, voiceQueue=[], generation=0, pops=[];
 const estimate=text=>clamp(.35+.12*text.replace('|','').length,.7,3.2);
 function speak(id,o={}) {
-  const l=LINE[id], name='v_'+id, s=buffers[name]?.duration??estimate(l.text);
+  const l=LINE[id], name='v_'+id, s=buffers[name]?.duration??estimate(l.ja||l.text);
   speaker=play(name,1);
   if(id.startsWith('kid_'))pops.push({text:l.text,t0:T,s:Math.max(1.3,s+.5)});
   else sign={text:l.text,until:o.hold?Infinity:T+Math.max(1.6,s+.4)};
@@ -287,8 +343,18 @@ function finish(end,err) {
   setState('reveal');voiceQueue=[];
   const gap=err===null?null:shown3(err);
   if(e.good&&(best===null||gap<best)){best=gap;isBest=true;try{localStorage.setItem('tento.best',String(best));}catch(_){}}
-  const G=gap===null?'':gap.toFixed(3), dir=err<0?'早く':'遅く';
-  const tell={
+  const G=gap===null?'':gap.toFixed(3), dir=err<0?LG('早く','일찍'):LG('遅く','늦게');
+  const tell=KO?{
+    kami:`속으로 센 카운트다운만으로 오차 ${G}초로 트리에 불을 켰다.`,
+    pittari:`속으로 센 카운트다운으로 오차 ${G}초로 트리에 불을 켰다.`,
+    hobo:`속으로 센 카운트다운으로 오차 ${G}초로 트리에 불을 켰다.`,
+    flying:`속으로 세던 카운트다운이 빨라져서 ${G}초 일찍 트리에 불을 켰다.`,
+    ky:`카운트다운을 못 기다리고 ${G}초 일찍 트리에 불을 켰다.`,
+    late:`속으로 세던 카운트다운이 느려져서 ${G}초 늦게 트리에 불을 켰다.`,
+    verylate:`${G}초 늦게 트리에 불을 켰더니 다들 집에 가려던 참이었다.`,
+    none:'점등식인데 스위치를 안 눌렀다.',
+    teiden:`${G}초 ${dir} 트리에 불을 켰더니 온 동네가 정전됐다.`,
+  }[end]:{
     kami:`心の中のカウントダウンだけで、ズレ${G}秒でツリーを点灯した。`,
     pittari:`心の中のカウントダウンで、ズレ${G}秒でツリーを点灯した。`,
     hobo:`心の中のカウントダウンで、ズレ${G}秒でツリーを点灯した。`,
@@ -299,7 +365,7 @@ function finish(end,err) {
     none:'点灯式なのに、スイッチを押さなかった。',
     teiden:`${G}秒${dir}ツリーを点灯したら、街ごと停電した。`,
   }[end];
-  shareText=`${tell}【${e.title}】\n${T_ASK} ${HASHTAG}`;
+  shareText=tell+LG(`【${e.title}】`,` [${e.title}]`)+`\n${T_ASK} ${HASHTAG}`;
   $('share').href='https://x.com/intent/post?text='+encodeURIComponent(shareText)+'&url='+encodeURIComponent(URL_CARD+CARD_ID(end)+'.html');
   if(end!=='none')click();
   later(end==='none'?0:.12,()=>{
@@ -347,7 +413,7 @@ $('again').addEventListener('click',start);
 /* ---------- art ---------- */
 function txt(c,str,x,y,size,fill,o={}) {
   c.save();c.translate(x,y);if(o.rot)c.rotate(o.rot);
-  const font=o.font||DISPLAY;c.font=font.replace('X',size+'px');c.textAlign=o.align||'center';c.textBaseline='middle';c.lineJoin='round';
+  const font=o.font||DISPLAY;if(font===DISPLAY)str=SP(str);c.font=font.replace('X',size+'px');c.textAlign=o.align||'center';c.textBaseline='middle';c.lineJoin='round';
   if(o.maxW){const w=c.measureText(str).width;if(w>o.maxW){size*=o.maxW/w;c.font=font.replace('X',size+'px');}}
   if(o.stroke!==null){c.lineWidth=size*(o.sw??.18);c.strokeStyle=o.stroke||INK;c.strokeText(str,0,0);}
   c.fillStyle=fill;c.fillText(str,0,0);c.restore();
@@ -461,13 +527,13 @@ function drawSwitch(c,t,down) {
   const h=down?6:20;
   c.beginPath();c.ellipse(200,618,44,13,0,0,Math.PI,false);c.lineTo(156,618-h);c.ellipse(200,618-h,44,13,0,Math.PI,0,false);c.closePath();c.fillStyle='#b8322a';c.fill();c.lineWidth=4;c.stroke();
   ell(c,200,618-h,44,13,down?'#c93d33':RED,4);
-  txt(c,'点灯',200,618-h,15,'#fff',{sw:.3});
+  txt(c,LG('点灯','점등'),200,618-h,15,'#fff',{sw:.3});
 }
 // The sign at the top: the host's line.
 function drawSign(c) {
   if(!sign)return;
   rr(c,16,8,368,52,10);c.fillStyle=CREAM;c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
-  rr(c,26,-2,54,20,10);c.fillStyle=RED;c.fill();c.lineWidth=3;c.stroke();plain(c,'司会',53,9,12,'#fff');
+  rr(c,26,-2,54,20,10);c.fillStyle=RED;c.fill();c.lineWidth=3;c.stroke();plain(c,LG('司会','사회자'),53,9,12,'#fff',{maxW:48});
   const lines=sign.text.split('|');
   lines.forEach((l,i)=>plain(c,l,200,36+(i-(lines.length-1)/2)*21,lines.length>1?17:20,INK,{maxW:340}));
 }
@@ -480,19 +546,19 @@ function drawScene(c,t) {
   c.restore();
   if(state!=='home'&&state!=='done'&&!(res&&res.shown))drawSwitch(c,t,!!res&&res.end!=='none'&&T-res.t0<.25);   // the score plate takes its place
   if(state==='count'&&counting) {
-    if(!b)txt(c,'せーの…',200,290,40,'#fff',{sw:.22});
+    if(!b)txt(c,LG('せーの…','준비…'),200,290,40,'#fff',{sw:.22});
     else if(b.n>=LAST_HEARD) {
       // The numbers that are said aloud pop on their beat.
       const s=1+.35*Math.max(0,1-b.age/.18);
       c.globalAlpha=clamp(1.6-b.age/tempo*1.6,0,1);txt(c,String(b.n),200,280,150*s,'#fff',{sw:.14});c.globalAlpha=1;
     } else if(tn<zeroAt+1.3) {
       // From 3 on, nothing moves: the count goes on in the player's head.
-      txt(c,'心の中で…',200,270,38,'#fff',{sw:.24});
-      txt(c,'3・2・1…',200,318,26,GOLD,{sw:.26});
+      txt(c,LG('心の中で…','속으로…'),200,270,38,'#fff',{sw:.24});
+      txt(c,LG('3・2・1…','3, 2, 1…'),200,318,26,GOLD,{sw:.26});
     }
-    txt(c,'0で押せ！',200,574,24,'#fff',{sw:.26});
+    txt(c,LG('0で押せ！','0에 맞춰 눌러!'),200,574,24,'#fff',{sw:.26});
   }
-  if(state==='intro')txt(c,'0で押せ！',200,574,24,'#fff',{sw:.26});
+  if(state==='intro')txt(c,LG('0で押せ！','0에 맞춰 눌러!'),200,574,24,'#fff',{sw:.26});
   for(const p of pops){const u=(T-p.t0)/p.s;c.globalAlpha=clamp((1-u)*4,0,1);txt(c,p.text,112,448-u*10,21,'#fff',{sw:.26,rot:-.05});c.globalAlpha=1;}
   drawSign(c);
   if(res&&res.shown) {
@@ -502,21 +568,22 @@ function drawScene(c,t) {
     rr(c,-186,-54,372,108,16);c.fillStyle=CREAM;c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
     txt(c,e.title,0,-28,27,e.good?GREEN:RED,{stroke:null,maxW:340});
     drawStats(c,0,9,1);
-    plain(c,isBest?'自己ベスト！':best!==null?`ベスト ズレ${best.toFixed(3)}秒`:'ズレ0.100秒以内で記録が残る',0,39,13,isBest?RED:GREY,{maxW:350});
+    plain(c,isBest?LG('自己ベスト！','최고 기록 경신!'):best!==null?LG(`ベスト ズレ${best.toFixed(3)}秒`,`최고 기록: 오차 ${best.toFixed(3)}초`):LG('ズレ0.100秒以内で記録が残る','오차 0.100초 이내면 기록이 남아요'),0,39,13,isBest?RED:GREY,{maxW:350});
     c.restore();
   }
 }
 // The number of a round: how far from 0 the press was, and on which side.
 function drawStats(c,x,y,k) {
   const e=ENDINGS[res.end];
-  if(res.err===null){plain(c,'スイッチは押されなかった',x,y,17*k,INK);return;}
-  const g=gapText(), side=res.end==='kami'?'':res.err<0?'早い':'遅い';
+  if(res.err===null){plain(c,LG('スイッチは押されなかった','스위치를 누르지 않았다'),x,y,17*k,INK);return;}
+  const g=gapText(), side=res.end==='kami'?'':res.err<0?LG('早い','빠름'):LG('遅い','늦음');
+  const W_GAP=LG('ズレ','오차'), W_SEC=LG('秒','초');
   const wOf=(str,font,size)=>{c.font=font.replace('X',size+'px');return c.measureText(str).width;};
-  const w0=wOf('ズレ',ROUND,15*k), w1=wOf(g,DISPLAY,30*k), w2=wOf('秒',ROUND,15*k), w3=side?wOf(side,ROUND,17*k)+8*k:0, W=w0+6*k+w1+3*k+w2+w3;
+  const w0=wOf(W_GAP,ROUND,15*k), w1=wOf(g,DISPLAY,30*k), w2=wOf(W_SEC,ROUND,15*k), w3=side?wOf(side,ROUND,17*k)+8*k:0, W=w0+6*k+w1+3*k+w2+w3;
   let px=x-W/2;
-  plain(c,'ズレ',px,y+2*k,15*k,INK,{align:'left'});px+=w0+6*k;
+  plain(c,W_GAP,px,y+2*k,15*k,INK,{align:'left'});px+=w0+6*k;
   txt(c,g,px,y,30*k,e.good?GREEN:RED,{stroke:null,align:'left'});px+=w1+3*k;
-  plain(c,'秒',px,y+3*k,15*k,INK,{align:'left'});px+=w2+8*k;
+  plain(c,W_SEC,px,y+3*k,15*k,INK,{align:'left'});px+=w2+8*k;
   if(side)plain(c,side,px,y+2*k,17*k,res.err<0?'#3b82d6':RED,{align:'left'});
 }
 function frame(ms) {
@@ -534,9 +601,10 @@ function frame(ms) {
 // 1200x675. kind 'result': the plaza as the player lit it, the host's line and the gap. 'card' and 'thumb': the
 // plaza of an ending (cardEnd) with its name, or the tree fully lit with the rule.
 async function drawShareImage(what,cardEnd) {
-  const all='ぴったり点灯！'+EYEBROW+T_ASK+T_RULE1+T_RULE2+'ズレ秒早い遅い司会。0123456789.'+Object.values(ENDINGS).map(e=>e.title).join('');
+  const all=TITLE.join('')+EYEBROW+T_ASK+T_RULE1+T_RULE2+LG('ズレ秒早い遅い司会。','오차초빠름늦음사회자.')+'0123456789.'+Object.values(ENDINGS).map(e=>e.title).join('');
   await document.fonts?.load('60px "Dela Gothic One"',all);
   await document.fonts?.load('800 30px "M PLUS Rounded 1c"',all+SAY.map(l=>l.text).join(''));
+  if(KO)await document.fonts?.load('60px KoDisplay',all);
   const c=document.createElement('canvas');c.width=1200;c.height=675;
   const x=c.getContext('2d'), result=what==='result', end=result?res.end:cardEnd, e=end?ENDINGS[end]:null;
   x.fillStyle='#0a1030';x.fillRect(0,0,1200,675);
@@ -548,25 +616,25 @@ async function drawShareImage(what,cardEnd) {
   x.restore();
   rr(x,36,36,420,603,28);x.lineWidth=6;x.strokeStyle='#fff';x.stroke();
   // Title, top right.
-  x.font=DISPLAY.replace('X','64px');const tw=x.measureText('ぴったり').width;txt(x,'ぴったり',490,74,64,'#fff',{align:'left',sw:.16});txt(x,'点灯！',490+tw+14,74,64,GOLD,{align:'left',sw:.16});
+  x.font=DISPLAY.replace('X','64px');const tw=x.measureText(SP(TITLE[0])).width;txt(x,TITLE[0],490,74,64,'#fff',{align:'left',sw:.16});txt(x,TITLE[1],490+tw+(KO?24:14),74,64,GOLD,{align:'left',sw:.16});
   // The sign.
   const line=(e?LINE[end].text:LINE.mc_intro.text).split('|');
   rr(x,490,134,674,128,20);x.fillStyle=CREAM;x.fill();x.lineWidth=5;x.strokeStyle=INK;x.stroke();
-  rr(x,512,114,96,36,18);x.fillStyle=RED;x.fill();x.lineWidth=4;x.stroke();txt(x,'司会',560,133,22,'#fff',{font:ROUND,stroke:null});
+  rr(x,512,114,96,36,18);x.fillStyle=RED;x.fill();x.lineWidth=4;x.stroke();txt(x,LG('司会','사회자'),560,133,22,'#fff',{font:ROUND,stroke:null});
   line.forEach((l,i)=>txt(x,l,827,202+(i-(line.length-1)/2)*48,line.length>1?38:44,INK,{font:ROUND,stroke:null,maxW:620}));
   // The score plate.
   rr(x,490,286,674,266,24);x.fillStyle=CREAM;x.fill();x.lineWidth=5;x.strokeStyle=INK;x.stroke();
   if(result) {
-    txt(x,e.title,827,356,70,e.good?GREEN:RED,{stroke:INK,sw:.1,maxW:620});
+    txt(x,e.title,827,356,70,e.good?GREEN:RED,{stroke:INK,sw:LG(.1,.05),maxW:620});
     drawStats(x,827,470,2.3);
   } else if(e) {
-    txt(x,e.title,827,362,70,e.good?GREEN:RED,{stroke:INK,sw:.1,maxW:620});
-    txt(x,T_RULE1+'。',827,446,34,INK,{font:ROUND,stroke:null,maxW:620});
-    txt(x,T_RULE2+'。',827,498,34,INK,{font:ROUND,stroke:null,maxW:620});
+    txt(x,e.title,827,362,70,e.good?GREEN:RED,{stroke:INK,sw:LG(.1,.05),maxW:620});
+    txt(x,T_RULE1+LG('。','.'),827,446,34,INK,{font:ROUND,stroke:null,maxW:620});
+    txt(x,T_RULE2+LG('。','.'),827,498,34,INK,{font:ROUND,stroke:null,maxW:620});
   } else {
-    txt(x,EYEBROW,827,350,50,RED,{stroke:INK,sw:.1,maxW:620});
-    txt(x,T_RULE1+'。',827,440,34,INK,{font:ROUND,stroke:null,maxW:620});
-    txt(x,T_RULE2+'。',827,492,34,INK,{font:ROUND,stroke:null,maxW:620});
+    txt(x,EYEBROW,827,350,50,RED,{stroke:INK,sw:LG(.1,.05),maxW:620});
+    txt(x,T_RULE1+LG('。','.'),827,440,34,INK,{font:ROUND,stroke:null,maxW:620});
+    txt(x,T_RULE2+LG('。','.'),827,492,34,INK,{font:ROUND,stroke:null,maxW:620});
   }
   txt(x,T_ASK,827,606,42,'#fff',{sw:.22,maxW:660});
   return new Promise(res2=>c.toBlob(res2,'image/png'));
@@ -578,7 +646,7 @@ async function prepareShare(g) {
     shareFile=new File([blob],'tento.png',{type:'image/png'});
     // Phones that can share files: the picture is the main way to post, so its button leads.
     const sheet=canShareFile();
-    $('save').textContent=sheet?'画像でシェア':'画像を保存';
+    $('save').textContent=sheet?LG('画像でシェア','이미지로 공유'):LG('画像を保存','이미지 저장');
     $('save').className=sheet?'':'alt';
     $('save').style.display=TOUCH?'inline-flex':'none';
     resize();
@@ -593,15 +661,15 @@ function download() {
 function note(text) { const el=$('tip');el.textContent=text;el.style.display='block';resize(); }
 // On PC the picture goes to the clipboard first (⌘V / Ctrl+V into the post), falling back to a download;
 // X opens after the copy, while the page still has focus.
-if(!TOUCH)$('share').innerHTML='Xでポスト<small>画像もコピー</small>';
+if(!TOUCH)$('share').innerHTML=LG('Xでポスト<small>画像もコピー</small>','X에 올리기<small>이미지도 복사</small>');
 $('share').addEventListener('click',async e=>{
   if(TOUCH||!shareFile)return;
   e.preventDefault();
   const href=$('share').href, paste=/Mac/.test(navigator.platform)?'⌘V':'Ctrl+V';
   try {
     await navigator.clipboard.write([new ClipboardItem({'image/png':shareFile})]);
-    note(`リンクにカードが付きます。自分の結果の画像も付けるなら ${paste}`);
-  } catch(err) { console.warn('clipboard',err);download();note('画像を保存しました。投稿に添付してください'); }
+    note(LG(`リンクにカードが付きます。自分の結果の画像も付けるなら ${paste}`,`링크에 카드가 표시돼요. 내 결과 이미지도 넣으려면 ${paste}로 붙여 넣으세요`));
+  } catch(err) { console.warn('clipboard',err);download();note(LG('画像を保存しました。投稿に添付してください','이미지를 저장했어요. 게시물에 첨부해 주세요')); }
   window.open(href,'_blank','noopener');
 });
 $('save').addEventListener('click',e=>{
