@@ -52,6 +52,19 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:4px solid var(--
 #save{display:none}
 #tip{display:none;margin:6px 0 0;padding:6px;font-size:13px;font-weight:800;line-height:1.4;background:var(--ink);color:#fff;border-radius:10px}
 #result .credit{margin-top:6px;font-size:11px}
+/* Korean (?hl=ko): the web fonts have no Hangul, so Hangul falls back to a heavy local system face. */
+@font-face{font-family:"KoDisplay";src:local("AppleSDGothicNeo-Heavy"),local("Apple SD Gothic Neo Heavy"),local("AppleSDGothicNeo-ExtraBold"),local("Malgun Gothic Bold"),local("MalgunGothicBold"),local("NotoSansKR-Black"),local("Noto Sans KR Black"),local("NotoSansCJKkr-Black"),local("Noto Sans CJK KR Black");unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7FF}
+html:lang(ko) body,html:lang(ko) #title .eyebrow{font-family:"M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;word-break:keep-all}
+html:lang(ko) .t{font-family:"Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;word-spacing:.18em}
+/* English (?hl=en): Dela Gothic One's space is very narrow, and the outline closes it up. Korean and English titles go on two lines. */
+html:lang(en) .t{word-spacing:.18em}
+html:lang(ko) #title h1,html:lang(en) #title h1{line-height:1.02}
+html:lang(en) #title h1{font-size:clamp(34px,6dvh,46px)}
+html:lang(en) #home .lead{font-size:clamp(15px,4.4vw,18px)}
+html:lang(en) #home .lead span,html:lang(en) #home .sub span,html:lang(ko) #home .sub span{display:block;text-wrap:balance}
+html:lang(ko) #home .sub,html:lang(en) #home .sub{text-wrap:balance}
+/* 「Share picture」 is wider than its Japanese, so the three buttons of the result row get a smaller size on narrow phones. */
+@media(max-width:380px){html:lang(en) .actions .btn,html:lang(en) .actions button{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -69,12 +82,45 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rand=(a,b)=>a+Math.random()*(b-a
 const show=(id,on)=>{$(id).hidden=!on;};
 const query=new URLSearchParams(location.search), CARD_MODE=query.has('card');
 const TOUCH=matchMedia('(pointer: coarse)').matches;
-const URL_PUBLIC='https://lys-games.github.io/mini-games/shime/', URL_CARD=URL_PUBLIC+'card/';
-const HASHTAG='#お手を拝借';
-const DISPLAY='X "Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
-const ROUND='800 X "M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+
+/* ---------- language ---------- */
+// ?hl=ja, ?hl=ko or ?hl=en picks the language; otherwise the first device language the game has (navigator.languages,
+// then navigator.language), and Japanese when none matches. The voices stay the Japanese recordings in every
+// language; only the text changes. The 締め keep their Japanese names, and the Korean and English text says how many
+// claps each one has.
+const HL=((L)=>{const q=query.get('hl');if(L.includes(q))return q;for(const n of [...(navigator.languages||[]),navigator.language||'']){const p=String(n).toLowerCase().split(/[-_]/)[0];if(L.includes(p))return p;}return 'ja';})(['ja','ko']);
+const KO=HL==='ko', EN=HL==='en';
+const LG=(ja,ko,en)=>KO?ko:EN?en:ja;
+// Dela Gothic One's space is very narrow and the outline closes it up, so English display text gets a wider one (Hangul
+// spaces come out right already).
+const SP=str=>EN?String(str).replace(/ /g,'\u2002'):String(str);
+const URL_PUBLIC='https://lys-games.github.io/mini-games/shime/', URL_CARD=URL_PUBLIC+'card/'+LG('','ko/','en/');
+const HASHTAG=LG('#お手を拝借','#박수한번부탁합니다','#LendMeYourHands');
+const DISPLAY=KO||EN?'X "Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'X "Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+const ROUND=KO||EN?'800 X "M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'800 X "M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+const TITLE=LG(['お手を拝借！'],['박수 한번','부탁합니다!'],['Lend Me','Your Hands!']);
+const T_ASK=LG('あなたは、ちゃんと締められる？','당신은 제대로 맞출 수 있을까?','Can you close the party right?');
+const T_CUSTOM=LG(0,0,'At Japanese year-end parties, everyone claps together to close the night.');
+if(KO||EN) {
+  document.documentElement.lang=HL;document.title=TITLE.join(' ');
+  document.querySelector('meta[name=description]').content=LG(0,'송년회 마지막, 부장님의 “요~옷!”에 맞춰 다 같이 박수로 마무리하는 리듬 게임. 일본 회사의 마무리 박수 잇폰지메(짝짝짝×3 + 짝, 열 번)와 잇초지메(짝 한 번), 틀리지 않고 칠 수 있을까? 혼자만 어긋나면 민망하다. 무료 미니게임.',
+    'Japanese year-end parties close with everyone clapping together on the boss\'s call. Clap in time with the table: the ippon-jime is 3, 3, 3, then 1, ten claps, and the itcho-jime is a single clap. Be the only one off and it gets awkward. A free rhythm mini game.');
+  cv.setAttribute('aria-label',LG(0,'송년회 자리. 부장님의 “요~옷!” 다음에 모두가 박수를 칠 때 화면을 탭해서 함께 친다.','A year-end office party. After the boss calls "Yo-oh!", tap the screen to clap along with everyone.'));
+  const t=$('title');t.querySelector('.eyebrow').textContent=LG(0,'송년회, 마지막 임무','');t.querySelector('h1').innerHTML=TITLE.join('<br>');
+  if(EN){t.querySelector('.eyebrow').hidden=true;$('home').querySelector('.lead').textContent=T_CUSTOM;}
+  else $('home').querySelector('.lead').textContent='다 같이 박수로 마무리하자!';
+  $('go').textContent=LG(0,'박수 한번 부탁합니다!','Lend me your hands!');
+  $('result').setAttribute('aria-label',LG(0,'결과','Result'));
+  $('again').textContent=LG(0,'한 번 더','Play again');$('share').textContent=LG(0,'X에 올리기','Post on X');$('save').textContent=LG(0,'이미지 저장','Save picture');
+  const steam=`<a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=shime_${HL}" target="_blank" rel="noopener">${LG(0,'『Gopher It』 Steam에서 판매 중','Gopher It, out now on Steam')}</a>`;
+  for(const el of document.querySelectorAll('.credit'))el.innerHTML=LG(0,'제작 ','Made by ')+steam;
+  for(const el of document.querySelectorAll('.voice-credit'))el.innerHTML=el.innerHTML.replace('音声',LG(0,'음성','Voice'));
+}
 const INK='#2a2140', RED='#e8483d', BLUE='#3b82d6', GOLD='#ffc83a', CREAM='#fffdf6', GREY='#7b7390', SKIN='#ffe0c7', GREEN='#2f9e56';
 const now=()=>performance.now()/1000;
+const T_BANNER=LG('大 忘 年 会','송 년 회','大 忘 年 会'), T_QUIET=LG('シーン…','정적…','Silence...'), T_SYNC=LG('シンクロ率','싱크로율','Sync');
+const T_NEVER=LG('一度も叩かなかった','한 번도 안 쳤다','Never clapped'), T_ODD=LG('一人だけズレると、気まずい','혼자만 어긋나면 민망해','Clap out of sync? Awkward.');
+const T_KNOW=LG('「一本締め」と「一丁締め」、わかる？','잇폰지메와 잇초지메, 구별할 수 있어?','Ippon-jime or itcho-jime: do you know them?');
 
 /* ---------- tuning ---------- */
 const BEAT=.3;               // one 「パ」 of 「パパパン」, in seconds
@@ -113,8 +159,52 @@ const SAY = [
   {"id":"none","text":"…叩かんのかね","m":"low"},
   {"id":"osaka","text":"大阪締めまで|できるとは！","m":"happy"}
 ];
+// The same lines written in Korean and English, by id (?hl=ko, ?hl=en). The voices stay the Japanese recordings; ja
+// keeps the Japanese text, whose length sets a line's time when its recording is not loaded. The callouts before the
+// claps say how many claps come.
+const SAY_KO={
+  intro_ippon:'그럼, 잇폰지메로!|짝짝짝×3 + 짝!',
+  intro_itcho:'그럼, 잇초지메로!|딱 한 번, 짝!',
+  intro_osaka:'오늘은|오사카지메다!',
+  haishaku:'박수 한번|부탁합니다!',
+  yoo:'요~옷!',
+  utsu:'우치마쇼!|짝, 짝!',
+  mohitotsu:'모히토쓰세!|짝, 짝!',
+  iwaute:'이오테 산도!|짝짝, 짝!',
+  perfect:'완벽하군!|내년에도 부탁하네!',
+  good:'모두|수고 많았네!',
+  ok:'좀 어긋났지만…|뭐, 됐네!',
+  bara:'…박자가|엉망이잖나',
+  extra:'…방금 ‘짝’ 친|사람, 누군가?',
+  flying:'자네, 너무 빠르네!',
+  itcho:'잇폰지메는|열 번이라네, 자네',
+  ippon:'잇초지메는|한 번이라네, 자네',
+  none:'…박수|안 칠 텐가?',
+  osaka:'오사카지메까지|해내다니!'
+};
+const SAY_EN={
+  intro_ippon:'Ippon-jime!|3, 3, 3, then 1!',
+  intro_itcho:'Itcho-jime!|Just one clap!',
+  intro_osaka:'Today it\'s the|Osaka-jime!',
+  haishaku:'Lend me|your hands!',
+  yoo:'Yo-oh!',
+  utsu:'Uchimasho!|Clap, clap!',
+  mohitotsu:'Mo hitotsu se!|Clap, clap!',
+  iwaute:'Iote sando!|Clap-clap, clap!',
+  perfect:'Perfect!|Same again next year!',
+  good:'Thank you,|everyone!',
+  ok:'A little off...|but it\'ll do!',
+  bara:'...That was|all over the place',
+  extra:'...Who did|that last clap?',
+  flying:'Too early,|my friend!',
+  itcho:'Ippon-jime is|ten claps, you know',
+  ippon:'Itcho-jime is|just one clap!',
+  none:'...Not clapping,|are we?',
+  osaka:'You even know|the Osaka-jime!'
+};
+if(KO||EN)for(const l of SAY){l.ja=l.text;l.text=(KO?SAY_KO:SAY_EN)[l.id];}
 const LINE=Object.fromEntries(SAY.map(l=>[l.id,l]));
-const KIND={ippon:'一本締め',itcho:'一丁締め',osaka:'大阪締め'};
+const KIND=LG({ippon:'一本締め',itcho:'一丁締め',osaka:'大阪締め'},{ippon:'잇폰지메',itcho:'잇초지메',osaka:'오사카지메'},{ippon:'Ippon-jime',itcho:'Itcho-jime',osaka:'Osaka-jime'});
 // The endings. share is how the post tells it; note is the small line under the score.
 // Card pages (card/e<k>.html, built by tools/cards.cjs) follow this order.
 const ENDINGS={
@@ -129,8 +219,36 @@ const ENDINGS={
   none:{title:'腕組みしてた人',share:'腕組みしたまま叩かなかった'},
   osaka:{title:'大阪締めもできる人',good:true,share:'まさかの大阪締めを決めた'},
 };
+// Korean and English endings: title, share (how the post tells it, in the first person), note.
+const END_KO={
+  perfect:['마무리의 달인','완벽하게 마무리했다'],
+  good:['깔끔한 마무리','깔끔하게 마무리했다'],
+  ok:['살짝 어긋남','살짝 어긋났다'],
+  bara:['박치 인증','나 혼자 박치였다'],
+  extra:['혼자 앙코르','혼자 한 번 더 쳤다'],
+  flying:['부정 출발','혼자 부정 출발했다'],
+  itcho:['그건 잇초지메','‘짝’ 한 번에 멈췄다','잇폰지메는 ‘짝짝짝’×3 + ‘짝’, 열 번'],
+  ippon:['그건 잇폰지메','혼자 ‘짝짝짝’ 계속 쳤다','잇초지메는 ‘짝’ 한 번뿐'],
+  none:['팔짱 낀 구경꾼','팔짱 낀 채 박수를 안 쳤다'],
+  osaka:['오사카지메 달인','오사카지메까지 해냈다'],
+};
+const END_EN={
+  perfect:['Closing Master','I closed it perfectly'],
+  good:['Nice Close','I closed it cleanly'],
+  ok:['A Bit Off','I was a bit off'],
+  bara:['All Over the Place','I was all over the place'],
+  extra:['One Clap Too Many','I clapped one time too many'],
+  flying:['Jumped the Gun','I clapped before everyone else'],
+  itcho:['That\'s Itcho-jime','I stopped after one clap','Ippon-jime is 3, 3, 3, then 1: ten claps'],
+  ippon:['That\'s Ippon-jime','I kept clapping all alone','Itcho-jime is just one clap'],
+  none:['Arms Folded','I sat there with my arms folded'],
+  osaka:['Osaka-jime Pro','I nailed the Osaka-jime'],
+};
+if(KO||EN)for(const id in ENDINGS){const [title,share,note]=(KO?END_KO:END_EN)[id];Object.assign(ENDINGS[id],{title,share,note});}
 const CARD_ID=end=>'e'+(Object.keys(ENDINGS).indexOf(end)+1);
-$('how').innerHTML='部長の「よーおっ！」のあと、<br>みんなに合わせて画面を'+(TOUCH?'タップ':'クリック')+'して拍手。<br>一人だけズレると、気まずい。';
+$('how').innerHTML=LG('部長の「よーおっ！」のあと、<br>みんなに合わせて画面を'+(TOUCH?'タップ':'クリック')+'して拍手。<br>一人だけズレると、気まずい。',
+  '<span>부장님이 “요~옷!” 하면, 다들 칠 때 같이 '+(TOUCH?'탭':'클릭')+'해서 박수!</span><span>잇폰지메는 짝짝짝×3 + 짝, 잇초지메는 짝 한 번.</span><span>혼자만 어긋나면 민망해</span>',
+  '<span>After the boss calls "Yo-oh!", '+(TOUCH?'tap':'click')+' to clap with everyone.</span><span>Ippon-jime: 3,&nbsp;3,&nbsp;3,&nbsp;then&nbsp;1. Itcho&#8209;jime:&nbsp;just&nbsp;one.</span><span>Be the only one off and it gets awkward.</span>');
 
 /* ---------- layout ---------- */
 // Stage units: 400 wide, 680 tall. Each screen fits a band of the stage between the UI blocks.
@@ -208,8 +326,8 @@ const lag=()=>ac?clamp(ac.outputLatency||ac.baseLatency||0,0,.25):0;   // how lo
 let T=0, voiceUntil=0, speaker=null, bub=null, generation=0;
 const lastSaid={};
 const estimate=text=>clamp(.35+.12*text.replace('|','').length,.7,3);
-const dur=id=>buffers['v_'+id]?.duration??estimate(LINE[id].text);
-function showLine(id,o={}) { bub={text:LINE[id].text,shout:!!o.shout,until:o.hold?Infinity:T+Math.max(1.2,dur(id)+.5)};voiceUntil=T+dur(id)+.1; }
+const dur=id=>buffers['v_'+id]?.duration??estimate(LINE[id].ja||LINE[id].text);
+function showLine(id,o={}) { bub={id,text:LINE[id].text,shout:!!o.shout,until:o.hold?Infinity:T+Math.max(1.2,dur(id)+.5)};voiceUntil=T+dur(id)+.1; }
 function speak(id,o={}) { speaker=play('v_'+id,1);showLine(id,o);return dur(id); }
 function stopVoices() { try{speaker?.stop();}catch(_){} speaker=null;voiceUntil=0;bub=null; }
 
@@ -217,7 +335,7 @@ function stopVoices() { try{speaker?.stop();}catch(_){} speaker=null;voiceUntil=
 let hasStarted=false, timers=[];
 let kind='ippon';
 let plan=null;            // {exp:[when each clap is heard], lines, t0, end} in performance seconds
-let taps=[], marks=[];    // marks: {t,text} little words that pop up (！？, シーン…)
+let taps=[], marks=[];    // marks: {t,text,quiet} little words that pop up (！？, シーン…)
 let handT=-9, stareUntil=0;
 let res=null;             // {end,score,off,extras,t0,shown}
 let best=null, isBest=false, shareFile=null, shareText='';
@@ -303,14 +421,16 @@ function tap(t) {
   taps.push(t);
   const far=plan.exp.every(e=>Math.abs(t-e)>WIN);
   if(far&&t<plan.exp[0]){stareUntil=t+.7;marks.push({t,text:'！？',x:Math.random()<.5?60:128});}
-  if(far&&t>plan.exp[plan.exp.length-1]){stareUntil=Infinity;marks.push({t,text:'シーン…',x:94});}
+  if(far&&t>plan.exp[plan.exp.length-1]){stareUntil=Infinity;marks.push({t,text:T_QUIET,quiet:true,x:94});}
 }
 function finish() {
   const j=judge(plan.exp,taps,kind), e=ENDINGS[j.end];
   res={...j,t0:T};
   setState('reveal');
   if(j.end!=='none'&&(best===null||j.score>best)){best=j.score;isBest=true;try{localStorage.setItem('shime.best',String(best));}catch(_){}}
-  shareText=`忘年会の${KIND[kind]}で、${e.share}。`+(j.end==='none'?'':`シンクロ率${j.score}%`+(j.off!==null?`（平均ズレ${j.off}ms）`:'')+'。')+`\nあなたは、ちゃんと締められる？ ${HASHTAG}`;
+  shareText=LG(`忘年会の${KIND[kind]}で、${e.share}。`+(j.end==='none'?'':`シンクロ率${j.score}%`+(j.off!==null?`（平均ズレ${j.off}ms）`:'')+'。'),
+    `송년회 ${KIND[kind]}에서 ${e.share}.`+(j.end==='none'?'':` 싱크로율 ${j.score}%`+(j.off!==null?` (평균 오차 ${j.off}ms)`:'')+'.'),
+    `${KIND[kind]} at the year-end party: ${e.share}.`+(j.end==='none'?'':` Sync ${j.score}%`+(j.off!==null?` (avg. offset ${j.off}ms)`:'')+'.'))+`\n${T_ASK} ${HASHTAG}`;
   $('share').href='https://x.com/intent/post?text='+encodeURIComponent(shareText)+'&url='+encodeURIComponent(URL_CARD+CARD_ID(j.end)+'.html');
   later(e.good?.15:.5,()=>{
     res.shown=T;
@@ -338,7 +458,7 @@ $('again').addEventListener('click',start);
 /* ---------- art ---------- */
 function txt(c,str,x,y,size,fill,o={}) {
   c.save();c.translate(x,y);if(o.rot)c.rotate(o.rot);
-  const font=o.font||DISPLAY;c.font=font.replace('X',size+'px');c.textAlign=o.align||'center';c.textBaseline='middle';c.lineJoin='round';
+  const font=o.font||DISPLAY;if(font===DISPLAY)str=SP(str);c.font=font.replace('X',size+'px');c.textAlign=o.align||'center';c.textBaseline='middle';c.lineJoin='round';
   if(o.maxW){const w=c.measureText(str).width;if(w>o.maxW){size*=o.maxW/w;c.font=font.replace('X',size+'px');}}
   if(o.stroke!==null){c.lineWidth=size*(o.sw??.18);c.strokeStyle=o.stroke||INK;c.strokeText(str,0,0);}
   c.fillStyle=fill;c.fillText(str,0,0);c.restore();
@@ -424,7 +544,7 @@ function drawBubble(c) {
   const lines=bub.text.split('|'), font=bub.shout?DISPLAY:ROUND, room=BUB.right-BUB.left-2*BUB.pad;
   let size=bub.shout?26:23;
   c.font=font.replace('X',size+'px');
-  let tw=Math.max(...lines.map(l=>c.measureText(l).width));
+  let tw=Math.max(...lines.map(l=>c.measureText(font===DISPLAY?SP(l):l).width));
   if(tw>room){size*=room/tw;tw=room;}
   let lh=size*1.3, h=lines.length*lh+22;
   if(h>BUB.bottom-BUB.top){const k=(BUB.bottom-BUB.top)/h;size*=k;lh*=k;h=BUB.bottom-BUB.top;}
@@ -478,7 +598,7 @@ function drawScene(c,t) {
   if(res){m=res.shown?(isGood()?'cheer':'stare'):(stareUntil===Infinity?'stare':'ready');if(isGood())gap=14*Math.abs(Math.sin(t*16));}
   // Banner, people, table.
   rr(c,34,120,332,40,6);c.fillStyle='#fff';c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();
-  txt(c,'大 忘 年 会',200,141,24,RED,{stroke:null});
+  txt(c,T_BANNER,200,141,24,RED,{stroke:null});
   for(const p of [CROWD[0],CROWD[3],CROWD[1],CROWD[2]]){drawPerson(c,p,m,gap,false,t);if(spark>0)star(c,p.x,p.y+74*p.k,13*spark*p.k,GOLD);}
   drawPerson(c,BUCHO,m,gap,!!bub&&T<voiceUntil,t);if(spark>0)star(c,BUCHO.x,BUCHO.y+78,15*spark,GOLD);
   rr(c,-10,412,420,60,8);c.fillStyle='#b9743c';c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
@@ -488,9 +608,9 @@ function drawScene(c,t) {
   drawBubble(c);
   if(state==='intro'||state==='play') {
     if(state==='play')drawTimeline(c,20,478,360,40,n);
-    for(const k of marks){const u=(n-k.t)/1.1;if(u<1)txt(c,k.text,k.x,214-u*14,k.text==='シーン…'?30:30,k.text==='シーン…'?'#fff':GOLD,{sw:.22,rot:.08});}
+    for(const k of marks){const u=(n-k.t)/1.1;if(u<1)txt(c,k.text,k.x,214-u*14,30,k.quiet?'#fff':GOLD,{sw:.22,rot:.08});}
     drawHands(c,easeOut((n-handT)/.16));
-    if(state==='play'&&!taps.length&&n<plan.exp[0])plain(c,'みんなに合わせて、'+(TOUCH?'タップ':'クリック')+'で拍手！',200,499,16,INK);
+    if(state==='play'&&!taps.length&&n<plan.exp[0])plain(c,LG('みんなに合わせて、'+(TOUCH?'タップ':'クリック')+'で拍手！','다들 칠 때 같이 '+(TOUCH?'탭':'클릭')+'!',(TOUCH?'Tap':'Click')+' to clap with everyone!'),200,499,16,INK,{maxW:360});
   }
   if(res&&res.shown) {
     // The score plate.
@@ -499,12 +619,12 @@ function drawScene(c,t) {
     rr(c,-186,-55,372,112,16);c.fillStyle=CREAM;c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
     plain(c,KIND[kind],-176,-39,13,GREY,{align:'left'});
     txt(c,e.title,-176,-13,23,e.good?GREEN:RED,{stroke:null,align:'left',maxW:214});
-    if(res.end==='none')plain(c,'一度も叩かなかった',176,-13,14,INK,{align:'right',maxW:130});
-    else {plain(c,'シンクロ率',176,-39,13,INK,{align:'right'});txt(c,sc+'%',176,-13,31,e.good?GREEN:RED,{stroke:null,align:'right',maxW:130});}
+    if(res.end==='none')plain(c,T_NEVER,176,-13,14,INK,{align:'right',maxW:130});
+    else {plain(c,T_SYNC,176,-39,13,INK,{align:'right'});txt(c,sc+'%',176,-13,31,e.good?GREEN:RED,{stroke:null,align:'right',maxW:130});}
     c.restore();
     c.globalAlpha=k;
     drawTimeline(c,26,528,348,22,Infinity,{fill:'#fff'});
-    plain(c,e.note||(res.end==='none'?'みんなが、こっちを見ている':(res.off!==null?`平均ズレ ${res.off}ms　`:'')+(res.extras?`余計な拍手 ${res.extras}回　`:'')+(isBest?'自己ベスト！':best!==null?`ベスト ${best}%`:'')),200,564,13,e.note||isBest?RED:GREY,{maxW:350});
+    plain(c,e.note||(res.end==='none'?LG('みんなが、こっちを見ている','다들 나만 쳐다보고 있다','Everyone is looking at you'):(res.off!==null?LG(`平均ズレ ${res.off}ms　`,`평균 오차 ${res.off}ms　`,`Avg. offset ${res.off}ms　`):'')+(res.extras?LG(`余計な拍手 ${res.extras}回　`,`괜한 박수 ${res.extras}번　`,`Extra claps ${res.extras}　`):'')+(isBest?LG('自己ベスト！','최고 기록 경신!','New best!'):best!==null?LG(`ベスト ${best}%`,`최고 기록 ${best}%`,`Best ${best}%`):'')),200,564,13,e.note||isBest?RED:GREY,{maxW:350});
     c.globalAlpha=1;
   }
 }
@@ -523,8 +643,8 @@ function frame(ts) {
 // claps on a line. 'card' and 'thumb': everyone ready, hands apart; 'card' with an ending (endId) is that ending's
 // link preview: the table's reaction, the 部長's line and the ending's title, no score.
 async function drawShareImage(what,endId) {
-  await document.fonts?.load('60px "Dela Gothic One"','お手を拝借！忘年会、最後の大仕事シンクロ率一本締め一丁締め大阪締めあなたは、ちゃんと締められる？0123456789%'+Object.values(ENDINGS).map(e=>e.title).join('')+SAY.map(l=>l.text).join(''));
-  await document.fonts?.load('800 30px "M PLUS Rounded 1c"','シンクロ率平均ズレ余計な拍手回ms0123456789みんなの自分'+SAY.map(l=>l.text).join(''));
+  await document.fonts?.load('60px "Dela Gothic One"','お手を拝借！忘年会、最後の大仕事シンクロ率一本締め一丁締め大阪締めあなたは、ちゃんと締められる？0123456789%'+TITLE.join('')+T_ASK+T_SYNC+T_ODD+Object.values(KIND).join('')+Object.values(ENDINGS).map(e=>e.title).join('')+SAY.map(l=>l.text).join(''));
+  await document.fonts?.load('800 30px "M PLUS Rounded 1c"','シンクロ率平均ズレ余計な拍手回ms0123456789みんなの自分'+T_SYNC+T_NEVER+T_KNOW+Object.values(KIND).join('')+SAY.map(l=>l.text).join(''));
   const c=document.createElement('canvas');c.width=1200;c.height=675;
   const x=c.getContext('2d'), result=what==='result', end=result?res.end:what==='card'&&ENDINGS[endId]?endId:null, e=end?ENDINGS[end]:null;
   x.fillStyle='#ffe2a8';x.fillRect(0,0,1200,675);
@@ -534,20 +654,20 @@ async function drawShareImage(what,endId) {
   x.save();rr(x,36,36,560,603,28);x.clip();x.translate(36,36-112*1.4);x.scale(1.4,1.4);
   const m=e?(e.good?'cheer':'stare'):'ready', g=e?(e.good?4:14):30;
   rr(x,34,120,332,40,6);x.fillStyle='#fff';x.fill();x.lineWidth=3;x.strokeStyle=INK;x.stroke();
-  txt(x,'大 忘 年 会',200,141,24,RED,{stroke:null});
+  txt(x,T_BANNER,200,141,24,RED,{stroke:null});
   for(const p of [CROWD[0],CROWD[3],CROWD[1],CROWD[2]])drawPerson(x,p,m,g,false,.5);
   drawPerson(x,BUCHO,m,g,false,.5);
   rr(x,-10,412,420,60,8);x.fillStyle='#b9743c';x.fill();x.lineWidth=3.5;x.strokeStyle=INK;x.stroke();
   x.fillStyle='#9a5a2a';x.fillRect(-8,452,416,18);
   for(const [mx,k] of [[40,.8],[150,.9],[262,.9],[372,.8]])drawMug(x,mx,438,k);
-  if(e&&!e.good)txt(x,end==='none'?'じーっ…':'シーン…',306,206,30,'#fff',{sw:.22,rot:.08});
+  if(e&&!e.good)txt(x,end==='none'?LG('じーっ…','빤히…','Stare...'):T_QUIET,306,206,30,'#fff',{sw:.22,rot:.08,maxW:170});
   x.translate(0,-70);drawHands(x,end==='none'?1:e?.12:1);
   x.restore();
   rr(x,36,36,560,603,28);x.lineWidth=6;x.strokeStyle=INK;x.stroke();
   // Title, top right.
-  txt(x,'お手を拝借！',910,78,62,RED,{sw:.12,maxW:540});
+  txt(x,TITLE.join(' '),910,78,62,RED,{sw:.12,maxW:500});
   // The 部長's line.
-  const line=(e?LINE[end].text:'それでは、|一本締めで！').split('|');
+  const line=(e?LINE[end].text:LINE.intro_ippon.text).split('|');
   const bw=540, bh=line.length>1?136:92, bx=640, by=128;
   rr(x,bx+2,by+7,bw,bh,24);x.fillStyle=INK;x.fill();
   rr(x,bx,by,bw,bh,24);x.fillStyle='#fff';x.fill();x.lineWidth=5;x.strokeStyle=INK;x.stroke();
@@ -559,29 +679,29 @@ async function drawShareImage(what,endId) {
   if(result) {
     txt(x,KIND[kind],910,322,26,GREY,{font:ROUND,stroke:null});
     txt(x,e.title,910,372,54,e.good?GREEN:RED,{stroke:INK,sw:.1,maxW:500});
-    if(res.end==='none')txt(x,'一度も叩かなかった',910,452,36,INK,{font:ROUND,stroke:null,maxW:500});
+    if(res.end==='none')txt(x,T_NEVER,910,452,36,INK,{font:ROUND,stroke:null,maxW:500});
     else {
-      txt(x,'シンクロ率',770,450,32,INK,{font:ROUND,stroke:null});
+      txt(x,T_SYNC,770,450,32,INK,{font:ROUND,stroke:null,maxW:240});
       txt(x,res.score+'%',1000,444,84,e.good?GREEN:RED,{stroke:INK,sw:.1,maxW:300});
     }
     drawTimeline(x,662,498,496,46,Infinity,{fill:'#fff'});
   } else {
     if(e)txt(x,e.title,910,350,54,e.good?GREEN:RED,{stroke:INK,sw:.1,maxW:500});
-    else txt(x,'一人だけズレると、気まずい',910,350,40,RED,{stroke:INK,sw:.1,maxW:500});
-    txt(x,'シンクロ率 ？%',910,450,70,INK,{stroke:'#fff',sw:.14,maxW:500});
-    txt(x,'「一本締め」と「一丁締め」、わかる？',910,524,26,GREY,{font:ROUND,stroke:null,maxW:500});
+    else txt(x,T_ODD,910,350,40,RED,{stroke:INK,sw:.1,maxW:500});
+    txt(x,LG('シンクロ率 ？%','싱크로율 ?%','Sync ?%'),910,450,70,INK,{stroke:'#fff',sw:.14,maxW:500});
+    txt(x,T_KNOW,910,524,26,GREY,{font:ROUND,stroke:null,maxW:500});
   }
-  txt(x,what==='thumb'?'部長の「よーおっ！」に合わせろ':'あなたは、ちゃんと締められる？',910,610,38,'#fff',{sw:.22,maxW:560});
+  txt(x,what==='thumb'?LG('部長の「よーおっ！」に合わせろ','부장님의 “요~옷!”에 맞춰라','Clap on the boss\'s "Yo-oh!"'):T_ASK,910,610,38,'#fff',{sw:.22,maxW:560});
   return new Promise(res2=>c.toBlob(res2,'image/png'));
 }
 async function prepareShare(g) {
   try {
     const blob=await drawShareImage('result');
     if(g!==generation||!blob)return;
-    shareFile=new File([blob],'shime.png',{type:'image/png'});
+    shareFile=new File([blob],LG('shime.png','bakssu-hanbeon.png','lend-me-your-hands.png'),{type:'image/png'});
     // Phones that can share files: the picture is the main way to post, so its button leads.
     const sheet=canShareFile();
-    $('save').textContent=sheet?'画像でシェア':'画像を保存';
+    $('save').textContent=sheet?LG('画像でシェア','이미지로 공유','Share picture'):LG('画像を保存','이미지 저장','Save picture');
     $('save').className=sheet?'':'alt';
     $('save').style.display=TOUCH?'inline-flex':'none';
     resize();
@@ -596,15 +716,15 @@ function download() {
 function note(text) { const el=$('tip');el.textContent=text;el.style.display='block';resize(); }
 // On PC the picture goes to the clipboard first (⌘V / Ctrl+V into the post), falling back to a download;
 // X opens after the copy, while the page still has focus.
-if(!TOUCH)$('share').innerHTML='Xでポスト<small>画像もコピー</small>';
+if(!TOUCH)$('share').innerHTML=LG('Xでポスト<small>画像もコピー</small>','X에 올리기<small>이미지도 복사</small>','Post on X<small>also copies the picture</small>');
 $('share').addEventListener('click',async e=>{
   if(TOUCH||!shareFile)return;
   e.preventDefault();
   const href=$('share').href, paste=/Mac/.test(navigator.platform)?'⌘V':'Ctrl+V';
   try {
     await navigator.clipboard.write([new ClipboardItem({'image/png':shareFile})]);
-    note(`リンクにカードが付きます。自分の結果の画像も付けるなら ${paste}`);
-  } catch(err) { console.warn('clipboard',err);download();note('画像を保存しました。投稿に添付してください'); }
+    note(LG(`リンクにカードが付きます。自分の結果の画像も付けるなら ${paste}`,`링크에 카드가 표시돼요. 내 결과 이미지도 넣으려면 ${paste}로 붙여 넣으세요`,`The link adds a preview card. Want your result picture in the post too? Paste it with ${paste}`));
+  } catch(err) { console.warn('clipboard',err);download();note(LG('画像を保存しました。投稿に添付してください','이미지를 저장했어요. 게시물에 첨부해 주세요','Picture saved. Add it to your post.')); }
   window.open(href,'_blank','noopener');
 });
 $('save').addEventListener('click',e=>{
