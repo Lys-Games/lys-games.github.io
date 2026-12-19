@@ -88,7 +88,7 @@ const TOUCH=matchMedia('(pointer: coarse)').matches;
 // then navigator.language), and Japanese when none matches. The voices stay the Japanese recordings in every
 // language; only the text changes. The 締め keep their Japanese names, and the Korean and English text says how many
 // claps each one has.
-const HL=((L)=>{const q=query.get('hl');if(L.includes(q))return q;for(const n of [...(navigator.languages||[]),navigator.language||'']){const p=String(n).toLowerCase().split(/[-_]/)[0];if(L.includes(p))return p;}return 'ja';})(['ja','ko']);
+const HL=((L)=>{const q=query.get('hl');if(L.includes(q))return q;for(const n of [...(navigator.languages||[]),navigator.language||'']){const p=String(n).toLowerCase().split(/[-_]/)[0];if(L.includes(p))return p;}return 'ja';})(['ja','ko','en']);
 const KO=HL==='ko', EN=HL==='en';
 const LG=(ja,ko,en)=>KO?ko:EN?en:ja;
 // Dela Gothic One's space is very narrow and the outline closes it up, so English display text gets a wider one (Hangul
