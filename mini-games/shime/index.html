@@ -116,6 +116,7 @@ const SAY = [
 const LINE=Object.fromEntries(SAY.map(l=>[l.id,l]));
 const KIND={ippon:'一本締め',itcho:'一丁締め',osaka:'大阪締め'};
 // The endings. share is how the post tells it; note is the small line under the score.
+// Card pages (card/e<k>.html, built by tools/cards.cjs) follow this order.
 const ENDINGS={
   perfect:{title:'締めの達人',good:true,share:'完璧に締めた'},
   good:{title:'いい締め',good:true,share:'きれいに締めた'},
@@ -128,6 +129,7 @@ const ENDINGS={
   none:{title:'腕組みしてた人',share:'腕組みしたまま叩かなかった'},
   osaka:{title:'大阪締めもできる人',good:true,share:'まさかの大阪締めを決めた'},
 };
+const CARD_ID=end=>'e'+(Object.keys(ENDINGS).indexOf(end)+1);
 $('how').innerHTML='部長の「よーおっ！」のあと、<br>みんなに合わせて画面を'+(TOUCH?'タップ':'クリック')+'して拍手。<br>一人だけズレると、気まずい。';
 
 /* ---------- layout ---------- */
@@ -300,8 +302,8 @@ function tap(t) {
   if(state!=='play'||!plan)return;
   taps.push(t);
   const far=plan.exp.every(e=>Math.abs(t-e)>WIN);
-  if(far&&t<plan.exp[0]){stareUntil=t+.7;marks.push({t,text:'！？',x:Math.random()<.5?84:316});}
-  if(far&&t>plan.exp[plan.exp.length-1]){stareUntil=Infinity;marks.push({t,text:'シーン…',x:306});}
+  if(far&&t<plan.exp[0]){stareUntil=t+.7;marks.push({t,text:'！？',x:Math.random()<.5?60:128});}
+  if(far&&t>plan.exp[plan.exp.length-1]){stareUntil=Infinity;marks.push({t,text:'シーン…',x:94});}
 }
 function finish() {
   const j=judge(plan.exp,taps,kind), e=ENDINGS[j.end];
@@ -309,7 +311,7 @@ function finish() {
   setState('reveal');
   if(j.end!=='none'&&(best===null||j.score>best)){best=j.score;isBest=true;try{localStorage.setItem('shime.best',String(best));}catch(_){}}
   shareText=`忘年会の${KIND[kind]}で、${e.share}。`+(j.end==='none'?'':`シンクロ率${j.score}%`+(j.off!==null?`（平均ズレ${j.off}ms）`:'')+'。')+`\nあなたは、ちゃんと締められる？ ${HASHTAG}`;
-  $('share').href='https://x.com/intent/post?text='+encodeURIComponent(shareText)+'&url='+encodeURIComponent(URL_CARD);
+  $('share').href='https://x.com/intent/post?text='+encodeURIComponent(shareText)+'&url='+encodeURIComponent(URL_CARD+CARD_ID(j.end)+'.html');
   later(e.good?.15:.5,()=>{
     res.shown=T;
     if(e.good){applause(1.8);play('k_confirmation_001',.4);}else sadSound();
@@ -397,20 +399,26 @@ function drawMug(c,x,y,k) {
   c.restore();
 }
 // The player's own hands, from the bottom of the screen. open: 0 together, 1 apart.
+// The palm and its thumb are one outline; the thumb is on the inner side (drawn for the right hand, mirrored for the left).
 function drawHands(c,open) {
   c.lineJoin='round';c.lineCap='round';
   for(const s of [-1,1]) {
     c.save();c.translate(200+s*(24+open*66),604);c.rotate(s*(-.12-open*.3));
     rr(c,-34,44,68,150,10);c.fillStyle='#3d4f7a';c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
     rr(c,-37,38,74,22,8);c.fillStyle='#fff';c.fill();c.stroke();
-    c.beginPath();c.ellipse(-s*30,0,12,24,s*.5,0,Math.PI*2);c.fillStyle=SKIN;c.fill();c.stroke();
-    rr(c,-30,-58,60,104,26);c.fillStyle=SKIN;c.fill();c.stroke();
+    if(s<0)c.scale(-1,1);
+    c.beginPath();c.moveTo(0,-58);c.arcTo(30,-58,30,46,26);c.arcTo(30,46,-30,46,26);c.arcTo(-30,46,-30,-58,26);
+    // The thumb: out from the heel of the hand, up to a round tip, back in to the notch at the side of the palm.
+    c.bezierCurveTo(-40,14,-48,-4,-48,-22);c.arc(-41,-22,7,Math.PI,2*Math.PI);c.quadraticCurveTo(-34,-10,-30,-8);
+    c.arcTo(-30,-58,0,-58,26);c.closePath();
+    c.fillStyle=SKIN;c.fill();c.stroke();
     c.lineWidth=2.5;for(const x of [-10,10]){c.beginPath();c.moveTo(x,-52);c.lineTo(x,-26);c.stroke();}
     c.restore();
   }
 }
-// The bubble has the top of the stage to itself; its tail comes down onto the 部長's head.
-const BUB={left:10,right:390,top:8,bottom:112,pad:18};
+// The bubble sits beside the 部長's head, on his right, between the banner and the heads of the table, and its short
+// tail points at his mouth. Body and tail are one path with one outline.
+const BUB={left:192,right:398,bottom:262,top:166,pad:16,mouth:[214,286],ear:228};
 function drawBubble(c) {
   if(!bub)return;
   const lines=bub.text.split('|'), font=bub.shout?DISPLAY:ROUND, room=BUB.right-BUB.left-2*BUB.pad;
@@ -418,14 +426,20 @@ function drawBubble(c) {
   c.font=font.replace('X',size+'px');
   let tw=Math.max(...lines.map(l=>c.measureText(l).width));
   if(tw>room){size*=room/tw;tw=room;}
-  const lh=size*1.3, w=Math.max(130,tw+2*BUB.pad), h=lines.length*lh+22, x=200-w/2, y=BUB.bottom-h-8, tip=[212,222];
+  let lh=size*1.3, h=lines.length*lh+22;
+  if(h>BUB.bottom-BUB.top){const k=(BUB.bottom-BUB.top)/h;size*=k;lh*=k;h=BUB.bottom-BUB.top;}
+  // Clear of his ear when there is room, otherwise over the top of his head.
+  const w=Math.max(120,tw+2*BUB.pad), x=Math.max(BUB.left,Math.min(BUB.ear,BUB.right-w)), y=BUB.bottom-h, r=18;
+  const t0=x+r+2, t1=t0+20, [mx,my]=BUB.mouth;
+  const path=(dx,dy)=>{
+    c.beginPath();c.moveTo(x+r+dx,y+dy);c.arcTo(x+w+dx,y+dy,x+w+dx,y+h+dy,r);c.arcTo(x+w+dx,y+h+dy,x+dx,y+h+dy,r);
+    c.lineTo(t1+dx,y+h+dy);c.lineTo(mx+dx,my+dy);c.lineTo(t0+dx,y+h+dy);
+    c.arcTo(x+dx,y+h+dy,x+dx,y+dy,r);c.arcTo(x+dx,y+dy,x+w+dx,y+dy,r);c.closePath();
+  };
   c.lineJoin='round';c.lineCap='round';
-  rr(c,x+1,y+5,w,h,18);c.fillStyle=INK;c.fill();
-  rr(c,x,y,w,h,18);c.fillStyle='#fff';c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
-  // The tail is cut into the body: white over the outline where it joins, then only its two sides are drawn.
-  c.beginPath();c.moveTo(188,y+h-6);c.lineTo(tip[0],tip[1]);c.lineTo(212,y+h-6);c.closePath();c.fillStyle='#fff';c.fill();
-  c.beginPath();c.moveTo(189,y+h);c.lineTo(tip[0],tip[1]);c.lineTo(211,y+h);c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
-  lines.forEach((l,i)=>txt(c,l,200,y+11+lh*(i+.5),size,bub.shout?RED:INK,{font,stroke:null}));
+  path(1,5);c.fillStyle=INK;c.fill();
+  path(0,0);c.fillStyle='#fff';c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
+  lines.forEach((l,i)=>txt(c,l,x+w/2,y+11+lh*(i+.5),size,bub.shout?RED:INK,{font,stroke:null}));
 }
 function drawRoom(c,w,h) {
   c.fillStyle='#ffe2a8';c.fillRect(0,0,w,h);
@@ -506,18 +520,19 @@ function frame(ts) {
 
 /* ---------- share picture ---------- */
 // 1200x675. kind 'result': the table as it looked after the player's 締め, the 部長's line, the score and the
-// claps on a line. 'card' and 'thumb': everyone ready, hands apart.
-async function drawShareImage(what) {
+// claps on a line. 'card' and 'thumb': everyone ready, hands apart; 'card' with an ending (endId) is that ending's
+// link preview: the table's reaction, the 部長's line and the ending's title, no score.
+async function drawShareImage(what,endId) {
   await document.fonts?.load('60px "Dela Gothic One"','お手を拝借！忘年会、最後の大仕事シンクロ率一本締め一丁締め大阪締めあなたは、ちゃんと締められる？0123456789%'+Object.values(ENDINGS).map(e=>e.title).join('')+SAY.map(l=>l.text).join(''));
   await document.fonts?.load('800 30px "M PLUS Rounded 1c"','シンクロ率平均ズレ余計な拍手回ms0123456789みんなの自分'+SAY.map(l=>l.text).join(''));
   const c=document.createElement('canvas');c.width=1200;c.height=675;
-  const x=c.getContext('2d'), result=what==='result', e=result?ENDINGS[res.end]:null;
+  const x=c.getContext('2d'), result=what==='result', end=result?res.end:what==='card'&&ENDINGS[endId]?endId:null, e=end?ENDINGS[end]:null;
   x.fillStyle='#ffe2a8';x.fillRect(0,0,1200,675);
   x.fillStyle='#ffd489';for(let i=0;i<1200;i+=70)x.fillRect(i,0,5,675);
   // The table, on the left, in a frame.
   rr(x,36,36,560,603,28);x.fillStyle='#ffedc4';x.fill();
   x.save();rr(x,36,36,560,603,28);x.clip();x.translate(36,36-112*1.4);x.scale(1.4,1.4);
-  const m=result?(e.good?'cheer':'stare'):'ready', g=result?(e.good?4:14):30;
+  const m=e?(e.good?'cheer':'stare'):'ready', g=e?(e.good?4:14):30;
   rr(x,34,120,332,40,6);x.fillStyle='#fff';x.fill();x.lineWidth=3;x.strokeStyle=INK;x.stroke();
   txt(x,'大 忘 年 会',200,141,24,RED,{stroke:null});
   for(const p of [CROWD[0],CROWD[3],CROWD[1],CROWD[2]])drawPerson(x,p,m,g,false,.5);
@@ -525,20 +540,20 @@ async function drawShareImage(what) {
   rr(x,-10,412,420,60,8);x.fillStyle='#b9743c';x.fill();x.lineWidth=3.5;x.strokeStyle=INK;x.stroke();
   x.fillStyle='#9a5a2a';x.fillRect(-8,452,416,18);
   for(const [mx,k] of [[40,.8],[150,.9],[262,.9],[372,.8]])drawMug(x,mx,438,k);
-  if(result&&!e.good)txt(x,res.end==='none'?'じーっ…':'シーン…',306,206,30,'#fff',{sw:.22,rot:.08});
-  x.translate(0,-70);drawHands(x,result&&res.end==='none'?1:result?.12:1);
+  if(e&&!e.good)txt(x,end==='none'?'じーっ…':'シーン…',306,206,30,'#fff',{sw:.22,rot:.08});
+  x.translate(0,-70);drawHands(x,end==='none'?1:e?.12:1);
   x.restore();
   rr(x,36,36,560,603,28);x.lineWidth=6;x.strokeStyle=INK;x.stroke();
   // Title, top right.
   txt(x,'お手を拝借！',910,78,62,RED,{sw:.12,maxW:540});
   // The 部長's line.
-  const line=(result?LINE[res.end].text:'それでは、|一本締めで！').split('|');
+  const line=(e?LINE[end].text:'それでは、|一本締めで！').split('|');
   const bw=540, bh=line.length>1?136:92, bx=640, by=128;
   rr(x,bx+2,by+7,bw,bh,24);x.fillStyle=INK;x.fill();
   rr(x,bx,by,bw,bh,24);x.fillStyle='#fff';x.fill();x.lineWidth=5;x.strokeStyle=INK;x.stroke();
   x.beginPath();x.moveTo(bx+6,by+bh/2-16);x.lineTo(bx-48,by+bh/2+26);x.lineTo(bx+6,by+bh/2+16);x.closePath();x.fillStyle='#fff';x.fill();
   x.beginPath();x.moveTo(bx,by+bh/2-16);x.lineTo(bx-48,by+bh/2+26);x.lineTo(bx,by+bh/2+16);x.lineWidth=5;x.strokeStyle=INK;x.stroke();
-  line.forEach((l,i)=>txt(x,l,bx+bw/2,by+bh/2+(i-(line.length-1)/2)*50,result&&!e.good?44:40,result&&!e.good?RED:INK,{font:result&&!e.good?DISPLAY:ROUND,stroke:null,maxW:bw-44}));
+  line.forEach((l,i)=>txt(x,l,bx+bw/2,by+bh/2+(i-(line.length-1)/2)*50,e&&!e.good?44:40,e&&!e.good?RED:INK,{font:e&&!e.good?DISPLAY:ROUND,stroke:null,maxW:bw-44}));
   // The score plate.
   rr(x,640,290,540,270,24);x.fillStyle=CREAM;x.fill();x.lineWidth=5;x.strokeStyle=INK;x.stroke();
   if(result) {
@@ -551,7 +566,8 @@ async function drawShareImage(what) {
     }
     drawTimeline(x,662,498,496,46,Infinity,{fill:'#fff'});
   } else {
-    txt(x,'一人だけズレると、気まずい',910,350,40,RED,{stroke:INK,sw:.1,maxW:500});
+    if(e)txt(x,e.title,910,350,54,e.good?GREEN:RED,{stroke:INK,sw:.1,maxW:500});
+    else txt(x,'一人だけズレると、気まずい',910,350,40,RED,{stroke:INK,sw:.1,maxW:500});
     txt(x,'シンクロ率 ？%',910,450,70,INK,{stroke:'#fff',sw:.14,maxW:500});
     txt(x,'「一本締め」と「一丁締め」、わかる？',910,524,26,GREY,{font:ROUND,stroke:null,maxW:500});
   }
@@ -604,8 +620,8 @@ function showPicture(blob) {
   i.style.cssText='position:fixed;left:0;top:0;width:1200px;height:675px;z-index:99';document.body.append(i);
 }
 /* ---------- boot ---------- */
-// ?card draws the thumbnail, ?card=card the link preview, ?card=<ending id> a sample of that ending's result
-// picture. Card mode never touches the record. ?kind=ippon|itcho|osaka forces the 締め, ?mute=1 silences everything.
+// ?card draws the thumbnail, ?card=card the link preview (&end=<ending id>: that ending's card page picture),
+// ?card=<ending id> a sample of that ending's result picture. Card mode never touches the record. ?kind=ippon|itcho|osaka forces the 締め, ?mute=1 silences everything.
 setState('home');
 requestAnimationFrame(frame);
 // Sample taps per ending, for the cards and the tests: [締め, f(claps) -> tap times].
@@ -632,7 +648,7 @@ if(CARD_MODE) {
   show('home',false);show('title',false);
   const what=query.get('card')||'thumb';
   if(ENDINGS[what]){res={...sample(what),t0:-9,shown:-9};state='done';}
-  setTimeout(()=>drawShareImage(ENDINGS[what]?'result':what==='card'?'card':'thumb').then(showPicture),300);
+  setTimeout(()=>drawShareImage(ENDINGS[what]?'result':what==='card'?'card':'thumb',query.get('end')).then(showPicture),300);
 }
 // For tests and the promo recorder.
 window.__game={get state(){return state;},get res(){return res;},get plan(){return plan;},get kind(){return kind;},sample:id=>sample(id).end};
