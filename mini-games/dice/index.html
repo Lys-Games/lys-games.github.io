@@ -36,7 +36,7 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:4px solid var(--
 .panel{position:absolute;left:8px;right:8px;bottom:0;text-align:center}
 #go{font-size:24px;min-width:250px;min-height:54px;padding:6px 16px;background:var(--gold);color:var(--ink)}
 .credit{font-size:12px;font-weight:700;line-height:1.5;text-align:center;margin:8px 0 0;pointer-events:auto;color:#d9cff5}
-.credit a{color:inherit}
+.credit a{color:inherit;white-space:nowrap}
 .voice-credit{font-size:10px;line-height:1.5;text-align:center;margin-top:2px;color:#b9add9}
 .actions{display:flex;justify-content:center;gap:6px}
 .actions .btn,.actions button{font-size:15px;white-space:nowrap;flex:1;padding:5px 3px;min-height:48px;border-radius:12px}
@@ -55,8 +55,8 @@ html:lang(ko) body{font-family:"M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun
 <canvas id="cv" aria-label="ダイストレイと、ふたつの10面ダイス。赤いジュウが十の位、青いイチが一の位。指やマウスでつかんで、ふって、投げると、1から100までの目がひとつ出る。"></canvas>
 <div id="ui" class="ui-box">
   <h1 class="sr">100、出ろ！ 100面ダイス、ふるだけ</h1>
-  <section id="home" class="panel"><button id="go">ふる！</button><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=dice" target="_blank" rel="noopener">『Gopher It』Steamで発売中</a></div><div class="voice-credit">音声 VOICEVOX:麒ヶ島宗麟　VOICEVOX:白上虎太郎</div></section>
-  <section id="result" class="panel" aria-label="結果" hidden><div class="actions"><button id="again" class="gold">もう一回</button><a id="share" class="btn alt" target="_blank" rel="noopener">Xでポスト</a><button id="save" class="alt">画像を保存</button></div><p id="tip" role="status"></p><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=dice" target="_blank" rel="noopener">『Gopher It』Steamで発売中</a></div><div class="voice-credit">音声 VOICEVOX:麒ヶ島宗麟　VOICEVOX:白上虎太郎</div></section>
+  <section id="home" class="panel"><button id="go">ふる！</button><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=dice" target="_blank" rel="noopener">『Ink &amp; Sleeves』Steamウィッシュリスト登録受付中</a></div><div class="voice-credit">音声 VOICEVOX:麒ヶ島宗麟　VOICEVOX:白上虎太郎</div></section>
+  <section id="result" class="panel" aria-label="結果" hidden><div class="actions"><button id="again" class="gold">もう一回</button><a id="share" class="btn alt" target="_blank" rel="noopener">Xでポスト</a><button id="save" class="alt">画像を保存</button></div><p id="tip" role="status"></p><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=dice" target="_blank" rel="noopener">『Ink &amp; Sleeves』Steamウィッシュリスト登録受付中</a></div><div class="voice-credit">音声 VOICEVOX:麒ヶ島宗麟　VOICEVOX:白上虎太郎</div></section>
 </div>
 <div id="paused" hidden>ひと休み中</div>
 <script>
@@ -99,7 +99,7 @@ if(KO||EN) {
   document.querySelector('meta[name=description]').content=LG('',
     '100면 주사위를 잡고, 흔들고, 던지기만 하면 끝. 빨강이 십의 자리, 파랑이 일의 자리, 00과 0이 나오면 100. 숫자는 완전 랜덤, 100이 나올 확률은 1/100. 넌 뭐가 나올까? 무료 미니게임.',
     'Grab a hundred-sided die, shake it and throw it. Red is the tens, blue is the ones, and 00 with 0 makes 100. The roll is fully random and the odds of a 100 are 1 in 100. What will you roll? A free mini game.');
-  const steam=`<a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=dice_${HL}" target="_blank" rel="noopener">${LG('','『Gopher It』 Steam에서 판매 중','Gopher It, out now on Steam')}</a>`;
+  const steam=`<a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=dice_${HL}" target="_blank" rel="noopener">${LG('','『Ink &amp; Sleeves』 Steam에서 찜하기','Wishlist Ink &amp; Sleeves on Steam')}</a>`;
   for(const el of document.querySelectorAll('.credit'))el.innerHTML=LG('','제작 ','Made by ')+steam;
   for(const el of document.querySelectorAll('.voice-credit'))el.textContent=el.textContent.replace('音声',LG('','음성','Voices'));
   cv.setAttribute('aria-label',LG('',

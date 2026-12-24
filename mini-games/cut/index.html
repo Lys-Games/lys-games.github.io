@@ -44,7 +44,7 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:4px solid var(--
 #home .sub{font-size:14px;font-weight:800;line-height:1.5;margin:3px 0 0}
 #go{font-size:23px;min-width:250px;min-height:52px;padding:6px 16px}
 .credit{font-size:12px;font-weight:700;line-height:1.5;text-align:center;margin:8px 0 0;pointer-events:auto}
-.credit a{color:inherit}
+.credit a{color:inherit;white-space:nowrap}
 .voice-credit{font-size:10px;line-height:1.5;text-align:center;margin-top:3px}
 #home .voice-credit{position:absolute;top:100%;left:0;right:0;margin-top:8px}
 #result{position:absolute;left:8px;right:8px;bottom:0;text-align:center;pointer-events:auto;background:var(--cream);border:3px solid var(--ink);border-radius:18px;padding:8px 8px 6px;box-shadow:0 4px 0 var(--ink)}
@@ -70,8 +70,8 @@ html:lang(en) #home .lead,html:lang(en) #home .sub{text-wrap:balance}
 <canvas id="cv" aria-label="方眼紙の上に絵がひとつ。指やマウスでまっすぐなぞると、その線で絵がふたつに切れる。左右にいるふたごのハンとブンに、面積がきっちり半分になるように分けてあげる。"></canvas>
 <div id="ui" class="ui-box">
   <header id="title" class="t"><span class="eyebrow">ふたごは、なんでも半分こ</span><h1>きっちり<span>はん<i>ぶんこ</i></span></h1></header>
-  <section id="home"><div id="home-instructions"><p class="lead">ふたごに、きっちり半分こ！</p><p class="sub" id="how"></p></div><button id="go">切ってあげる！</button><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=cut" target="_blank" rel="noopener">『Gopher It』Steamで発売中</a></div><div class="voice-credit">音声 VOICEVOX:ずんだもん　VOICEVOX:春日部つむぎ</div></section>
-  <section id="result" aria-label="結果" hidden><div class="actions"><button id="again">もう一回</button><a id="share" class="btn alt" target="_blank" rel="noopener">Xでポスト</a><button id="save" class="alt">画像を保存</button></div><p id="tip" role="status"></p><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=cut" target="_blank" rel="noopener">『Gopher It』Steamで発売中</a></div><div class="voice-credit">音声 VOICEVOX:ずんだもん　VOICEVOX:春日部つむぎ</div></section>
+  <section id="home"><div id="home-instructions"><p class="lead">ふたごに、きっちり半分こ！</p><p class="sub" id="how"></p></div><button id="go">切ってあげる！</button><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=cut" target="_blank" rel="noopener">『Ink &amp; Sleeves』Steamウィッシュリスト登録受付中</a></div><div class="voice-credit">音声 VOICEVOX:ずんだもん　VOICEVOX:春日部つむぎ</div></section>
+  <section id="result" aria-label="結果" hidden><div class="actions"><button id="again">もう一回</button><a id="share" class="btn alt" target="_blank" rel="noopener">Xでポスト</a><button id="save" class="alt">画像を保存</button></div><p id="tip" role="status"></p><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=cut" target="_blank" rel="noopener">『Ink &amp; Sleeves』Steamウィッシュリスト登録受付中</a></div><div class="voice-credit">音声 VOICEVOX:ずんだもん　VOICEVOX:春日部つむぎ</div></section>
 </div>
 <div id="paused" hidden>ひと休み中</div>
 <script>
@@ -290,7 +290,7 @@ if(KO||EN) {
   document.querySelector('meta[name=description]').content=LG('',
     '무, 붕어빵, 자전거, 도쿄 스카이트리, 후지산. 쌍둥이를 위해 뭐든지 칼같이 반으로 잘라 주는 게임. 손가락으로 쭉 그으면 싹둑, 넓이가 딱 반이면 100점. 5개 잘라서 합계 몇 점? 무료 미니게임.',
     'A daikon, a taiyaki, a bicycle, Tokyo Skytree and Mt. Fuji. Twins want everything split exactly in half: swipe one line to cut, and an exact half by area scores 100. What is your total for five cuts? A free mini game.');
-  const steam=`<a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=cut_${HL}" target="_blank" rel="noopener">${LG('','『Gopher It』 Steam에서 판매 중','Gopher It, out now on Steam')}</a>`;
+  const steam=`<a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=cut_${HL}" target="_blank" rel="noopener">${LG('','『Ink &amp; Sleeves』 Steam에서 찜하기','Wishlist Ink &amp; Sleeves on Steam')}</a>`;
   for(const el of document.querySelectorAll('.credit'))el.innerHTML=LG('','제작 ','Made by ')+steam;
   for(const el of document.querySelectorAll('.voice-credit'))el.textContent=el.textContent.replace('音声',LG('','음성','Voices'));
   cv.setAttribute('aria-label',LG('',

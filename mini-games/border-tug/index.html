@@ -93,6 +93,7 @@ button.alt,.btn.alt{background:#222}
 #rgone{display:none;font-family:"Dela Gothic One",system-ui,sans-serif;font-weight:400;font-size:22px;color:var(--red);margin:.2em 0}
 #result .small{font-family:system-ui,sans-serif;font-size:12px;margin-top:.5em}
 #result a{color:var(--ink)}
+#result .small a{white-space:nowrap}
 #result a.btn{color:#fff}
 #result .row{display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px;margin-top:.3em}
 #save{display:none;line-height:1}
@@ -142,7 +143,7 @@ html:lang(ko) .card,html:lang(ko) #result{font-family:"Apple SD Gothic Neo","Mal
     <div id="net"></div>
     <div class="row"><button id="again">もう一回</button><a id="share" class="btn alt" target="_blank" rel="noopener">Xでポスト</a><button id="save" class="alt">画像を保存</button></div>
     <div class="small"><a href="#" id="switch">陣営を変える</a></div>
-    <div class="small">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=bordertug" target="_blank" rel="noopener">『Gopher It』Steamで発売中</a></div>
+    <div class="small">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=bordertug" target="_blank" rel="noopener">『Ink &amp; Sleeves』Steamウィッシュリスト登録受付中</a></div>
   </div>
 </div>
 <script src="leaflet.js"></script>
@@ -185,7 +186,7 @@ if (KO) {
   $('pickT').textContent = '다이토구'; $('pickS').textContent = '스미다구';
   $('again').textContent = '한 번 더'; $('share').textContent = 'X에 올리기'; $('save').textContent = '이미지 저장';
   $('switch').textContent = '진영 바꾸기';
-  q('#result .small:last-child', el => el.innerHTML = el.innerHTML.replace('制作', '제작').replace('『Gopher It』Steamで発売中', '『Gopher It』 Steam에서 판매 중').replace('utm_campaign=bordertug', 'utm_campaign=bordertug_ko'));
+  q('#result .small:last-child', el => el.innerHTML = el.innerHTML.replace('制作', '제작').replace('『Ink &amp; Sleeves』Steamウィッシュリスト登録受付中', '『Ink &amp; Sleeves』 Steam에서 찜하기').replace('utm_campaign=bordertug', 'utm_campaign=bordertug_ko'));
 }
 // The Korean version does not quote the Japanese launch post: its result post carries the game link instead.
 const QUOTE_POST = KO ? '' : 'https://x.com/lysgamedev/status/2121760193780605210';   // the game's launch post on X (https://x.com/lysgamedev/status/…): result posts quote it once set

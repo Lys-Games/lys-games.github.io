@@ -59,7 +59,7 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:4px solid #fff;o
 #home .sub{font-size:14px;font-weight:800;line-height:1.45;margin:3px 0 0}
 #go{font-size:23px;min-width:250px;min-height:52px;padding:6px 16px}
 .credit{color:var(--ink);font-size:12px;font-weight:700;line-height:1.5;text-align:center;margin:8px 0 0;pointer-events:auto}
-.credit a{color:inherit}
+.credit a{color:inherit;white-space:nowrap}
 .steam{color:var(--ink);font-size:13px;line-height:1.5;pointer-events:auto}
 .voice-credit{position:absolute;top:100%;left:0;right:0;margin-top:10px;font-size:10px;color:var(--ink);line-height:1.5;text-align:center}
 #result{position:absolute;left:8px;right:8px;bottom:0;max-height:calc(100% - 150px);overflow-y:auto;background:#fff;border:4px solid var(--ink);border-radius:20px;padding:8px 10px;text-align:center;pointer-events:auto;box-shadow:0 6px 0 var(--ink)}
@@ -110,8 +110,8 @@ html:lang(en) #title h1{font-size:min(clamp(30px,5.4dvh,44px),8.4vw)}
   <div id="hud" hidden><div id="taps" class="t"><span id="tap-n">0</span><small>回</small></div><div id="meter-label"><span>しなり</span><span>折れ方は、お楽しみ</span></div><div id="meter" role="progressbar" aria-label="しなり" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="fill"></div><div id="timebar"></div></div><p id="instruction">タップ連打で、折る力をためろ！</p></div>
   <div id="count" hidden></div>
   <div id="bubble" role="status" aria-live="polite"><span id="bubble-text">ボンジョルノ！シェフのジョルジョだ。</span></div>
-  <section id="home"><div id="home-instructions"><p class="lead">パスタ、折る？折らない？</p><p class="sub">シェフが振り向く3秒間、タップ連打でポキッ。<br>連打するほど、こなごなに。</p></div><button id="go">パスタを持つ</button><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=spaghetti" target="_blank" rel="noopener">『Gopher It』Steamで発売中</a></div><div class="voice-credit">音声 VOICEVOX:麒ヶ島宗麟 / VOICEVOX:ナースロボ＿タイプＴ / VOICEVOX:ちび式じい</div></section>
-  <section id="result" aria-label="結果" hidden><div class="label">今日のパスタ</div><h2 id="ending-name" class="t"></h2><p id="pieces"><span id="pieces-n">0</span>本<small id="best"></small></p><p id="verdict"></p><div class="actions"><button id="again">もう一回</button><a id="share" class="btn alt" target="_blank" rel="noopener">Xでポスト</a><button id="save" class="alt">画像を保存</button></div><p id="hint"></p><p id="tip" role="status"></p><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=spaghetti" target="_blank" rel="noopener">『Gopher It』Steamで発売中</a></div><div class="voice-credit">音声 VOICEVOX:麒ヶ島宗麟 / VOICEVOX:ナースロボ＿タイプＴ / VOICEVOX:ちび式じい</div></section>
+  <section id="home"><div id="home-instructions"><p class="lead">パスタ、折る？折らない？</p><p class="sub">シェフが振り向く3秒間、タップ連打でポキッ。<br>連打するほど、こなごなに。</p></div><button id="go">パスタを持つ</button><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=spaghetti" target="_blank" rel="noopener">『Ink &amp; Sleeves』Steamウィッシュリスト登録受付中</a></div><div class="voice-credit">音声 VOICEVOX:麒ヶ島宗麟 / VOICEVOX:ナースロボ＿タイプＴ / VOICEVOX:ちび式じい</div></section>
+  <section id="result" aria-label="結果" hidden><div class="label">今日のパスタ</div><h2 id="ending-name" class="t"></h2><p id="pieces"><span id="pieces-n">0</span>本<small id="best"></small></p><p id="verdict"></p><div class="actions"><button id="again">もう一回</button><a id="share" class="btn alt" target="_blank" rel="noopener">Xでポスト</a><button id="save" class="alt">画像を保存</button></div><p id="hint"></p><p id="tip" role="status"></p><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=spaghetti" target="_blank" rel="noopener">『Ink &amp; Sleeves』Steamウィッシュリスト登録受付中</a></div><div class="voice-credit">音声 VOICEVOX:麒ヶ島宗麟 / VOICEVOX:ナースロボ＿タイプＴ / VOICEVOX:ちび式じい</div></section>
 </div>
 <div id="paused" hidden>ひと休み中</div>
 <script>
@@ -126,7 +126,7 @@ const cv = $('cv'), ctx = cv.getContext('2d');
 const DISPLAY_FONT = KO?'"Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'"Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
 if(KO) {
   document.documentElement.lang='ko';document.title='부러뜨리면 맘마미아!';
-  const steam='<a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=spaghetti_ko" target="_blank" rel="noopener">『Gopher It』 Steam에서 판매 중</a>';
+  const steam='<a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=spaghetti_ko" target="_blank" rel="noopener">『Ink &amp; Sleeves』 Steam에서 찜하기</a>';
   for(const el of document.querySelectorAll('.credit'))el.innerHTML='제작 '+steam;
   for(const el of document.querySelectorAll('.voice-credit'))el.textContent=el.textContent.replace('音声','음성');
   cv.setAttribute('aria-label','파스타 묶음을 든 두 손과 냄비 너머의 셰프. 게임 중에는 화면 어디든 탭해서 부러뜨릴 힘을 모은다.');
@@ -147,7 +147,7 @@ if(KO) {
 }
 if(EN) {
   document.documentElement.lang='en';document.title="Don't Break the Spaghetti!";
-  const steam='<a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=spaghetti_en" target="_blank" rel="noopener">Gopher It on Steam</a>';
+  const steam='<a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=spaghetti_en" target="_blank" rel="noopener">Ink &amp; Sleeves on Steam</a>';
   for(const el of document.querySelectorAll('.credit'))el.innerHTML='Made by '+steam;
   for(const el of document.querySelectorAll('.voice-credit'))el.textContent=el.textContent.replace('音声','Voices');
   cv.setAttribute('aria-label','Two hands holding a bundle of pasta, and the chef behind the pot. While playing, tap anywhere to break it.');

@@ -61,7 +61,7 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:4px solid #fff;o
 #home .sub small{font-size:12px;color:#6b5f80}
 #go{font-size:23px;min-width:250px;min-height:52px;padding:6px 16px}
 .credit{color:#fff;font-size:12px;font-weight:700;line-height:1.5;text-align:center;margin:8px 0 0;pointer-events:auto}
-.credit a{color:inherit}
+.credit a{color:inherit;white-space:nowrap}
 .steam{color:inherit;font-size:13px;line-height:1.5;pointer-events:auto}
 .voice-credit{position:absolute;top:100%;left:0;right:0;margin-top:10px;font-size:10px;color:#fff;line-height:1.5;text-align:center}
 #result{position:absolute;left:8px;right:8px;bottom:0;max-height:calc(100% - 150px);overflow-y:auto;background:var(--cream);border:4px solid var(--ink);border-radius:20px;padding:8px 10px;text-align:center;pointer-events:auto;box-shadow:0 6px 0 var(--ink)}
@@ -110,8 +110,8 @@ html:lang(ko) #title .eyebrow,html:lang(ko) #score small,html:lang(ko) #points .
   <div id="hud" hidden><div id="score" class="t"><span id="score-n">0</span><small>点</small></div><div><div id="ammo-label"><span>のこりタピオカ</span><span id="cups-n">カップ 0個</span></div><div id="ammo" aria-label="のこりタピオカ"></div></div><p id="instruction">長押しで吸って、離して発射！</p></div>
   <div id="count" hidden></div>
   <div id="bubble" role="status" aria-live="polite"><span id="bubble-text">らっしゃい！射的屋のぽん吉だよ！</span></div>
-  <section id="home"><div id="home-instructions"><p class="lead">10粒で、カップを何個落とせる？</p><p class="sub" id="how"></p></div><button id="go">10粒で挑戦！</button><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=shooter" target="_blank" rel="noopener">『Gopher It』Steamで発売中</a></div><div class="voice-credit">音声 VOICEVOX:麒ヶ島宗麟</div></section>
-  <section id="result" aria-label="結果" hidden><div class="label">今日の景品</div><h2 id="rank-name" class="t"></h2><p id="points"><span id="points-n">0</span><span class="unit">点</span><small id="best"></small></p><p id="verdict"></p><div class="actions"><button id="again">もう一回</button><a id="share" class="btn alt" target="_blank" rel="noopener">Xでポスト</a><button id="save" class="alt">画像を保存</button></div><p id="hint"></p><p id="tip" role="status"></p><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=shooter" target="_blank" rel="noopener">『Gopher It』Steamで発売中</a></div><div class="voice-credit">音声 VOICEVOX:麒ヶ島宗麟</div></section>
+  <section id="home"><div id="home-instructions"><p class="lead">10粒で、カップを何個落とせる？</p><p class="sub" id="how"></p></div><button id="go">10粒で挑戦！</button><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=shooter" target="_blank" rel="noopener">『Ink &amp; Sleeves』Steamウィッシュリスト登録受付中</a></div><div class="voice-credit">音声 VOICEVOX:麒ヶ島宗麟</div></section>
+  <section id="result" aria-label="結果" hidden><div class="label">今日の景品</div><h2 id="rank-name" class="t"></h2><p id="points"><span id="points-n">0</span><span class="unit">点</span><small id="best"></small></p><p id="verdict"></p><div class="actions"><button id="again">もう一回</button><a id="share" class="btn alt" target="_blank" rel="noopener">Xでポスト</a><button id="save" class="alt">画像を保存</button></div><p id="hint"></p><p id="tip" role="status"></p><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=shooter" target="_blank" rel="noopener">『Ink &amp; Sleeves』Steamウィッシュリスト登録受付中</a></div><div class="voice-credit">音声 VOICEVOX:麒ヶ島宗麟</div></section>
 </div>
 <div id="paused" hidden>ひと休み中</div>
 <script>
@@ -424,7 +424,7 @@ const ROUND_FONT = KO?'800 X "M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun G
 if(KO) {
   document.documentElement.lang='ko';document.title='타피오카 사격';
   document.querySelector('meta[name=description]').content='축제 야시장에서 타피오카를 빨대로 쏘아 컵 피라미드를 쓰러뜨리는 사격 게임. 꾹 눌러 빨고, 떼면 발사. 너무 빨면 삼키고 사레들린다. 10알로 몇 개 떨어뜨릴까? 무료 미니게임.';
-  const steam='<a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=shooter_ko" target="_blank" rel="noopener">『Gopher It』 Steam에서 판매 중</a>';
+  const steam='<a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=shooter_ko" target="_blank" rel="noopener">『Ink &amp; Sleeves』 Steam에서 찜하기</a>';
   for(const el of document.querySelectorAll('.credit'))el.innerHTML='제작 '+steam;
   for(const el of document.querySelectorAll('.voice-credit'))el.textContent=el.textContent.replace('音声','음성');
   cv.setAttribute('aria-label','축제의 사격 가게. 선반에 빈 컵이 피라미드로 쌓여 있고, 앞쪽 컵의 빨대로 타피오카를 쏜다. 꾹 눌러 빨고, 떼면 발사. 누른 채로 위아래로 움직이면 조준이 바뀐다.');

@@ -38,7 +38,7 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:4px solid var(--
 .panel{position:absolute;left:8px;right:8px;bottom:0;text-align:center}
 #go{font-size:24px;min-width:250px;min-height:54px;padding:6px 16px;background:var(--gold);color:var(--ink)}
 .credit{font-size:12px;font-weight:700;line-height:1.5;text-align:center;margin:8px 0 0;pointer-events:auto;color:#fff;text-shadow:0 1px 0 var(--ink),0 -1px 0 var(--ink),1px 0 0 var(--ink),-1px 0 0 var(--ink)}
-.credit a{color:inherit}
+.credit a{color:inherit;white-space:nowrap}
 .voice-credit{font-size:10px;line-height:1.5;text-align:center;margin-top:2px;color:#fff;text-shadow:0 1px 0 var(--ink),0 -1px 0 var(--ink),1px 0 0 var(--ink),-1px 0 0 var(--ink)}
 .actions{display:flex;justify-content:center;gap:6px}
 .actions .btn,.actions button{font-size:15px;white-space:nowrap;flex:1;padding:5px 3px;min-height:48px;border-radius:12px}
@@ -138,9 +138,9 @@ html:lang(en) .d{word-spacing:.18em}
   </div>
   <div id="hint" class="d st" hidden></div>
   <h1 class="sr">サイコロ、たたきつけろ！ 全力でふると、どうなる？</h1>
-  <section id="home" class="panel"><button id="go">はじめる</button><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=dice-core" target="_blank" rel="noopener">『Gopher It』Steamで発売中</a></div><div class="voice-credit">音声 VOICEVOX:ずんだもん　VOICEVOX:九州そら</div></section>
+  <section id="home" class="panel"><button id="go">はじめる</button><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=dice-core" target="_blank" rel="noopener">『Ink &amp; Sleeves』Steamウィッシュリスト登録受付中</a></div><div class="voice-credit">音声 VOICEVOX:ずんだもん　VOICEVOX:九州そら</div></section>
   <section id="ask" class="panel" aria-label="質問" hidden><p class="q d st">これ、割に合った？</p><div class="actions"><button id="yes" class="gold">割に合った！</button><button id="no" class="alt">合わなかった…</button></div></section>
-  <section id="result" class="panel" aria-label="結果" hidden><div id="chips" aria-label="見つけたエンディング"></div><div class="actions"><button id="again" class="gold">もう一回</button><a id="share" class="btn alt" target="_blank" rel="noopener">Xでポスト</a><button id="save" class="alt">画像を保存</button></div><p id="tip" role="status"></p><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=dice-core" target="_blank" rel="noopener">『Gopher It』Steamで発売中</a></div><div class="voice-credit">音声 VOICEVOX:ずんだもん　VOICEVOX:九州そら</div></section>
+  <section id="result" class="panel" aria-label="結果" hidden><div id="chips" aria-label="見つけたエンディング"></div><div class="actions"><button id="again" class="gold">もう一回</button><a id="share" class="btn alt" target="_blank" rel="noopener">Xでポスト</a><button id="save" class="alt">画像を保存</button></div><p id="tip" role="status"></p><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=dice-core" target="_blank" rel="noopener">『Ink &amp; Sleeves』Steamウィッシュリスト登録受付中</a></div><div class="voice-credit">音声 VOICEVOX:ずんだもん　VOICEVOX:九州そら</div></section>
 </div>
 <div id="paused" hidden>ひと休み中</div>
 <script type="module">
@@ -232,7 +232,7 @@ if(KO) {
   document.getElementById('result').setAttribute('aria-label','결과');document.getElementById('chips').setAttribute('aria-label','찾은 엔딩');
   document.getElementById('again').textContent='한 번 더';document.getElementById('share').textContent='X에 올리기';document.getElementById('save').textContent='이미지 저장';
   document.getElementById('paused').textContent='잠깐 쉬는 중';
-  const steam=`<a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=dice-core_ko" target="_blank" rel="noopener">『Gopher It』 Steam에서 판매 중</a>`;
+  const steam=`<a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=dice-core_ko" target="_blank" rel="noopener">『Ink &amp; Sleeves』 Steam에서 찜하기</a>`;
   for(const el of document.querySelectorAll('.credit'))el.innerHTML='제작 '+steam;
   for(const el of document.querySelectorAll('.voice-credit'))el.textContent=el.textContent.replace('音声','음성');
 }
@@ -250,7 +250,7 @@ if(EN) {
   document.getElementById('result').setAttribute('aria-label','Result');document.getElementById('chips').setAttribute('aria-label','Endings found');
   document.getElementById('again').textContent='Throw again';document.getElementById('share').textContent='Post on X';document.getElementById('save').textContent='Save picture';
   document.getElementById('paused').textContent='Paused';
-  const steam=`<a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=dice-core_en" target="_blank" rel="noopener">Gopher It, out now on Steam</a>`;
+  const steam=`<a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=dice-core_en" target="_blank" rel="noopener">Wishlist Ink &amp; Sleeves on Steam</a>`;
   for(const el of document.querySelectorAll('.credit'))el.innerHTML='Made by '+steam;
   for(const el of document.querySelectorAll('.voice-credit'))el.textContent=el.textContent.replace('音声','Voices');
 }

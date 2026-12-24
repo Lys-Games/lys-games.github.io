@@ -43,7 +43,7 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:4px solid var(--
 #home .sub{font-size:14px;font-weight:800;line-height:1.5;margin:3px 0 0}
 #go{font-size:23px;min-width:250px;min-height:52px;padding:6px 16px}
 .credit{font-size:12px;font-weight:700;line-height:1.5;text-align:center;margin:8px 0 0;pointer-events:auto;color:#fff}
-.credit a{color:inherit}
+.credit a{color:inherit;white-space:nowrap}
 .voice-credit{font-size:10px;line-height:1.5;text-align:center;margin-top:3px;color:#fff}
 #home .voice-credit{position:absolute;top:100%;left:0;right:0;margin-top:8px}
 #result{position:absolute;left:8px;right:8px;bottom:0;text-align:center;pointer-events:auto;background:var(--cream);border:3px solid var(--ink);border-radius:18px;padding:8px 8px 6px;box-shadow:0 4px 0 var(--ink)}
@@ -76,8 +76,8 @@ html:lang(en) #home .sub{text-wrap:balance}
 <canvas id="cv" aria-label="夜の広場のクリスマスツリー。カウントダウンが0になる瞬間に、画面をタップしてツリーを点灯する。"></canvas>
 <div id="ui" class="ui-box">
   <header id="title" class="t"><span class="eyebrow">クリスマスツリー点灯式</span><h1>ぴったり<span>点灯！</span></h1></header>
-  <section id="home"><div id="home-instructions"><p class="lead">0ぴったりで、点灯しろ！</p><p class="sub">カウントダウンが聞こえるのは4まで。<br>3・2・1は心の中で数えて、<br>0の瞬間に<span id="tapword">タップ</span>。</p></div><button id="go">点灯式をはじめる</button><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=tento" target="_blank" rel="noopener">『Gopher It』Steamで発売中</a></div><div class="voice-credit">音声 VOICEVOX:春日部つむぎ　VOICEVOX:白上虎太郎</div></section>
-  <section id="result" aria-label="結果" hidden><div class="actions"><button id="again">もう一回</button><a id="share" class="btn alt" target="_blank" rel="noopener">Xでポスト</a><button id="save" class="alt">画像を保存</button></div><p id="tip" role="status"></p><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=tento" target="_blank" rel="noopener">『Gopher It』Steamで発売中</a></div><div class="voice-credit">音声 VOICEVOX:春日部つむぎ　VOICEVOX:白上虎太郎</div></section>
+  <section id="home"><div id="home-instructions"><p class="lead">0ぴったりで、点灯しろ！</p><p class="sub">カウントダウンが聞こえるのは4まで。<br>3・2・1は心の中で数えて、<br>0の瞬間に<span id="tapword">タップ</span>。</p></div><button id="go">点灯式をはじめる</button><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=tento" target="_blank" rel="noopener">『Ink &amp; Sleeves』Steamウィッシュリスト登録受付中</a></div><div class="voice-credit">音声 VOICEVOX:春日部つむぎ　VOICEVOX:白上虎太郎</div></section>
+  <section id="result" aria-label="結果" hidden><div class="actions"><button id="again">もう一回</button><a id="share" class="btn alt" target="_blank" rel="noopener">Xでポスト</a><button id="save" class="alt">画像を保存</button></div><p id="tip" role="status"></p><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=tento" target="_blank" rel="noopener">『Ink &amp; Sleeves』Steamウィッシュリスト登録受付中</a></div><div class="voice-credit">音声 VOICEVOX:春日部つむぎ　VOICEVOX:白上虎太郎</div></section>
 </div>
 <script>
 'use strict';
@@ -119,7 +119,7 @@ if(KO||EN) {
   $('go').textContent=LG(0,'점등식 시작하기','Start the ceremony');
   $('result').setAttribute('aria-label',LG(0,'결과','Result'));
   $('again').textContent=LG(0,'한 번 더','Play again');$('share').textContent=LG(0,'X에 올리기','Post on X');$('save').textContent=LG(0,'이미지 저장','Save picture');
-  const steam=`<a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=tento_${HL}" target="_blank" rel="noopener">${LG(0,'『Gopher It』 Steam에서 판매 중','Gopher It, out now on Steam')}</a>`;
+  const steam=`<a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=tento_${HL}" target="_blank" rel="noopener">${LG(0,'『Ink &amp; Sleeves』 Steam에서 찜하기','Wishlist Ink &amp; Sleeves on Steam')}</a>`;
   for(const el of document.querySelectorAll('.credit'))el.innerHTML=LG(0,'제작 ','Made by ')+steam;
   for(const el of document.querySelectorAll('.voice-credit'))el.innerHTML=el.innerHTML.replace('音声',LG(0,'음성','Voices'));
 }

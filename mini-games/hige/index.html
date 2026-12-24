@@ -66,8 +66,8 @@ html:lang(ko) .t{font-family:"Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","
 <canvas id="cv" aria-label="サンタの格好をした三田さん。つけひげを指でつかんで引っぱり、はなす。"></canvas>
 <div id="ui" class="ui-box">
   <header id="title" class="t"><span class="eyebrow">サンタバイト 三田さんのつけひげ</span><h1>ひげ<span>パッチン！</span></h1></header>
-  <section id="home"><div id="home-instructions"><p class="lead">つけひげ、何cmのばせる？</p><p class="sub">ひげをつかんで引っぱって、はなす。<br>のばすほど、いい音がする。<br>ゴムが切れたら…？</p></div><button id="go">引っぱる！</button><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=hige" target="_blank" rel="noopener">『Gopher It』Steamで発売中</a></div><div class="voice-credit">音声 <span>VOICEVOX:雀松朱司</span>　<span>VOICEVOX:白上虎太郎</span>　<span>VOICEVOX:ちび式じい</span></div></section>
-  <section id="result" aria-label="結果" hidden><div class="actions"><button id="again">もう一回</button><a id="share" class="btn alt" target="_blank" rel="noopener">Xでポスト</a><button id="save" class="alt">画像を保存</button></div><p id="tip" role="status"></p><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=hige" target="_blank" rel="noopener">『Gopher It』Steamで発売中</a></div><div class="voice-credit">音声 <span>VOICEVOX:雀松朱司</span>　<span>VOICEVOX:白上虎太郎</span>　<span>VOICEVOX:ちび式じい</span></div></section>
+  <section id="home"><div id="home-instructions"><p class="lead">つけひげ、何cmのばせる？</p><p class="sub">ひげをつかんで引っぱって、はなす。<br>のばすほど、いい音がする。<br>ゴムが切れたら…？</p></div><button id="go">引っぱる！</button><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=hige" target="_blank" rel="noopener">『Ink &amp; Sleeves』Steamウィッシュリスト登録受付中</a></div><div class="voice-credit">音声 <span>VOICEVOX:雀松朱司</span>　<span>VOICEVOX:白上虎太郎</span>　<span>VOICEVOX:ちび式じい</span></div></section>
+  <section id="result" aria-label="結果" hidden><div class="actions"><button id="again">もう一回</button><a id="share" class="btn alt" target="_blank" rel="noopener">Xでポスト</a><button id="save" class="alt">画像を保存</button></div><p id="tip" role="status"></p><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=hige" target="_blank" rel="noopener">『Ink &amp; Sleeves』Steamウィッシュリスト登録受付中</a></div><div class="voice-credit">音声 <span>VOICEVOX:雀松朱司</span>　<span>VOICEVOX:白上虎太郎</span>　<span>VOICEVOX:ちび式じい</span></div></section>
 </div>
 <script>
 'use strict';
@@ -106,7 +106,7 @@ if(KO) {
   $('go').textContent='잡아당기기!';
   $('result').setAttribute('aria-label','결과');
   $('again').textContent='한 번 더';$('share').textContent='X에 올리기';$('save').textContent='이미지 저장';
-  const steam=`<a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5398160/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=hige_${HL}" target="_blank" rel="noopener">『Gopher It』 Steam에서 판매 중</a>`;
+  const steam=`<a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=hige_${HL}" target="_blank" rel="noopener">『Ink &amp; Sleeves』 Steam에서 찜하기</a>`;
   for(const el of document.querySelectorAll('.credit'))el.innerHTML='제작 '+steam;
   for(const el of document.querySelectorAll('.voice-credit'))el.innerHTML=el.innerHTML.replace('音声','음성');
 }
