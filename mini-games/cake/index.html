@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ケーキ、まだ買うな！</title>
+<meta name="description" content="25日の夜9時、売れ残りのクリスマスケーキ。待つほど安くなるけれど、売り子の寒川さんは冷えていく。あなたは、いくらで買う？無料ミニゲーム。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ケーキ、まだ買うな！">
+<meta property="og:description" content="売れ残りのクリスマスケーキ、いくらで買う？">
+<meta property="og:url" content="https://lys-games.github.io/mini-games/cake/">
+<meta property="og:image" content="https://lys-games.github.io/mini-games/cake/thumb.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lys-games.github.io/mini-games/cake/thumb.jpg">
+<meta name="theme-color" content="#1b2444">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2a2140;--bg:#1b2444;--red:#e8483d;--blue:#3b82d6;--gold:#ffc83a;--cream:#fffdf6;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--toolbar:calc(16vh + var(--safe-bottom))}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-weight:400}
+html{font-synthesis:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink)}
+body{font-family:"M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif;font-size:16px;font-weight:700;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+.ui-box{position:fixed;top:var(--safe-top);bottom:var(--toolbar);left:50%;width:min(420px,100%);transform:translateX(-50%);pointer-events:none}
+[hidden]{display:none!important}
+.t{font-family:"Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif;font-weight:400;line-height:1.2;letter-spacing:.02em}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;flex-direction:column;min-height:44px;text-decoration:none;font:inherit;font-size:20px;font-weight:800;color:#fff;background:var(--red);border:3px solid var(--ink);border-radius:16px;padding:10px 14px;box-shadow:0 4px 0 var(--ink);cursor:pointer;pointer-events:auto;touch-action:manipulation}
+button:active,.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:focus-visible,.btn:focus-visible,a:focus-visible{outline:4px solid var(--blue);outline-offset:4px}
+.alt{background:var(--ink);color:#fff}
+#title{position:absolute;left:0;right:0;top:8px;text-align:center;transform:rotate(-2deg)}
+#title .eyebrow{font-family:"M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif;font-size:15px;font-weight:800;display:inline-block;color:var(--ink);background:var(--gold);border:3px solid var(--ink);border-radius:99px;padding:1px 12px}
+#title h1{font-size:clamp(30px,5.2dvh,42px);margin:6px 0 0;line-height:1.08;color:#fff;-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill}
+#title h1 span{color:var(--gold)}
+#home{position:absolute;left:10px;right:10px;bottom:0;text-align:center}
+#home-instructions{background:var(--cream);border:3px solid var(--ink);border-radius:16px;padding:7px 10px;margin:0 4px 10px;box-shadow:0 4px 0 var(--ink)}
+#home .lead{font-size:19px;font-weight:800;line-height:1.35;margin:0}
+#home .sub{font-size:14px;font-weight:800;line-height:1.5;margin:3px 0 0}
+#go{font-size:23px;min-width:250px;min-height:52px;padding:6px 16px}
+.credit{font-size:12px;font-weight:700;line-height:1.5;text-align:center;margin:8px 0 0;pointer-events:auto}
+.credit a{color:inherit}
+.voice-credit{font-size:10px;line-height:1.5;text-align:center;margin-top:3px}
+.voice-credit span,.credit a{white-space:nowrap}
+#home .credit,#home .voice-credit{color:#fff}
+#home .voice-credit{position:absolute;top:100%;left:0;right:0;margin-top:8px}
+#result{position:absolute;left:8px;right:8px;bottom:0;text-align:center;pointer-events:auto;background:var(--cream);border:3px solid var(--ink);border-radius:18px;padding:8px 8px 6px;box-shadow:0 4px 0 var(--ink)}
+.actions{display:flex;justify-content:center;gap:6px}
+.actions .btn,.actions button{font-size:15px;white-space:nowrap;flex:1;padding:5px 3px;min-height:48px;border-radius:12px}
+.actions small{font-size:11px;font-weight:700;line-height:1.3}
+#save{display:none}
+#tip{display:none;margin:6px 0 0;padding:6px;font-size:13px;font-weight:800;line-height:1.4;background:var(--ink);color:#fff;border-radius:10px}
+#result .credit{margin-top:6px;font-size:11px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="コンビニの前でクリスマスケーキを売る寒川さん。タップするとケーキを買う。"></canvas>
+<div id="ui" class="ui-box">
+  <header id="title" class="t"><span class="eyebrow">25日 夜9時 売れ残りのケーキ</span><h1>ケーキ、<br><span>まだ買うな！</span></h1></header>
+  <section id="home"><div id="home-instructions"><p class="lead">ケーキ、いくらで買う？</p><p class="sub">待つほど、値引きシールが増える。<br>タップで買う。<br>待ちすぎると…？</p></div><button id="go">並ぶ！</button><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=cake" target="_blank" rel="noopener">『Ink &amp; Sleeves』Steamウィッシュリスト登録受付中</a></div><div class="voice-credit">音声 <span>VOICEVOX:麒ヶ島宗麟</span>　<span>VOICEVOX:ちび式じい</span></div></section>
+  <section id="result" aria-label="結果" hidden><div class="actions"><button id="again">もう一回</button><a id="share" class="btn alt" target="_blank" rel="noopener">Xでポスト</a><button id="save" class="alt">画像を保存</button></div><p id="tip" role="status"></p><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=cake" target="_blank" rel="noopener">『Ink &amp; Sleeves』Steamウィッシュリスト登録受付中</a></div><div class="voice-credit">音声 <span>VOICEVOX:麒ヶ島宗麟</span>　<span>VOICEVOX:ちび式じい</span></div></section>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), cv=$('cv'), ctx=cv.getContext('2d');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rand=(a,b)=>a+Math.random()*(b-a), lerp=(a,b,k)=>a+(b-a)*k;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const show=(id,on)=>{$(id).hidden=!on;};
+const query=new URLSearchParams(location.search), CARD_MODE=query.has('card');
+const TOUCH=matchMedia('(pointer: coarse)').matches;
+const URL_PUBLIC='https://lys-games.github.io/mini-games/cake/', URL_CARD=URL_PUBLIC+'card/';
+const HASHTAG='#ケーキまだ買うな';
+const DISPLAY='X "Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+const ROUND='800 X "M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+const T_ASK='あなたは、いくらで買う？';
+const INK='#2a2140', RED='#e8483d', BLUE='#3b82d6', GOLD='#ffc83a', CREAM='#fffdf6', GREY='#7b7390', SKIN='#f6c9a4', GREEN='#2f9e56', SUIT='#d9352b';
+
+/* ---------- tuning ---------- */
+const PLAY_S=5;              // the round: seconds in front of the table. One second is one minute on the clock.
+const LIST=3500;             // the cake's list price
+// The stickers: from second t on, the cake costs `price`.
+const STAGES=[{t:0,id:'teika',label:'定価',price:3500},{t:1,id:'niwari',label:'2割引',price:2800},{t:2,id:'hangaku',label:'半額',price:1750},{t:3,id:'nanawari',label:'7割引',price:1050},{t:3.8,id:'kyuwari',label:'9割引',price:350},{t:4.5,id:'tada',label:'タダ',price:0}];
+const RIVAL_MIN=2.5, RIVAL_MAX=5.3;   // the second the old man reaches the table (5 or later: he does not make it)
+const RIVAL_WALK=.8;         // he is seen walking in for this long before
+const TEMP0=36.5, TEMP_S=1.9;   // 寒川さん's temperature, and what it loses a second
+const JACKPOT=1/14;          // a round where the half-price sticker lands on him instead of the cake
+const WAGE=1100;             // his hourly wage, for that round
+
+// Every spoken line. 寒川さん (VOICEVOX:麒ヶ島宗麟) speaks in his bubble. g_*: the old man (VOICEVOX:ちび式じい), shown
+// as a caption. c_<stage><n>: what he says when that sticker goes on (the stages that have lines). '|' is a line break; `read` is what the voice
+// says when it is not the text. Kept as JSON so tools/voices.py reads it.
+const SAY = [
+  {"id":"s_intro","text":"クリスマス|ケーキ、|いかがですかー…","m":"sell"},
+  {"id":"c_00","text":"さ、さむい…","m":"cold"},
+  {"id":"c_01","text":"買って|ください…","m":"cold"},
+  {"id":"c_20","text":"は、半額|ですよ！？","m":"plead"},
+  {"id":"c_21","text":"半額！|半額です！","m":"plead"},
+  {"id":"c_30","text":"まだ待つん|ですか！？","m":"plead"},
+  {"id":"c_31","text":"7割引|ですよ！？","m":"plead"},
+  {"id":"c_40","text":"鬼ですか…！","m":"plead"},
+  {"id":"c_41","text":"帰りたい…","m":"cold"},
+  {"id":"j_stick","text":"えっ、ぼくが|半額！？","m":"plead"},
+  {"id":"g_buy","text":"これ、もらうよ","m":"jii"},
+  {"id":"teika","text":"て、定価で…！？|天使ですか…！","m":"joy"},
+  {"id":"niwari","text":"ありがとう|ございます…！","m":"joy"},
+  {"id":"hangaku","text":"半額を、|待ってましたね…","m":"sulk"},
+  {"id":"nanawari","text":"値引き待ち、|バレてますよ…","m":"sulk"},
+  {"id":"kyuwari","text":"350円…。|鬼ですね…","m":"sulk"},
+  {"id":"tada","text":"どうぞ…。|ぼくはもう、|動けません…","m":"weak"},
+  {"id":"urikire","text":"欲張るから|ですよ…","m":"sulk"},
+  {"id":"hyozo","text":"…………","m":"weak","read":"さ、む、い"},
+  {"id":"sagawa","text":"時給も半額|なんですか…","m":"sulk"}
+];
+const LINE=Object.fromEntries(SAY.map(l=>[l.id,l]));
+const yen=n=>n.toLocaleString('en-US'), deg=v=>v.toFixed(1);
+// The endings. share is how the post tells it (r: the round's result). Card pages (card/e<k>.html) follow this order.
+const waited=r=>`3,500円のクリスマスケーキを、${r.label}の${yen(r.price)}円になるまで待って買った。寒川さんの体温は${deg(r.temp)}℃。`;
+const ENDINGS={
+  teika:{title:'天使',good:true,mood:'joy',share:r=>`売れ残りのクリスマスケーキを、定価の3,500円で買ってあげた。寒川さんの体温は${deg(r.temp)}℃。`},
+  niwari:{title:'ちょっと待った',mood:'joy',share:waited},
+  hangaku:{title:'半額ハンター',mood:'sulk',share:waited},
+  nanawari:{title:'値引きの鬼',mood:'sulk',share:waited},
+  kyuwari:{title:'9割引の悪魔',mood:'sulk',share:waited},
+  tada:{title:'タダ待ち',mood:'weak',share:r=>`3,500円のクリスマスケーキを、タダになるまで待った。寒川さんの体温は${deg(r.temp)}℃。`},
+  urikire:{title:'売り切れ',mood:'sulk',share:r=>`クリスマスケーキの値引きを待っていたら、目の前でおじいちゃんに買われた。寒川さんの体温は${deg(r.temp)}℃。`},
+  hyozo:{title:'氷像',mood:'ice',share:r=>`クリスマスケーキを買わずに最後まで見ていたら、寒川さんが凍った。体温${deg(r.temp)}℃。`},
+  sagawa:{title:'寒川さん半額',good:true,mood:'sulk',share:r=>`クリスマスケーキの半額を待っていたら、寒川さんが半額になったので買った。時給${yen(r.price)}円。`},
+};
+const CARD_ID=id=>'e'+(Object.keys(ENDINGS).indexOf(id)+1);
+
+/* ---------- layout ---------- */
+// Stage units: 400 wide, 680 tall. Each screen fits a band of the stage between the UI blocks.
+const VIEW={home:[70,470],play:[0,680],result:[0,606]};
+let scale=1, ox=0, oy=0, dpr=1;
+let state='home';
+const layoutGroup=()=>state==='home'?'home':state==='done'?'result':'play';
+function resize() {
+  const box=$('ui').getBoundingClientRect(), g=layoutGroup();
+  let top=box.top+4, bottom=box.bottom;
+  if(g==='home'){top=$('title').getBoundingClientRect().bottom+6;bottom=$('home').getBoundingClientRect().top-6;}
+  if(g==='result')bottom=$('result').getBoundingClientRect().top-8;
+  const [y0,y1]=VIEW[g];
+  scale=Math.max(.2,Math.min((Math.min(innerWidth,520)-8)/400,(bottom-top)/(y1-y0)));
+  const extra=Math.max(0,(bottom-top)-(y1-y0)*scale);
+  ox=(innerWidth-400*scale)/2;oy=top-y0*scale+(g==='play'?extra/2:g==='home'?extra:Math.min(extra,10));
+  dpr=Math.min(devicePixelRatio||1,3);
+  const w=Math.round(innerWidth*dpr), h=Math.round(innerHeight*dpr);
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
+}
+addEventListener('resize',resize);
+if(window.ResizeObserver)new ResizeObserver(resize).observe($('ui'));
+document.fonts?.ready.then(resize);
+function setState(s) { state=s;show('title',s==='home');show('home',s==='home');show('result',s==='done');resize(); }
+
+/* ---------- audio ---------- */
+// Optional files: a missing or undecodable recording is skipped silently, and its text still shows.
+const AUDIO_NAMES=['k_confirmation_001',...SAY.map(l=>'v_'+l.id)];
+const BUILD=1;
+const rawAudio={}, buffers={}, decoded={};
+for(const name of AUDIO_NAMES) rawAudio[name]=fetch('sfx/'+name+'.mp3?v='+BUILD).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+let ac=null, master=null, noise=null;
+function initAudio() {
+  try {
+    if(ac){ac.resume().catch(()=>{});return;}
+    const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+    ac=new Ctx();master=ac.createGain();master.gain.value=query.has('mute')?0:.8;master.connect(ac.destination);   // ?mute=1: silent, for tests and recordings
+    for(const name of AUDIO_NAMES) decoded[name]=rawAudio[name].then(async b=>{if(b)try{buffers[name]=await ac.decodeAudioData(b);}catch(_){}});
+    const len=ac.sampleRate, d=(noise=ac.createBuffer(1,len,ac.sampleRate)).getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+    ac.resume().catch(()=>{});
+  } catch(_) {}
+}
+function play(name,volume=1,rate=1,delay=0) {
+  if(!ac||!buffers[name])return null;
+  const source=ac.createBufferSource(), gain=ac.createGain();source.buffer=buffers[name];source.playbackRate.value=rate;gain.gain.value=volume;
+  source.connect(gain);gain.connect(master);source.start(ac.currentTime+delay);return source;
+}
+function tone(type,f0,f1,s,vol=.2,delay=0) {
+  if(!ac)return;
+  try {
+    const t=ac.currentTime+delay, o=ac.createOscillator(), g=ac.createGain();
+    o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+s);
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+s);
+    o.connect(g);g.connect(master);o.start(t);o.stop(t+s+.02);
+  } catch(_) {}
+}
+function burst(f,s,vol,delay=0,type='lowpass') {
+  if(!ac||!noise)return;
+  try {
+    const t=ac.currentTime+delay, n=ac.createBufferSource(), fl=ac.createBiquadFilter(), g=ac.createGain();
+    n.buffer=noise;fl.type=type;fl.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+s);
+    n.connect(fl);fl.connect(g);g.connect(master);n.start(t);n.stop(t+s+.02);
+  } catch(_) {}
+}
+const sSlap=()=>{burst(1800,.05,.45);tone('square',300,120,.07,.12);};
+const sChime=()=>{for(const [f,d] of [[784,0],[988,.16],[1175,.32],[1568,.48]])tone('sine',f,f,.45,.1,d);};
+const sCoin=()=>{tone('square',988,988,.07,.1);tone('square',1319,1319,.3,.1,.07);};
+const sStep=()=>{burst(300,.08,.3);burst(300,.08,.3,.22);};
+const sFreeze=()=>{burst(5000,.3,.3,0,'highpass');tone('sine',2400,3200,.25,.08);tone('sine',1800,2600,.3,.06,.08);};
+const sBeep=(hi)=>tone('square',hi?1320:880,hi?1320:880,hi?.25:.1,.07);
+const sSad=()=>{tone('sawtooth',233,220,.22,.1);tone('sawtooth',175,150,.4,.1,.2);};
+
+/* ---------- voice ---------- */
+// One voice at a time: a line never cuts another. A line that cannot start now is dropped, or waits if it is queued.
+let T=0, voiceUntil=0, speaker=null, bub=null, caption=null, voiceQueue=[], generation=0, pops=[];
+const lastSaid={};
+const estimate=text=>clamp(.35+.12*text.replace(/\|/g,'').length,.7,3);
+const durOf=id=>buffers['v_'+id]?.duration??estimate(LINE[id].text);
+function speak(id,o={}) {
+  const l=LINE[id], s=durOf(id);
+  speaker=play('v_'+id,1);
+  if(id.startsWith('g_'))caption={text:l.text,until:T+Math.max(1.2,s+.4),t0:T};
+  else bub={text:l.text,until:o.hold?Infinity:T+Math.max(1,s+.35),t0:T};
+  voiceUntil=T+s+.08;
+  window.__said?.(id,s);
+  return s;
+}
+function say(id,o={}) {
+  if(state==='play'&&playT+durOf(id)>PLAY_S)return false;   // no line starts that would run past the end of the round
+  if(T<voiceUntil){if(o.queue)voiceQueue.push({id,o,g:generation,exp:T+(o.ttl??2.5)});return false;}
+  speak(id,o);return true;
+}
+function pumpVoice() {
+  while(voiceQueue.length&&T>=voiceUntil){const q=voiceQueue.shift();if(q.g===generation&&q.exp>=T)speak(q.id,q.o);}
+  if(bub&&T>=bub.until)bub=null;
+  if(caption&&T>=caption.until)caption=null;
+}
+function stopVoices() { try{speaker?.stop();}catch(_){} speaker=null;voiceUntil=0;voiceQueue=[];bub=null;caption=null; }
+// A random line of a family, never the one said last.
+function pickId(prefix) {
+  const ids=SAY.filter(l=>l.id.startsWith(prefix)&&/\d$/.test(l.id)).map(l=>l.id), options=ids.length>1?ids.filter(id=>id!==lastSaid[prefix]):ids;
+  return lastSaid[prefix]=options[Math.floor(Math.random()*options.length)];
+}
+
+/* ---------- round ---------- */
+let hasStarted=false, timers=[];
+let playT=0, countN=0, stage=0, rivalAt=9, rivalSeen=false, jackpot=false, stuck=false, auto=null;
+let stickers=[];          // {label,t0,him}: on the box, or (the jackpot) on him
+let bought=null;          // {t0}: the box goes to the player
+let taken=null;           // {t0}: the old man has it
+let mood='sell', moodUntil=0, shake=0;
+let res=null;             // {end,price,temp,label,shown}
+let best=null, isBest=false, shareFile=null, shareText='';
+try{const b=parseFloat(localStorage.getItem('cake.best'));if(isFinite(b))best=b;}catch(_){}
+const later=(s,fn)=>{const g=generation;timers.push({at:T+s,fn:()=>{if(g===generation)fn();}});};
+const setMood=(m,s=1)=>{mood=m;moodUntil=T+s;};
+const tempAt=t=>Math.round((TEMP0-TEMP_S*t)*10)/10;
+const priceNow=()=>STAGES[jackpot?Math.min(stage,1):stage];
+function reset() {
+  playT=0;stage=0;stickers=[];bought=null;taken=null;rivalSeen=false;stuck=false;pops=[];res=null;isBest=false;shareFile=null;
+  mood='sell';moodUntil=Infinity;shake=0;
+}
+function start() {
+  initAudio();generation++;timers=[];stopVoices();reset();
+  jackpot=query.has('sagawa')||Math.random()<JACKPOT;
+  rivalAt=jackpot?9:query.has('a')?+query.get('a'):rand(RIVAL_MIN,RIVAL_MAX);
+  $('tip').style.display='none';$('save').style.display='none';
+  const first=!hasStarted;hasStarted=true;
+  setState('intro');
+  const g=generation;
+  const count=()=>{
+    setState('count');countN=3;sBeep();
+    later(.6,()=>{countN=2;sBeep();});later(1.2,()=>{countN=1;sBeep();});
+    later(1.8,()=>{countN=0;sBeep(true);setState('play');playT=0;mood='cold';enter(0);if(held)buy();});
+  };
+  if(!first)return count();
+  // First tap of a visit: give the opening line a moment to decode, or it is silent. Then his call, then 3, 2, 1.
+  Promise.race([decoded['v_s_intro']||Promise.resolve(),new Promise(r=>setTimeout(r,700))]).then(()=>{
+    if(g!==generation)return;
+    const a=speak('s_intro');later(a+.2,count);
+  });
+}
+// A new sticker goes on.
+function enter(i) {
+  stage=i;
+  if(i>0) {
+    if(jackpot&&i>=2) {
+      if(i>2)return;
+      // The jackpot: the half-price sticker lands on him.
+      stuck=true;stickers.push({label:'半額',t0:T,him:true});sSlap();sChime();shake=T;setMood('shock',9);
+      pops.push({text:'ペタッ',x:150,y:150,t0:T,s:.7,col:'#fff',size:30,stroke:RED});
+      say('j_stick',{queue:true,ttl:.6});return;
+    }
+    stickers.push({label:STAGES[i].label,t0:T});sSlap();if(i===2)sChime();
+    pops.push({text:'ペタッ',x:300,y:318,t0:T,s:.6,col:'#fff',size:26,stroke:RED});
+    if(i===2)pops.push({text:'21:00 半額！',x:200,y:120,t0:T,s:1,col:GOLD,size:40,stroke:INK});
+  }
+  const id=pickId('c_'+i);if(id)say(id,{queue:true,ttl:.6});
+}
+// The player's one move.
+function buy() {
+  if(state!=='play'||bought||taken)return;
+  bought={t0:T};sCoin();
+  pops.push({text:'買った！',x:200,y:330,t0:T,s:.9,col:'#fff',size:46,stroke:RED});
+  finish(jackpot&&stuck?'sagawa':STAGES[stage].id);
+}
+function finish(end) {
+  const e=ENDINGS[end], s=priceNow();
+  res={end,price:end==='sagawa'?WAGE/2:end==='urikire'||end==='hyozo'?null:s.price,temp:tempAt(playT),label:s.label,t0:T};
+  setState('reveal');voiceQueue=[];
+  if(end==='urikire'){mood='shock';moodUntil=Infinity;sSlap();}
+  if(end==='hyozo'){mood='ice';moodUntil=Infinity;sFreeze();pops.push({text:'カチーン',x:200,y:330,t0:T,s:1.1,col:'#dff3ff',size:50,stroke:INK});}
+  if(res.price!==null&&end!=='sagawa'&&(best===null||res.price<best)){best=res.price;isBest=true;try{localStorage.setItem('cake.best',String(best));}catch(_){}}
+  shareText=`${e.share(res)}【${e.title}】\n${T_ASK} ${HASHTAG}`;
+  $('share').href='https://x.com/intent/post?text='+encodeURIComponent(shareText)+'&url='+encodeURIComponent(URL_CARD+CARD_ID(end)+'.html');
+  // His verdict waits for whatever he is still saying (and, when the cake is gone, for the old man).
+  let wait=Math.max(.6,voiceUntil-T+.15);
+  if(end==='urikire'){later(wait,()=>speak('g_buy'));wait+=durOf('g_buy')+.25;}
+  later(wait,()=>{
+    res.shown=T;mood=e.mood;moodUntil=Infinity;
+    if(e.good)play('k_confirmation_001',.5);else sSad();
+    speak(end,{hold:true});
+  });
+  later(wait+2.6,()=>{setState('done');prepareShare(generation);});
+}
+function update(dt) {
+  pumpVoice();
+  for(let i=timers.length-1;i>=0;i--)if(T>=timers[i].at){const [t]=timers.splice(i,1);t.fn();}
+  pops=pops.filter(p=>T-p.t0<p.s);
+  if(T>moodUntil&&state==='play'){mood='cold';moodUntil=Infinity;}
+  if(state==='play') {
+    playT+=dt;
+    if(auto!==null&&playT>=auto)buy();
+    while(state==='play'&&stage<STAGES.length-1&&playT>=STAGES[stage+1].t)enter(stage+1);
+    if(state==='play'&&!rivalSeen&&playT>=rivalAt-RIVAL_WALK){rivalSeen=true;sStep();pops.push({text:'！',x:356,y:470,t0:T,s:.6,col:GOLD,size:44,stroke:INK});}
+    if(state==='play'&&playT>=rivalAt){taken={t0:T};finish('urikire');}
+    else if(state==='play'&&playT>=PLAY_S){playT=PLAY_S;finish('hyozo');}
+  }
+}
+
+/* ---------- input ---------- */
+let pointerId=null, held=null;   // held: a finger is down, also before play starts
+cv.addEventListener('pointerdown',e=>{
+  if(pointerId!==null)return;
+  pointerId=e.pointerId;try{cv.setPointerCapture(e.pointerId);}catch(_){}
+  held=true;
+  if(state==='play')buy();   // a finger that lands during the countdown counts as soon as play starts
+});
+function up(e) { if(e.pointerId!==pointerId)return;pointerId=null;held=null; }
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+$('go').addEventListener('click',start);
+$('again').addEventListener('click',start);
+
+/* ---------- art ---------- */
+function txt(c,str,x,y,size,fill,o={}) {
+  c.save();c.translate(x,y);if(o.rot)c.rotate(o.rot);
+  const font=o.font||DISPLAY;c.font=font.replace('X',size+'px');c.textAlign=o.align||'center';c.textBaseline='middle';c.lineJoin='round';
+  if(o.maxW){const w=c.measureText(str).width;if(w>o.maxW){size*=o.maxW/w;c.font=font.replace('X',size+'px');}}
+  if(o.stroke!==null){c.lineWidth=size*(o.sw??.18);c.strokeStyle=o.stroke||INK;c.strokeText(str,0,0);}
+  c.fillStyle=fill;c.fillText(str,0,0);c.restore();
+}
+const plain=(c,str,x,y,size,fill,o={})=>txt(c,str,x,y,size,fill,{font:ROUND,stroke:null,...o});
+function rr(c,x,y,w,h,r) { c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath(); }
+function ell(c,x,y,rx,ry,fill,lw=3,stroke=INK) { c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,Math.PI*2);if(fill){c.fillStyle=fill;c.fill();}if(lw){c.lineWidth=lw;c.strokeStyle=stroke;c.stroke();} }
+const easeOut=k=>1-(1-clamp(k,0,1))**3;
+// A speech bubble: the rounded box and its tail are one closed path, filled and stroked once. The tail leaves the
+// left side at ty and points to (px,py).
+function bubble(c,x,y,w,h,px,py,lines,size) {
+  const r=Math.min(16,h/2), ty=clamp(py,y+r+9,y+h-r-9);
+  c.beginPath();
+  c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.arcTo(x+w,y,x+w,y+r,r);c.lineTo(x+w,y+h-r);c.arcTo(x+w,y+h,x+w-r,y+h,r);
+  c.lineTo(x+r,y+h);c.arcTo(x,y+h,x,y+h-r,r);
+  c.lineTo(x,ty+8);c.lineTo(px,py);c.lineTo(x,ty-8);
+  c.lineTo(x,y+r);c.arcTo(x,y,x+r,y,r);c.closePath();
+  c.fillStyle='#fff';c.fill();c.lineJoin='round';c.lineWidth=3;c.strokeStyle=INK;c.stroke();
+  lines.forEach((l,i)=>plain(c,l,x+w/2,y+h/2+(i-(lines.length-1)/2)*(size*1.25)+1,size,INK,{maxW:w-18}));
+}
+function star(c,x,y,r,fill) {
+  c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5, q=i%2?r*.45:r;c.lineTo(x+q*Math.cos(a),y+q*Math.sin(a));}
+  c.closePath();c.fillStyle=fill;c.fill();c.lineWidth=2.5;c.lineJoin='round';c.strokeStyle=INK;c.stroke();
+}
+// His bubble sits to the right of his head, its tail at his mouth.
+const GUY={x:132,y:246,r:52}, BUB={x:216,cy:228,px:190,py:258};
+let bubJoint=null;
+function drawBubble(c,text,k=1) {
+  const lines=text.split('|');
+  c.font=ROUND.replace('X','20px');
+  const wide=Math.max(...lines.map(l=>c.measureText(l).width)), size=Math.min(20,20*(172-26)/wide);   // one size for every line
+  const w=clamp(wide*size/20+26,92,172), h=lines.length*size*1.25+20;
+  const cy=h>90?Math.max(BUB.cy,BUB.py+30-h/2):BUB.cy;   // a tall bubble moves down so the tail leaves its side, clear of the corner
+  c.save();c.translate(BUB.px,BUB.py);c.scale(k,k);c.translate(-BUB.px,-BUB.py);
+  bubble(c,BUB.x,cy-h/2,w,h,BUB.px,BUB.py,lines,size);
+  bubJoint={x:BUB.x,y:clamp(BUB.py,cy-h/2+25,cy+h/2-25)};
+  c.restore();
+}
+const mix=(a,b,k)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), A=p(a), B=p(b);return `rgb(${A.map((v,i)=>Math.round(lerp(v,B[i],k))).join(',')})`;};
+// The night outside the shop.
+function drawRoom(c,w,h) { c.fillStyle='#1b2444';c.fillRect(0,0,w,h); }
+function drawStore(c,t) {
+  // The shop front: a sign band, a lit window. On the screen the front and the street reach both edges of the window.
+  const L=c===ctx?Math.min(-80,-ox/scale-4):-80, W=(c===ctx?Math.max(480,(innerWidth-ox)/scale+4):480)-L;
+  c.fillStyle='#2c3763';c.fillRect(L,40,W,300);
+  c.fillStyle='#fff';c.fillRect(L,74,W,34);c.fillStyle='#f08a24';c.fillRect(L,74,W,10);c.fillStyle='#2f9e8f';c.fillRect(L,98,W,10);
+  c.lineWidth=3;c.strokeStyle=INK;c.strokeRect(L,74,W,34);
+  rr(c,14,116,372,206,6);c.fillStyle='#fff1b8';c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
+  c.fillStyle='#f3dc8c';for(const y of [150,200,250]){c.fillRect(26,y,150,10);c.fillRect(226,y,150,10);}
+  c.fillStyle='#e9c96a';for(let i=0;i<12;i++){c.fillRect(30+(i%6)*24,128+Math.floor(i/6)*50,14,22);c.fillRect(232+(i%6)*24,178+Math.floor(i/6)*50,14,22);}
+  c.fillStyle=INK;c.fillRect(198,116,4,206);
+  // Pavement and snow on the ground.
+  c.fillStyle='#39446e';c.fillRect(L,322,W,330);
+  const x0=-80-80*Math.ceil((-80-L)/80);
+  c.fillStyle='#e9f1ff';c.beginPath();c.moveTo(x0,640);for(let x=x0;x<=L+W;x+=40)c.quadraticCurveTo(x+20,622+((x/40)%2?8:0),x+40,640);c.lineTo(L+W+40,1300);c.lineTo(x0,1300);c.closePath();c.fill();
+}
+function drawSnow(c,t) {
+  c.fillStyle='#fff';
+  for(let i=0;i<34;i++){const x=((i*97+t*(14+i%4*7))%460)-30, y=(i*61+t*(70+i%5*22))%720-20;c.globalAlpha=.55+.4*((i%3)/2);c.beginPath();c.arc(x+Math.sin(t*1.3+i)*6,y,1.6+(i%3),0,7);c.fill();}
+  c.globalAlpha=1;
+}
+// 寒川さん, behind the table. m: the face he makes. fr: 0..1, how frozen he is. o.stuck: a sticker on him.
+function drawGuy(c,t,m,fr,o={}) {
+  const ice=m==='ice', sh=ice?0:Math.sin(t*40)*(.5+3.2*fr)*(m==='joy'?.3:1);
+  const X=GUY.x+sh, Y=GUY.y, R=GUY.r, cold=m==='cold'||m==='plead'||m==='weak';
+  // Jacket.
+  c.beginPath();c.moveTo(X-58,304);c.quadraticCurveTo(X,280,X+58,304);c.lineTo(X+66,450);c.lineTo(X-66,450);c.closePath();
+  c.fillStyle=SUIT;c.fill();c.lineWidth=3.5;c.lineJoin='round';c.strokeStyle=INK;c.stroke();
+  c.fillStyle='#fff';c.fillRect(X-10,292,20,160);c.lineWidth=3;c.strokeRect(X-10,292,20,160);
+  // Arms: he hugs himself, tighter as it gets colder. Happy, they go up.
+  c.lineCap='round';
+  if(m==='joy'){for(const s of [-1,1]){c.beginPath();c.moveTo(X+s*54,318);c.quadraticCurveTo(X+s*86,290,X+s*84,244+Math.sin(t*12+s)*5);c.lineWidth=26;c.strokeStyle=INK;c.stroke();c.lineWidth=19;c.strokeStyle=SUIT;c.stroke();ell(c,X+s*84,240+Math.sin(t*12+s)*5,14,13,'#fff',3);}}
+  else{for(const s of [-1,1]){c.beginPath();c.moveTo(X+s*56,320);c.quadraticCurveTo(X+s*70,380,X-s*18,372+s*8);c.lineWidth=26;c.strokeStyle=INK;c.stroke();c.lineWidth=19;c.strokeStyle=SUIT;c.stroke();ell(c,X-s*22,372+s*8,14,13,'#fff',3);}}
+  rr(c,X-44,286,88,24,12);c.fillStyle='#fff';c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();
+  // Snow on his shoulders.
+  if(fr>.15)for(const s of [-1,1])ell(c,X+s*44,300,20,4+10*fr,'#fff',3);
+  // Head.
+  const face=m==='joy'?SKIN:mix('#f6c9a4','#a9c6f2',clamp(fr*1.05,0,1));
+  ell(c,X-R+2,Y+6,8,12,face,3);ell(c,X+R-2,Y+6,8,12,face,3);
+  ell(c,X,Y,R,R*1.04,face,3.5);
+  c.fillStyle='rgba(42,33,64,.4)';for(let i=0;i<12;i++){const a=.18*Math.PI+i*.64*Math.PI/11, q=R*(.76+(i%3)*.06);c.beginPath();c.arc(X+q*Math.cos(a),Y+q*Math.sin(a),1.5,0,7);c.fill();}
+  // Eyes, with the bags of a long shift.
+  c.strokeStyle=INK;c.lineWidth=4;c.lineCap='round';
+  const ex=R*.4, ey=Y-R*.08;
+  for(const s of [-1,1]) {
+    const x=X+s*ex;
+    c.beginPath();
+    if(m==='joy'||m==='sell'){c.arc(x,ey+4,9,1.15*Math.PI,1.85*Math.PI);c.stroke();}
+    else if(m==='shock'||ice){ell(c,x,ey,10,11,'#fff',3);ell(c,x,ey,2.6,2.6,INK,0);}
+    else if(m==='plead'){ell(c,x,ey,8,9,'#fff',3);ell(c,x,ey+1,3.6,3.6,INK,0);}
+    else if(m==='sulk'||m==='weak'){c.moveTo(x-10,ey-2);c.lineTo(x+10,ey-2);c.stroke();ell(c,x+s*2,ey+4,3.2,3.2,INK,0);}
+    else if(fr>.55){c.moveTo(x-s*9,ey-7);c.lineTo(x+s*6,ey);c.lineTo(x-s*9,ey+7);c.stroke();}
+    else ell(c,x,ey,4.4,5.4,INK,0);
+    c.lineWidth=2.5;c.strokeStyle='rgba(42,33,64,.5)';c.beginPath();c.arc(x,ey+9,9,.2*Math.PI,.8*Math.PI);c.stroke();
+    const w=m==='plead'||m==='shock'||(cold&&m!=='weak');c.lineWidth=4.5;c.strokeStyle=INK;c.beginPath();c.moveTo(x-s*12,ey-19+(w?-6:0));c.lineTo(x+s*12,ey-19+(w?3:m==='sulk'?-3:0));c.stroke();c.lineWidth=4;
+  }
+  // Nose: redder as it gets colder, then an icicle.
+  ell(c,X,Y+10,6.5,5.5,m==='joy'?'#f29b8a':mix('#f2a58f','#e8483d',clamp(fr*1.4,0,1)),2.5);
+  if(fr>.55&&m!=='joy'){const L=10+26*(fr-.55)/.45;c.beginPath();c.moveTo(X-4,Y+15);c.lineTo(X+3,Y+15);c.lineTo(X,Y+15+L);c.closePath();c.fillStyle='#cfeaff';c.fill();c.lineWidth=2.5;c.strokeStyle=INK;c.stroke();}
+  // Mouth.
+  const my=Y+R*.56;
+  c.lineWidth=3.5;c.strokeStyle=INK;
+  if(m==='joy'){c.beginPath();c.arc(X,my-8,14,.08*Math.PI,.92*Math.PI);c.closePath();c.fillStyle='#7a2430';c.fill();c.stroke();}
+  else if(m==='sell'){c.beginPath();c.arc(X,my-6,11,.12*Math.PI,.88*Math.PI);c.closePath();c.fillStyle='#fff';c.fill();c.stroke();}
+  else if(m==='shock'||m==='plead'){c.beginPath();c.ellipse(X,my,12,m==='shock'?13:10,0,0,Math.PI*2);c.fillStyle='#7a2430';c.fill();c.stroke();}
+  else if(m==='sulk'){c.beginPath();c.moveTo(X-11,my+2);c.quadraticCurveTo(X,my-5,X+11,my+2);c.stroke();}
+  else if(ice||m==='weak'){c.beginPath();c.moveTo(X-9,my);c.lineTo(X+9,my);c.stroke();}
+  else{const ch=Math.sin(t*34)>0?1:0;rr(c,X-13,my-7+ch,26,13,4);c.fillStyle='#fff';c.fill();c.stroke();c.lineWidth=2;c.beginPath();c.moveTo(X-13,my+ch);c.lineTo(X+13,my+ch);for(const dx of [-6,0,6]){c.moveTo(X+dx,my-7+ch);c.lineTo(X+dx,my+6+ch);}c.stroke();}
+  if(m==='joy'){for(const s of [-1,1]){const k=(t*2+(s>0?.5:0))%1;ell(c,X+s*(ex+13+k*8),ey+8+k*22,4,6,'#8fd3ff',2);}c.globalAlpha=.5;ell(c,X-R*.62,Y+R*.24,10,6,'#ff7d7d',0);ell(c,X+R*.62,Y+R*.24,10,6,'#ff7d7d',0);c.globalAlpha=1;}
+  if(m==='sell')ell(c,X+R*.8,Y-R*.4,5,8,'#8fd3ff',2.5);
+  // Hat, and the snow that settles on it.
+  c.beginPath();c.moveTo(X+R-2,Y-R*.5);c.quadraticCurveTo(X+R*.5,Y-R*2.05,X-R*.5,Y-R*1.65);c.quadraticCurveTo(X-R*1.5,Y-R*1.35,X-R*1.42,Y-R*.46);c.quadraticCurveTo(X-R*.9,Y-R*1.05,X-R+2,Y-R*.5);c.closePath();
+  c.fillStyle=SUIT;c.fill();c.lineWidth=3.5;c.lineJoin='round';c.strokeStyle=INK;c.stroke();
+  if(fr>.15){c.beginPath();c.ellipse(X+2,Y-R*1.5,26,5+12*fr,-.25,Math.PI,0);c.closePath();c.fillStyle='#fff';c.fill();c.lineWidth=3;c.stroke();}
+  rr(c,X-R-5,Y-R*.84,R*2+10,24,12);c.fillStyle='#fff';c.fill();c.lineWidth=3.5;c.stroke();
+  ell(c,X-R*1.42,Y-R*.4,12,12,'#fff',3.5);
+  if(o.stuck!==undefined)drawSticker(c,X+2,Y-R*.66,'半額',26,o.stuck);
+  // Frozen solid.
+  if(ice||o.ice){
+    c.globalAlpha=.42;rr(c,X-84,Y-116,168,330,14);c.fillStyle='#bfe6ff';c.fill();c.globalAlpha=1;
+    rr(c,X-84,Y-116,168,330,14);c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
+    c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=6;c.lineCap='round';c.beginPath();c.moveTo(X-64,Y-92);c.lineTo(X-36,Y-92);c.moveTo(X-64,Y-92);c.lineTo(X-64,Y-50);c.moveTo(X+52,Y+60);c.lineTo(X+66,Y+20);c.stroke();
+  }
+}
+// A discount sticker. k: seconds since it was slapped on.
+function drawSticker(c,x,y,label,r,k=9) {
+  const s=1+1.3*clamp(1-k/.12,0,1), big=label==='半額'||label==='タダ';
+  c.save();c.translate(x,y);c.rotate(-.18);c.scale(s,s);
+  ell(c,0,0,r,r,big?RED:GOLD,3);
+  txt(c,label,0,1,r*(label.length>2?.62:.8),big?'#fff':RED,{stroke:null});
+  c.restore();
+}
+// The last cake, in its clear box. With the stickers that are on it.
+const BOX={x:288,y:372};
+function drawBox(c,x,y,list,s=1) {
+  c.save();c.translate(x,y);c.scale(s,s);
+  rr(c,-60,18,120,40,6);c.fillStyle='#fff';c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
+  c.fillStyle=RED;c.fillRect(-8,18,16,40);c.strokeRect(-8,18,16,40);
+  // The cake.
+  c.fillStyle='#fff8ea';c.beginPath();c.ellipse(0,12,44,12,0,0,Math.PI);c.lineTo(-44,-14);c.ellipse(0,-14,44,12,0,Math.PI,0,true);c.closePath();c.fill();c.lineWidth=3;c.stroke();
+  ell(c,0,-14,44,12,'#fff',3);
+  for(const [dx,dy] of [[-26,-15],[-9,-19],[9,-19],[26,-15],[0,-11]]){c.beginPath();c.moveTo(dx-7,dy-4);c.quadraticCurveTo(dx,dy-12,dx+7,dy-4);c.quadraticCurveTo(dx+5,dy+7,dx,dy+8);c.quadraticCurveTo(dx-5,dy+7,dx-7,dy-4);c.closePath();c.fillStyle=RED;c.fill();c.lineWidth=2.2;c.stroke();}
+  // The clear lid.
+  c.globalAlpha=.22;rr(c,-60,-44,120,64,10);c.fillStyle='#fff';c.fill();c.globalAlpha=1;
+  rr(c,-60,-44,120,64,10);c.lineWidth=3;c.strokeStyle=INK;c.stroke();
+  const at=[[-36,36],[34,34],[-30,-30],[36,-26],[0,2]];
+  (list||[]).forEach((st,i)=>drawSticker(c,at[i%5][0],at[i%5][1],st.label,st.label==='半額'||st.label==='タダ'?24:20,T-st.t0));
+  c.restore();
+}
+// The table, with the price on its front.
+function drawTable(c,st,showPrice=true) {
+  c.fillStyle='#fff';c.beginPath();c.moveTo(18,430);c.lineTo(382,430);c.lineTo(392,640);c.lineTo(8,640);c.closePath();c.fill();c.lineWidth=3.5;c.lineJoin='round';c.strokeStyle=INK;c.stroke();
+  c.fillStyle=RED;c.fillRect(14,424,372,16);c.strokeRect(14,424,372,16);
+  if(!showPrice)return;
+  rr(c,40,456,320,150,12);c.fillStyle='#fff7d6';c.fill();c.lineWidth=3.5;c.stroke();
+  plain(c,'クリスマスケーキ（最後の1個）',200,478,17,INK);
+  const cut=st.price<LIST;
+  if(cut){plain(c,'3,500円',116,512,22,GREY);c.strokeStyle=RED;c.lineWidth=3.5;c.beginPath();c.moveTo(72,518);c.lineTo(160,506);c.stroke();txt(c,st.label,262,512,30,RED,{stroke:null});}
+  else plain(c,'ご予約なしでも買えます',200,512,17,GREY);
+  txt(c,st.price===0?'タダ':yen(st.price)+'円',200,cut?564:560,cut?62:58,st.price===0?RED:cut?RED:INK,{stroke:null,maxW:290});
+}
+// The old man who also wants a cake.
+function drawRival(c,t,x,box,walking) {
+  const y=walking?-Math.abs(Math.sin(t*13))*4:0;
+  c.save();c.translate(x,y);
+  c.strokeStyle=INK;c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(-36,560);c.lineTo(-30,650);c.stroke();
+  rr(c,-28,548,56,104,18);c.fillStyle='#7d6a52';c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
+  ell(c,0,522,27,27,'#f1c7a4',3.5);
+  c.beginPath();c.ellipse(0,508,29,15,0,Math.PI,0);c.closePath();c.fillStyle='#6b7280';c.fill();c.lineWidth=3.5;c.stroke();rr(c,-36,504,34,8,4);c.fillStyle='#6b7280';c.fill();c.stroke();
+  c.lineWidth=3;ell(c,-11,522,7,7,'rgba(255,255,255,.6)',3);ell(c,8,522,7,7,'rgba(255,255,255,.6)',3);
+  c.beginPath();c.moveTo(-14,536);c.quadraticCurveTo(-2,530,10,536);c.quadraticCurveTo(-2,546,-14,536);c.closePath();c.fillStyle='#fff';c.fill();c.lineWidth=2.5;c.stroke();
+  if(box)drawBox(c,-8,590,null,.5);
+  c.restore();
+}
+function drawScene(c,t) {
+  const jx=T-shake<.3?Math.sin(t*80)*4*(1-(T-shake)/.3):0;
+  const fr=state==='home'||state==='intro'||state==='count'?0:clamp(playT/PLAY_S,0,1);
+  const m=state==='home'||state==='intro'||state==='count'?'sell':mood;
+  const st=priceNow(), him=stickers.find(s=>s.him);
+  // On the title screen the picture stops where the panel starts.
+  c.save();if(state==='home'){c.beginPath();c.rect(-ox/scale-60,-oy/scale,innerWidth/scale+120,oy/scale+474);c.clip();}
+  drawStore(c,t);
+  c.save();c.translate(jx,0);
+  drawGuy(c,t,m,fr,{stuck:him?T-him.t0:undefined,ice:res&&res.end==='tada'&&res.shown});
+  c.restore();
+  // The price sign gives way to the instructions on the title screen and to the score plate at the end.
+  drawTable(c,st,state!=='home'&&!(res&&res.shown&&T-res.shown>.5));
+  // The cake: on the table, on its way to the player, or in the old man's arms.
+  const boxStickers=stickers.filter(s=>!s.him);
+  if(bought){const k=clamp((T-bought.t0)/.4,0,1);if(k<1)drawBox(c,BOX.x-70*k,BOX.y+520*k*k,boxStickers,1+1.2*k);}
+  else if(!taken)drawBox(c,BOX.x,BOX.y,boxStickers);
+  if(state==='play'&&rivalSeen||taken){
+    const k=taken?1:clamp((playT-(rivalAt-RIVAL_WALK))/RIVAL_WALK,0,1);
+    const out=taken?clamp((T-taken.t0-1.6)/1.2,0,1):0;
+    drawRival(c,t,lerp(470,340,k)+out*160,!!taken,!taken||out>0);
+  }
+  drawSnow(c,t);
+  c.restore();
+  if(bub)drawBubble(c,bub.text,.7+.3*easeOut((T-bub.t0)/.12));
+  if(caption){const k=easeOut((T-caption.t0)/.15);txt(c,caption.text,200,420-10*k,30,GOLD,{sw:.26,maxW:380});}
+  for(const q of pops){const u=(T-q.t0)/q.s, k=q.size>30?.6+.4*easeOut(u*5):1;c.globalAlpha=clamp((1-u)*3,0,1);c.save();c.translate(clamp(q.x,60,340),q.y-u*22);c.scale(k,k);txt(c,q.text,0,0,q.size||23,q.col,{stroke:q.stroke||'#fff',sw:q.size>30?.2:.3,rot:q.size>30?-.06:0});c.restore();c.globalAlpha=1;}
+  if(state==='play'||state==='reveal'||state==='done'||state==='count') {
+    // Time left, the clock, and his temperature.
+    const left=Math.max(0,PLAY_S-playT);
+    rr(c,16,10,368,16,8);c.fillStyle='#fff';c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();
+    if(left>0){rr(c,19,13,Math.max(10,362*left/PLAY_S),10,5);c.fillStyle=left<1.5?RED:GOLD;c.fill();}
+    if(!(res&&res.shown)){
+      const min=58+Math.min(5,Math.floor(playT)), clock=(min>=60?'21:0'+(min-60):'20:'+min);
+      txt(c,'12/25  '+clock,16,52,25,'#fff',{align:'left',sw:.24});
+      const tp=res?res.temp:tempAt(playT);
+      txt(c,'体温 '+deg(tp)+'℃',384,52,22,mix('#ffffff','#8fd3ff',clamp(playT/PLAY_S,0,1)),{align:'right',sw:.26});
+    }
+  }
+  if(state==='count'&&countN)txt(c,String(countN),200,330,150,'#fff',{sw:.12});
+  if(state==='play'){const k=1+.05*Math.sin(t*9);c.save();c.translate(200,658);c.scale(k,k);txt(c,'タップで買う！　いつ買う？',0,0,24,'#fff',{sw:.26,maxW:380});c.restore();}
+  if(res&&res.shown) {
+    // The score plate.
+    const e=ENDINGS[res.end], k=easeOut((T-res.shown-.5)/.3);
+    if(k>0){
+      c.save();c.translate(200,538);c.scale(.6+.4*k,.6+.4*k);c.globalAlpha=k;
+      rr(c,-186,-56,372,112,16);c.fillStyle=CREAM;c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
+      txt(c,e.title,0,-28,28,e.good?GREEN:RED,{stroke:null,maxW:340});
+      drawStats(c,0,10,1);
+      plain(c,isBest?'最安値を更新！':best!==null?`これまでの最安値 ${yen(best)}円`:'ケーキを買うと記録が残る',0,40,13,isBest?RED:GREY,{maxW:350});
+      c.restore();
+    }
+  }
+}
+// The round's numbers on one line: what the cake cost, then his temperature.
+function drawStats(c,x,y,k) {
+  const wOf=(str,font,size)=>{c.font=font.replace('X',size+'px');return c.measureText(str).width;};
+  const col=ENDINGS[res.end].good?GREEN:RED;
+  if(res.price===null) txt(c,'買えなかった',x-172*k,y,20*k,col,{stroke:null,align:'left'});
+  else {
+    const lab=res.end==='sagawa'?'時給':'ケーキ', v=yen(res.price), lw=wOf(lab,ROUND,14*k);
+    plain(c,lab,x-172*k,y+1*k,14*k,INK,{align:'left'});
+    txt(c,v,x-172*k+lw+6*k,y,25*k,col,{stroke:null,align:'left'});
+    plain(c,'円',x-172*k+lw+9*k+wOf(v,DISPLAY,25*k),y+2*k,14*k,INK,{align:'left'});
+  }
+  plain(c,`寒川さんの体温 ${deg(res.temp)}℃`,x+172*k,y+2*k,13*k,INK,{align:'right'});
+}
+function frame(now) {
+  const t=now/1000, dt=Math.min(.05,frame.last?t-frame.last:0);frame.last=t;
+  if(!document.hidden){T+=dt;update(dt);}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  drawRoom(ctx,innerWidth,innerHeight);
+  ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*ox,dpr*oy);
+  drawScene(ctx,T);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- share picture ---------- */
+// 1200x675. 'result': him as the round left him, his verdict and the numbers. 'card': the link preview of an ending
+// (cardEnd) or, with none, of the game. 'thumb': the game's thumbnail.
+// How the scene is drawn for an ending (or, with none, for the game): [his face, how frozen, stage, extras].
+function pose(id) {
+  if(!id)return ['plead',.5,2,{}];
+  const i=STAGES.findIndex(s=>s.id===id);
+  if(i>=0)return [ENDINGS[id].mood,[.1,.3,.5,.68,.84,.96][i],i,{ice:id==='tada',sold:true}];
+  if(id==='urikire')return ['sulk',.7,3,{sold:true}];
+  if(id==='hyozo')return ['ice',1,5,{}];
+  return ['sulk',.5,1,{stuck:9}];
+}
+async function drawShareImage(what,cardEnd) {
+  const all='ケーキ、まだ買うな！25日夜9時売れ残りクリスマス寒川さんの体温'+T_ASK+'0123456789.,円℃時給買えなかった定価割引半額タダ'+Object.values(ENDINGS).map(e=>e.title).join('');
+  await document.fonts?.load('60px "Dela Gothic One"',all);
+  await document.fonts?.load('800 30px "M PLUS Rounded 1c"',all+SAY.map(l=>l.text).join('')+'（最後の1個）ご予約なしでも買えます待つほど安くなる。先に買われたら、終わり。');
+  const c=document.createElement('canvas');c.width=1200;c.height=675;
+  const x=c.getContext('2d'), result=what==='result', id=result?res.end:cardEnd, e=id?ENDINGS[id]:null;
+  x.fillStyle='#1b2444';x.fillRect(0,0,1200,675);
+  x.fillStyle='#232e56';for(let j=0;j<1200;j+=64)x.fillRect(j,0,8,675);
+  // The table, on the left, in a frame.
+  const [m,fr,si,o]=pose(id);
+  rr(x,36,36,420,603,28);x.fillStyle='#1b2444';x.fill();
+  x.save();rr(x,36,36,420,603,28);x.clip();x.translate(36-34*1.24,36-126*1.24);x.scale(1.24,1.24);
+  drawStore(x,.4);drawGuy(x,.42,m,fr,o);
+  const st=id==='sagawa'?STAGES[1]:STAGES[si];
+  drawTable(x,st);
+  if(!o.sold)drawBox(x,BOX.x,BOX.y,STAGES.slice(1,(id==='sagawa'?1:si)+1).map(s=>({label:s.label,t0:-9})));
+  if(id==='urikire')drawRival(x,.4,330,true,false);
+  drawSnow(x,3.1);
+  x.restore();
+  rr(x,36,36,420,603,28);x.lineWidth=6;x.strokeStyle=INK;x.stroke();
+  // Title, top right.
+  x.font=DISPLAY.replace('X','58px');const kw=x.measureText('ケーキ、').width;
+  txt(x,'ケーキ、',490,72,58,'#fff',{align:'left',sw:.18});txt(x,'まだ買うな！',490+kw+8,72,66,GOLD,{align:'left',sw:.16,maxW:430});
+  // What he says.
+  const line=(e?LINE[id].text:LINE.c_20.text).split('|');
+  const bx=520,by=132,bw=644,bh=132;
+  x.beginPath();const r=30;
+  x.moveTo(bx+r,by);x.lineTo(bx+bw-r,by);x.arcTo(bx+bw,by,bx+bw,by+r,r);x.lineTo(bx+bw,by+bh-r);x.arcTo(bx+bw,by+bh,bx+bw-r,by+bh,r);
+  x.lineTo(bx+r,by+bh);x.arcTo(bx,by+bh,bx,by+bh-r,r);x.lineTo(bx,by+86);x.lineTo(258,by+65);x.lineTo(bx,by+50);x.lineTo(bx,by+r);x.arcTo(bx,by,bx+r,by,r);x.closePath();
+  x.fillStyle='#fff';x.fill();x.lineJoin='round';x.lineWidth=5;x.strokeStyle=INK;x.stroke();
+  const said=line.join('').length<=13?[line.join('')]:line.length>2?[line[0]+line[1],line[2]]:line;
+  said.forEach((l,i)=>txt(x,l,bx+bw/2,by+bh/2+(i-(said.length-1)/2)*50+2,said.length>1?40:48,INK,{font:ROUND,stroke:null,maxW:590}));
+  // The score plate.
+  rr(x,490,292,674,260,24);x.fillStyle=CREAM;x.fill();x.lineWidth=5;x.strokeStyle=INK;x.stroke();
+  if(result) {
+    txt(x,e.title,827,358,70,e.good?GREEN:RED,{stroke:INK,sw:.1,maxW:620});
+    drawStats(x,827,462,1.78);
+    txt(x,'25日 夜9時 売れ残りのクリスマスケーキ',827,520,24,GREY,{font:ROUND,stroke:null});
+  } else {
+    if(e)txt(x,e.title,827,366,70,e.good?GREEN:RED,{stroke:INK,sw:.1,maxW:620});
+    else txt(x,'25日 夜9時 売れ残りのケーキ',827,356,42,RED,{stroke:null,maxW:620});
+    txt(x,'待つほど、ケーキは安くなる。',827,e?452:446,34,INK,{font:ROUND,stroke:null,maxW:620});
+    txt(x,'寒川さんは、冷えていく。',827,e?504:498,34,INK,{font:ROUND,stroke:null,maxW:620});
+  }
+  txt(x,what==='thumb'?'ケーキ、いくらまで待てる？':T_ASK,827,606,44,'#fff',{sw:.22,maxW:660});
+  return new Promise(res2=>c.toBlob(res2,'image/png'));
+}
+async function prepareShare(g) {
+  try {
+    const blob=await drawShareImage('result');
+    if(g!==generation||!blob)return;
+    shareFile=new File([blob],'cake.png',{type:'image/png'});
+    // Phones that can share files: the picture is the main way to post, so its button leads.
+    const sheet=canShareFile();
+    $('save').textContent=sheet?'画像でシェア':'画像を保存';
+    $('save').className=sheet?'':'alt';
+    $('save').style.display=TOUCH?'inline-flex':'none';
+    resize();
+  } catch(err) { console.warn('share image',err); }
+}
+const canShareFile=()=>!!(TOUCH&&shareFile&&navigator.canShare&&navigator.share&&navigator.canShare({files:[shareFile]}));
+function download() {
+  const a=document.createElement('a'), url=URL.createObjectURL(shareFile);
+  a.href=url;a.download=shareFile.name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+function note(text) { const el=$('tip');el.textContent=text;el.style.display='block';resize(); }
+// On PC the picture goes to the clipboard first (⌘V / Ctrl+V into the post), falling back to a download;
+// X opens after the copy, while the page still has focus.
+if(!TOUCH)$('share').innerHTML='Xでポスト<small>画像もコピー</small>';
+$('share').addEventListener('click',async e=>{
+  if(TOUCH||!shareFile)return;
+  e.preventDefault();
+  const href=$('share').href, paste=/Mac/.test(navigator.platform)?'⌘V':'Ctrl+V';
+  try {
+    await navigator.clipboard.write([new ClipboardItem({'image/png':shareFile})]);
+    note(`リンクにカードが付きます。自分の結果の画像も付けるなら ${paste}`);
+  } catch(err) { console.warn('clipboard',err);download();note('画像を保存しました。投稿に添付してください'); }
+  window.open(href,'_blank','noopener');
+});
+$('save').addEventListener('click',e=>{
+  e.currentTarget.blur();
+  if(!shareFile)return;
+  if(!canShareFile())return download();
+  navigator.share({files:[shareFile],text:shareText,url:URL_PUBLIC}).catch(err=>{
+    if(err.name!=='AbortError'){console.warn('share',err);download();}   // AbortError: the sheet was closed
+  });
+});
+function showPicture(blob) {
+  const i=new Image();i.id='preview';i.src=URL.createObjectURL(blob);
+  i.style.cssText='position:fixed;left:0;top:0;width:1200px;height:675px;z-index:99';document.body.append(i);
+}
+/* ---------- boot ---------- */
+// ?card draws the thumbnail, ?card=card the link preview (&end=<ending id>: that ending's card), ?card=<ending id> a
+// sample of that ending's result picture. ?sagawa forces the jackpot, ?a=<second> sets when the old man reaches the
+// table, ?mute=1 silences everything.
+setState('home');
+requestAnimationFrame(frame);
+// The autopilot, for tests, cards and the promo recorder: `auto` is the second of play at which it buys.
+const SAMPLE={teika:.5,niwari:1.4,hangaku:2.5,nanawari:3.4,kyuwari:4.1,tada:4.7,urikire:null,hyozo:null,sagawa:2.8};
+// Plays a whole round at once, without sound.
+function simulate(id) {
+  generation++;timers=[];reset();jackpot=id==='sagawa';rivalAt=id==='urikire'?3.3:9;auto=SAMPLE[id];state='play';mood='cold';stage=0;
+  while(state==='play')update(1/60);
+  auto=null;timers=[];voiceQueue=[];stopVoices();bought=null;
+  return {...res};
+}
+if(CARD_MODE) {
+  show('home',false);show('title',false);
+  const what=query.get('card')||'thumb';
+  if(ENDINGS[what]){const r=simulate(what);res={...r,t0:T,shown:T};timers=[];pops=[];mood=ENDINGS[r.end].mood;state='done';}
+  const cardEnd=what==='card'&&ENDINGS[query.get('end')]?query.get('end'):null;
+  setTimeout(()=>drawShareImage(ENDINGS[what]?'result':what==='card'?'card':'thumb',cardEnd).then(showPicture),300);
+}
+// For tests and the promo recorder.
+// Where the bubble's tail meets its box, in screen pixels (for the tail-joint check).
+window.__bubbleAt=()=>bub&&bubJoint?{x:ox+bubJoint.x*scale,y:oy+bubJoint.y*scale}:null;
+window.__game={set auto(a){auto=a;},get state(){return state;},get res(){return res;},get playT(){return playT;},get stage(){return stage;},get rivalAt(){return rivalAt;},simulate,toScreen:(x,y)=>({x:ox+x*scale,y:oy+y*scale})};
+</script>
+</body>
+</html>
