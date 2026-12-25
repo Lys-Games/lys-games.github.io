@@ -60,6 +60,14 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:4px solid var(--
 html:lang(ko) body,html:lang(ko) #title .eyebrow{font-family:"M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;word-break:keep-all}
 html:lang(ko) .t{font-family:"Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;word-spacing:.18em}
 html:lang(ko) #home .sub{text-wrap:balance}
+/* English (?hl=en): Dela Gothic One's space is very narrow, and the outline closes it up. */
+html:lang(en) .t{word-spacing:.18em}
+html:lang(en) #title h1{line-height:1.02}
+html:lang(en) #home .lead{font-size:clamp(16px,4.7vw,19px)}
+html:lang(en) #home .lead span{display:block;text-wrap:balance}
+html:lang(en) #home .lead .custom{font-size:.8em;color:#5a5270}
+html:lang(en) #home .sub{text-wrap:balance}
+@media(max-width:380px){html:lang(en) .actions .btn,html:lang(en) .actions button{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -78,8 +86,8 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const show=(id,on)=>{$(id).hidden=!on;};
 const query=new URLSearchParams(location.search), CARD_MODE=query.has('card');
 const TOUCH=matchMedia('(pointer: coarse)').matches;
-// The page in Korean (?hl=ko, or the browser's language): the same game over the same Japanese voices.
-const HL=((L)=>{const q=query.get('hl');if(L.includes(q))return q;for(const n of [...(navigator.languages||[]),navigator.language||'']){const p=String(n).toLowerCase().split(/[-_]/)[0];if(L.includes(p))return p;}return 'ja';})(['ja','ko']);
+// The page in Korean and English (?hl=ko, ?hl=en, or the browser's language): the same game over the same Japanese voices.
+const HL=((L)=>{const q=query.get('hl');if(L.includes(q))return q;for(const n of [...(navigator.languages||[]),navigator.language||'']){const p=String(n).toLowerCase().split(/[-_]/)[0];if(L.includes(p))return p;}return 'ja';})(['ja','ko','en']);
 // Every string of the page, by language. Prices are in the language's own money. '|' is a line break.
 const TEXTS={
   ja:{
@@ -130,15 +138,51 @@ const TEXTS={
       sagawa:p=>`크리스마스 케이크가 반값이 되길 기다렸는데, 반값 스티커가 강추위 씨 이마에 붙었다. 시급 ${p}.`,
     },
   },
+  en:{
+    title:["Don't Buy",'the Cake Yet!'], eyebrow:'Dec 25, 9 PM: the last cake', hashtag:'#DontBuyTheCakeYet', ask:'How much would you pay?',
+    pre:'¥', unit:'', degC:'°C', list:3500, wage:1100, prices:[3500,2800,1750,1050,350,0],
+    stickers:['FULL','20%','HALF','70%','90%','FREE'], signs:['full price','20% off','Half price','70% off','90% off','Free'], free:'FREE',
+    sign:'Christmas cake (last one)', noReserve:'No reservation needed',
+    stick:'Slap!', half:'21:00 Half price!', bought:'Got it!', freeze:'Frozen!', temp:'Temp', prompt:'Tap to buy! Now, or wait?',
+    newBest:'New lowest price!', best:v=>`Your lowest so far: ${v}`, noBest:'Buy a cake to set a record',
+    none:'No cake', cake:'Cake', hourly:'Hourly pay', hisTemp:'Samukawa-san:',
+    rule1:'The longer you wait, the cheaper the cake.', rule2:'And the colder Samukawa-san.', dare:'How long can you hold out?', shareFoot:'Dec 25, 9 PM: the last Christmas cake in the shop',
+    shareSheet:'Share picture', save:'Save picture', post:'Post on X<small>also copies the picture</small>',
+    pasteNote:k=>`The link adds a preview card. Want your result picture in the post too? Paste it with ${k}`, savedNote:'Picture saved. Add it to your post.',
+    named:t=>` [${t}]`,
+    page:{
+      desc:"In Japan, unsold Christmas cakes get marked down on the night of the 25th. The longer you wait, the cheaper the cake, and the colder Samukawa-san, who sells it. How much would you pay? A free mini game.",
+      aria:'Samukawa-san, in a Santa suit, sells a Christmas cake outside a Japanese convenience store. Tap to buy it.',
+      lead:'<span class="custom">In Japan, unsold Christmas cakes get marked down on the night of the 25th.</span><span>How much will you pay?</span>',
+      sub:'The longer you wait, the more discount stickers.<br>Tap to buy.<br>Wait too long and...?', go:'Go get the cake',
+      result:'Result', again:'Play again', share:'Post on X', made:'Made by', voices:'Voices', steam:'Wishlist Ink &amp; Sleeves on Steam', steamLang:'english',
+    },
+    say:{
+      s_intro:'Christmas|cake,|anyone...?', c_00:'S-so cold...', c_01:'Please|buy it...', c_20:"It's h-half|price!?", c_21:'Half price!|Half price!',
+      c_30:"You're still|waiting!?", c_31:"It's 70%|off!?", c_40:'You|monster!?', c_41:'I want to|go home...', j_stick:"Huh? I'm|half price!?",
+      g_buy:"I'll take this one", teika:'F-full price!?|Are you an angel!?', niwari:'Thank you...!', hangaku:'You waited for|half price...',
+      nanawari:'I could tell you|were waiting...', kyuwari:'¥350...|You monster...', tada:"Take it...|I can't move|any more...",
+      urikire:"That's what|greed gets you...", hyozo:'............', sagawa:'So my pay is|half off too...?',
+    },
+    ends:{teika:'Angel',niwari:'Waited a Bit',hangaku:'Half-Price Hunter',nanawari:'Bargain Fiend',kyuwari:'90%-Off Monster',tada:'Holding Out for Free',urikire:'Sold Out',hyozo:'Ice Sculpture',sagawa:'Samukawa-san, Half Price'},
+    waited:(r,list,price,temp)=>`I waited until a ${list} Christmas cake was ${r.sign.toLowerCase()}, then bought it for ${price}. The man selling it was down to ${temp}°C.`,
+    shares:{
+      teika:(p,t)=>`I bought an unsold Christmas cake at full price, ${p}. The man selling it was still at ${t}°C.`,
+      tada:(p,t,l)=>`I waited until a ${l} Christmas cake was free. The man selling it was down to ${t}°C.`,
+      urikire:(p,t)=>`I held out for a bigger discount, and some old man took the last Christmas cake right in front of me. The man selling it was down to ${t}°C.`,
+      hyozo:(p,t)=>`I watched to the end without buying the Christmas cake, and the man selling it froze solid at ${t}°C.`,
+      sagawa:p=>`I was waiting for the Christmas cake to go half price, and the half-price sticker landed on the man selling it. His hourly pay: ${p}.`,
+    },
+  },
 };
-const TX=TEXTS[HL], FOREIGN=HL!=='ja';
+const TX=TEXTS[HL], FOREIGN=HL!=='ja', EN=HL==='en';
 const URL_PUBLIC='https://lys-games.github.io/mini-games/cake/', URL_CARD=URL_PUBLIC+'card/'+(FOREIGN?HL+'/':'');
 const HASHTAG=TX.hashtag;
 const DISPLAY=FOREIGN?'X "Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'X "Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
 const ROUND=FOREIGN?'800 X "M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'800 X "M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
 // Dela Gothic One's space is very narrow: Korean and English use a wider one with it.
 const SP=str=>FOREIGN?String(str).replace(/ /g,'\u2002'):String(str);
-const T_ASK=TX.ask;
+const T_ASK=TX.ask, DEG=TX.degC||'℃';
 if(FOREIGN) {
   const p=TX.page;
   document.documentElement.lang=HL;document.title=TX.title.join(' ');
@@ -189,7 +233,7 @@ const SAY = [
 ];
 if(FOREIGN)for(const l of SAY)l.text=TX.say[l.id];
 const LINE=Object.fromEntries(SAY.map(l=>[l.id,l]));
-const yen=n=>n.toLocaleString('en-US'), money=n=>yen(n)+TX.unit, deg=v=>v.toFixed(1);
+const yen=n=>n.toLocaleString('en-US'), money=n=>(TX.pre||'')+yen(n)+TX.unit, deg=v=>v.toFixed(1);
 // The endings. share is how the post tells it (r: the round's result). Card pages (card/e<k>.html) follow this order.
 const waited=r=>`3,500円のクリスマスケーキを、${r.label}の${yen(r.price)}円になるまで待って買った。寒川さんの体温は${deg(r.temp)}℃。`;
 const ENDINGS={
@@ -556,7 +600,7 @@ function drawSticker(c,x,y,label,r,k=9) {
   const s=1+1.3*clamp(1-k/.12,0,1), big=label===STAGES[2].label||label===STAGES[5].label;
   c.save();c.translate(x,y);c.rotate(-.18);c.scale(s,s);
   ell(c,0,0,r,r,big?RED:GOLD,3);
-  txt(c,label,0,1,r*(label.length>2?.62:.8),big?'#fff':RED,{stroke:null});
+  txt(c,label,0,1,r*(label.length>2?.62:.8),big?'#fff':RED,{stroke:null,maxW:EN?r*1.7:0});
   c.restore();
 }
 // The last cake, in its clear box. With the stickers that are on it.
@@ -627,7 +671,7 @@ function drawScene(c,t) {
   c.restore();
   if(bub)drawBubble(c,bub.text,.7+.3*easeOut((T-bub.t0)/.12));
   if(caption){const k=easeOut((T-caption.t0)/.15);txt(c,caption.text,200,420-10*k,30,GOLD,{sw:.26,maxW:380});}
-  for(const q of pops){const u=(T-q.t0)/q.s, k=q.size>30?.6+.4*easeOut(u*5):1;c.globalAlpha=clamp((1-u)*3,0,1);c.save();c.translate(clamp(q.x,60,340),q.y-u*22);c.scale(k,k);txt(c,q.text,0,0,q.size||23,q.col,{stroke:q.stroke||'#fff',sw:q.size>30?.2:.3,rot:q.size>30?-.06:0});c.restore();c.globalAlpha=1;}
+  for(const q of pops){const u=(T-q.t0)/q.s, k=q.size>30?.6+.4*easeOut(u*5):1;c.globalAlpha=clamp((1-u)*3,0,1);c.save();c.translate(clamp(q.x,60,340),q.y-u*22);c.scale(k,k);txt(c,q.text,0,0,q.size||23,q.col,{stroke:q.stroke||'#fff',sw:q.size>30?.2:.3,rot:q.size>30?-.06:0,maxW:EN?360:0});c.restore();c.globalAlpha=1;}
   if(state==='play'||state==='reveal'||state==='done'||state==='count') {
     // Time left, the clock, and his temperature.
     const left=Math.max(0,PLAY_S-playT);
@@ -635,9 +679,9 @@ function drawScene(c,t) {
     if(left>0){rr(c,19,13,Math.max(10,362*left/PLAY_S),10,5);c.fillStyle=left<1.5?RED:GOLD;c.fill();}
     if(!(res&&res.shown)){
       const min=58+Math.min(5,Math.floor(playT)), clock=(min>=60?'21:0'+(min-60):'20:'+min);
-      txt(c,'12/25  '+clock,16,52,25,'#fff',{align:'left',sw:.24});
+      txt(c,(EN?'12/25 ':'12/25  ')+clock,16,52,25,'#fff',{align:'left',sw:.24});
       const tp=res?res.temp:tempAt(playT);
-      txt(c,TX.temp+' '+deg(tp)+'℃',384,52,22,mix('#ffffff','#8fd3ff',clamp(playT/PLAY_S,0,1)),{align:'right',sw:.26});
+      txt(c,TX.temp+' '+deg(tp)+DEG,384,52,22,mix('#ffffff','#8fd3ff',clamp(playT/PLAY_S,0,1)),{align:'right',sw:.26,maxW:EN?152:0});
     }
   }
   if(state==='count'&&countN)txt(c,String(countN),200,330,150,'#fff',{sw:.12});
@@ -661,12 +705,12 @@ function drawStats(c,x,y,k) {
   const col=ENDINGS[res.end].good?GREEN:RED;
   if(res.price===null) txt(c,TX.none,x-172*k,y,20*k,col,{stroke:null,align:'left'});
   else {
-    const lab=res.end==='sagawa'?TX.hourly:TX.cake, v=yen(res.price), lw=wOf(lab,ROUND,14*k);
+    const lab=res.end==='sagawa'?TX.hourly:TX.cake, v=(TX.pre||'')+yen(res.price), lw=wOf(lab,ROUND,14*k);
     plain(c,lab,x-172*k,y+1*k,14*k,INK,{align:'left'});
     txt(c,v,x-172*k+lw+6*k,y,25*k,col,{stroke:null,align:'left'});
     plain(c,TX.unit,x-172*k+lw+9*k+wOf(v,DISPLAY,25*k),y+2*k,14*k,INK,{align:'left'});
   }
-  plain(c,`${TX.hisTemp} ${deg(res.temp)}℃`,x+172*k,y+2*k,13*k,INK,{align:'right'});
+  plain(c,`${TX.hisTemp} ${deg(res.temp)}${DEG}`,x+172*k,y+2*k,13*k,INK,{align:'right'});
 }
 function frame(now) {
   const t=now/1000, dt=Math.min(.05,frame.last?t-frame.last:0);frame.last=t;
@@ -691,7 +735,7 @@ function pose(id) {
   return ['sulk',.5,1,{stuck:9}];
 }
 async function drawShareImage(what,cardEnd) {
-  const all=TX.title.join('')+TX.eyebrow+TX.hisTemp+TX.cake+TX.hourly+TX.none+TX.rule1+TX.rule2+TX.dare+TX.shareFoot+TX.signs.join('')+T_ASK+'0123456789.,%℃'+TX.unit+Object.values(ENDINGS).map(e=>e.title).join('');
+  const all=TX.title.join('')+TX.eyebrow+TX.hisTemp+TX.cake+TX.hourly+TX.none+TX.rule1+TX.rule2+TX.dare+TX.shareFoot+TX.signs.join('')+T_ASK+'0123456789.,%℃°C¥'+TX.unit+Object.values(ENDINGS).map(e=>e.title).join('');
   await document.fonts?.load('60px "Dela Gothic One"',all);
   await document.fonts?.load('800 30px "M PLUS Rounded 1c"',all+SAY.map(l=>l.text).join('')+TX.sign+TX.noReserve);
   if(HL==='ko')await document.fonts?.load('60px KoDisplay',all);
@@ -712,8 +756,10 @@ async function drawShareImage(what,cardEnd) {
   x.restore();
   rr(x,36,36,420,603,28);x.lineWidth=6;x.strokeStyle=INK;x.stroke();
   // Title, top right.
-  x.font=DISPLAY.replace('X','58px');const kw=x.measureText(TX.title[0]).width, kg=FOREIGN?22:8;
-  txt(x,TX.title[0],490,72,58,'#fff',{align:'left',sw:.18});txt(x,TX.title[1],490+kw+kg,72,66,GOLD,{align:'left',sw:.16,maxW:430});
+  // Both parts shrink together when the title is long (English).
+  x.font=DISPLAY.replace('X','58px');const kw=x.measureText(EN?SP(TX.title[0]):TX.title[0]).width, kg=FOREIGN?22:8;
+  x.font=DISPLAY.replace('X','66px');const tk=EN?Math.min(1,670/(kw+kg+x.measureText(SP(TX.title[1])).width)):1;
+  txt(x,TX.title[0],490,72,58*tk,'#fff',{align:'left',sw:.18});txt(x,TX.title[1],490+(kw+kg)*tk,72,66*tk,GOLD,{align:'left',sw:.16,maxW:430});
   // What he says.
   const line=(e?LINE[id].text:LINE.c_20.text).split('|');
   const bx=520,by=132,bw=644,bh=132;
