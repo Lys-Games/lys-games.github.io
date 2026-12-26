@@ -96,11 +96,13 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:4px solid #fff;o
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 /* Korean (?hl=ko): the web fonts have no Hangul, so Hangul falls back to a heavy local system face. */
-@font-face{font-family:"KoDisplay";src:local("AppleSDGothicNeo-Heavy"),local("Apple SD Gothic Neo Heavy"),local("AppleSDGothicNeo-ExtraBold"),local("Malgun Gothic Bold"),local("MalgunGothicBold"),local("NotoSansKR-Black"),local("Noto Sans KR Black"),local("NotoSansCJKkr-Black"),local("Noto Sans CJK KR Black");unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7FF}
+@font-face{font-family:"KoDisplay";src:local("AppleSDGothicNeo-Heavy"),local("Apple SD Gothic Neo Heavy"),local("AppleSDGothicNeo-ExtraBold"),local("AppleSDGothicNeo-Bold"),local("Malgun Gothic Bold"),local("MalgunGothicBold"),local("NotoSansKR-Black"),local("Noto Sans KR Black"),local("NotoSansCJKkr-Black"),local("Noto Sans CJK KR Black"),local("NotoSansKR-Bold"),local("NotoSansCJKkr-Bold");unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7FF}
 html:lang(ko) body{font-family:"M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;word-break:keep-all}
 html:lang(ko) #bubble{word-break:keep-all}
 html:lang(ko) .t,html:lang(ko) #count,html:lang(ko) #bubble.shout,html:lang(ko) #points{font-family:"Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
 html:lang(ko) #title .eyebrow,html:lang(ko) #score small,html:lang(ko) #points .unit{font-family:"M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
+/* The narrowest phones: the credit line fits. */
+@media(max-width:340px){#home .steam{font-size:12px}}
 </style>
 </head>
 <body>
@@ -109,7 +111,7 @@ html:lang(ko) #title .eyebrow,html:lang(ko) #score small,html:lang(ko) #points .
   <header id="title" class="t"><span class="eyebrow">縁日の夜、ストローで勝負</span><h1>タピオカ<span>射的</span></h1></header>
   <div id="hud" hidden><div id="score" class="t"><span id="score-n">0</span><small>点</small></div><div><div id="ammo-label"><span>のこりタピオカ</span><span id="cups-n">カップ 0個</span></div><div id="ammo" aria-label="のこりタピオカ"></div></div><p id="instruction">長押しで吸って、離して発射！</p></div>
   <div id="count" hidden></div>
-  <div id="bubble" role="status" aria-live="polite"><span id="bubble-text">らっしゃい！射的屋のぽん吉だよ！</span></div>
+  <div id="bubble" role="status" aria-live="polite"><span id="bubble-text"><span class="ph">らっしゃい！</span><span class="ph">射的屋のぽん吉だよ！</span></span></div>
   <section id="home"><div id="home-instructions"><p class="lead">10粒で、カップを何個落とせる？</p><p class="sub" id="how"></p></div><button id="go">10粒で挑戦！</button><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=shooter" target="_blank" rel="noopener">『Ink &amp; Sleeves』Steamウィッシュリスト登録受付中</a></div><div class="voice-credit">音声 VOICEVOX:麒ヶ島宗麟</div></section>
   <section id="result" aria-label="結果" hidden><div class="label">今日の景品</div><h2 id="rank-name" class="t"></h2><p id="points"><span id="points-n">0</span><span class="unit">点</span><small id="best"></small></p><p id="verdict"></p><div class="actions"><button id="again">もう一回</button><a id="share" class="btn alt" target="_blank" rel="noopener">Xでポスト</a><button id="save" class="alt">画像を保存</button></div><p id="hint"></p><p id="tip" role="status"></p><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=shooter" target="_blank" rel="noopener">『Ink &amp; Sleeves』Steamウィッシュリスト登録受付中</a></div><div class="voice-credit">音声 VOICEVOX:麒ヶ島宗麟</div></section>
 </div>
@@ -595,7 +597,8 @@ function placeBubble() {
   // Anchored by its right edge, so its width never shrinks against the screen edge.
   b.style.left='auto';b.style.right=(p.w-right)+'px';
   fitPhrases(b);
-  const h=b.offsetHeight, top=Math.max(ceil,p.y-h/2);
+  const h=b.offsetHeight;let top=Math.max(ceil,p.y-h/2);
+  if(state==='home')top=Math.min(top,$('home').offsetTop-h-6);   // never over the rules
   b.style.top=top+'px';b.style.setProperty('--tail',clamp(p.y-top,16,h-16)+'px');
 }
 // A phrase too wide for the bubble would wrap mid-word: keep it on one line at a slightly smaller size, and only

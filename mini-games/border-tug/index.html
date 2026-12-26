@@ -70,6 +70,9 @@ body{font-family:"Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-se
 .areas div b{display:block;font-family:"Dela Gothic One",system-ui,sans-serif;font-weight:400;font-size:clamp(14px,4.4vw,19px);-webkit-text-stroke:.12em var(--ink);paint-order:stroke fill;white-space:nowrap}
 .areas .ta{background:var(--taito)}.areas .su{background:var(--sumida)}
 .areas .gone{background:#444}
+#result .areas div{flex:1 1 0;min-width:0;padding:.25em 0}
+#result .areas div b{font-size:clamp(10px,3.7vw,19px)}
+@media(max-width:340px){#result .small a{font-size:10px}}   /* the narrowest phones: the credit line fits */
 #title .go{display:flex;flex-direction:column;align-items:center;width:100%}
 #title .go .card{order:3;margin-top:.5em}   /* the side buttons come first, right under the title */
 #title .ask{font-size:clamp(18px,5.5vw,26px);margin:.15em 0}
@@ -103,7 +106,7 @@ button.alt,.btn.alt{background:#222}
 #net{font-family:system-ui,sans-serif;font-size:11px;color:#a33;margin-top:.3em;display:none}
 .en{display:none!important}
 /* Korean (?hl=ko): the web font has no Hangul, so Hangul falls back to a heavy local system face. */
-@font-face{font-family:"KoDisplay";src:local("AppleSDGothicNeo-Heavy"),local("Apple SD Gothic Neo Heavy"),local("AppleSDGothicNeo-ExtraBold"),local("Malgun Gothic Bold"),local("MalgunGothicBold"),local("NotoSansKR-Black"),local("Noto Sans KR Black"),local("NotoSansCJKkr-Black"),local("Noto Sans CJK KR Black");unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7FF}
+@font-face{font-family:"KoDisplay";src:local("AppleSDGothicNeo-Heavy"),local("Apple SD Gothic Neo Heavy"),local("AppleSDGothicNeo-ExtraBold"),local("AppleSDGothicNeo-Bold"),local("Malgun Gothic Bold"),local("MalgunGothicBold"),local("NotoSansKR-Black"),local("Noto Sans KR Black"),local("NotoSansCJKkr-Black"),local("Noto Sans CJK KR Black"),local("NotoSansKR-Bold"),local("NotoSansCJKkr-Bold");unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7FF}
 html:lang(ko) body,html:lang(ko) #status b,html:lang(ko) .areas div b,html:lang(ko) #rm,html:lang(ko) #rrank,html:lang(ko) #result .btn,html:lang(ko) #result button,html:lang(ko) #rgone{font-family:"Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;word-break:keep-all}
 html:lang(ko) .card,html:lang(ko) #result{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;word-break:keep-all}
 </style>

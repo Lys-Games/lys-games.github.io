@@ -46,6 +46,7 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:4px solid var(--
 .credit a{color:inherit}
 .voice-credit{font-size:10px;line-height:1.5;text-align:center;margin-top:3px}
 .voice-credit span,.credit a{white-space:nowrap}
+html:lang(ko) .voice-credit{word-break:normal}   /* keep-all stops Safari from breaking the line between two names */
 #home .credit,#home .voice-credit{color:#fff}
 #home .voice-credit{position:absolute;top:100%;left:0;right:0;margin-top:8px}
 #result{position:absolute;left:8px;right:8px;bottom:0;text-align:center;pointer-events:auto;background:var(--cream);border:3px solid var(--ink);border-radius:18px;padding:8px 8px 6px;box-shadow:0 4px 0 var(--ink)}
@@ -56,7 +57,7 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:4px solid var(--
 #tip{display:none;margin:6px 0 0;padding:6px;font-size:13px;font-weight:800;line-height:1.4;background:var(--ink);color:#fff;border-radius:10px}
 #result .credit{margin-top:6px;font-size:11px}
 /* Korean (?hl=ko): the web fonts have no Hangul, so Hangul falls back to a heavy local system face. */
-@font-face{font-family:"KoDisplay";src:local("AppleSDGothicNeo-Heavy"),local("Apple SD Gothic Neo Heavy"),local("AppleSDGothicNeo-ExtraBold"),local("Malgun Gothic Bold"),local("MalgunGothicBold"),local("NotoSansKR-Black"),local("Noto Sans KR Black"),local("NotoSansCJKkr-Black"),local("Noto Sans CJK KR Black");unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7FF}
+@font-face{font-family:"KoDisplay";src:local("AppleSDGothicNeo-Heavy"),local("Apple SD Gothic Neo Heavy"),local("AppleSDGothicNeo-ExtraBold"),local("AppleSDGothicNeo-Bold"),local("Malgun Gothic Bold"),local("MalgunGothicBold"),local("NotoSansKR-Black"),local("Noto Sans KR Black"),local("NotoSansCJKkr-Black"),local("Noto Sans CJK KR Black"),local("NotoSansKR-Bold"),local("NotoSansCJKkr-Bold");unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7FF}
 html:lang(ko) body,html:lang(ko) #title .eyebrow{font-family:"M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;word-break:keep-all}
 html:lang(ko) .t{font-family:"Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;word-spacing:.18em}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}

@@ -97,11 +97,13 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:4px solid #fff;o
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 /* Korean (?hl=ko): the web fonts have no Hangul, so Hangul falls back to a heavy local system face. */
-@font-face{font-family:"KoDisplay";src:local("AppleSDGothicNeo-Heavy"),local("Apple SD Gothic Neo Heavy"),local("AppleSDGothicNeo-ExtraBold"),local("Malgun Gothic Bold"),local("MalgunGothicBold"),local("NotoSansKR-Black"),local("Noto Sans KR Black"),local("NotoSansCJKkr-Black"),local("Noto Sans CJK KR Black");unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7FF}
+@font-face{font-family:"KoDisplay";src:local("AppleSDGothicNeo-Heavy"),local("Apple SD Gothic Neo Heavy"),local("AppleSDGothicNeo-ExtraBold"),local("AppleSDGothicNeo-Bold"),local("Malgun Gothic Bold"),local("MalgunGothicBold"),local("NotoSansKR-Black"),local("Noto Sans KR Black"),local("NotoSansCJKkr-Black"),local("Noto Sans CJK KR Black"),local("NotoSansKR-Bold"),local("NotoSansCJKkr-Bold");unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7FF}
 html:lang(ko) body{font-family:"M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;word-break:keep-all}
 html:lang(ko) #bubble{word-break:keep-all}
 html:lang(ko) .t,html:lang(ko) #count,html:lang(ko) #bubble.shout,html:lang(ko) #pearls,html:lang(ko) #suck{font-family:"Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
 html:lang(ko) #title .eyebrow,html:lang(ko) #score small,html:lang(ko) #pearls .unit,html:lang(ko) #pearls small{font-family:"M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
+/* The narrowest phones: the credit line fits, and her greeting keeps its two lines. */
+@media(max-width:340px){#home .steam{font-size:12px}#bubble{font-size:13px;padding:6px}}
 </style>
 </head>
 <body>
@@ -111,7 +113,7 @@ html:lang(ko) #title .eyebrow,html:lang(ko) #score small,html:lang(ko) #pearls .
   <div id="hud" hidden><div id="score" class="t"><span id="score-n">0</span><small id="score-of">粒</small></div><div id="meter-box"><div id="meter-label"><span>のこりのお茶</span><span>6秒で何粒？</span></div><div id="meter" role="progressbar" aria-label="のこりのお茶" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div id="fill"></div><div id="timebar"></div></div></div><p id="instruction">粒をねらって、押して吸う！</p></div>
   <button id="suck" type="button" hidden>吸う</button>
   <div id="count" hidden></div>
-  <div id="bubble" role="status" aria-live="polite"><span id="bubble-text">いらっしゃいませ！店員のもちこです。</span></div>
+  <div id="bubble" role="status" aria-live="polite"><span id="bubble-text">いらっしゃいませ！<br>店員のもちこです。</span></div>
   <section id="home"><div id="home-instructions"><p class="lead">底のタピオカ、全部飲める？</p><p class="sub" id="how">押しているあいだ、ストローで吸う。<br>粒の真上で、短くチュッと。</p></div><button id="go">ストローを持つ</button><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=pearl" target="_blank" rel="noopener">『Ink &amp; Sleeves』Steamウィッシュリスト登録受付中</a></div><div class="voice-credit">音声 VOICEVOX:四国めたん / VOICEVOX:ナースロボ＿タイプＴ</div></section>
   <section id="result" aria-label="結果" hidden><div class="label">今日のタピオカ</div><h2 id="ending-name" class="t"></h2><p id="pearls"><span id="pearls-n">0</span><span class="unit">点</span><small id="best"></small></p><p id="verdict"></p><div class="actions"><button id="again">もう一杯</button><a id="share" class="btn alt" target="_blank" rel="noopener">Xでポスト</a><button id="save" class="alt">画像を保存</button></div><p id="hint"></p><p id="tip" role="status"></p><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=pearl" target="_blank" rel="noopener">『Ink &amp; Sleeves』Steamウィッシュリスト登録受付中</a></div><div class="voice-credit">音声 VOICEVOX:四国めたん / VOICEVOX:ナースロボ＿タイプＴ</div></section>
 </div>
@@ -466,7 +468,8 @@ function bubble(text,{shout=false}={}) {
 function placeBubble() {
   const b=$('bubble'), p=stageToUi(...MOUTH), floor=stageToUi(0,STRAW_TOP-4).y, left=p.x+16;
   b.style.maxWidth=clamp(p.w-left-16,140,280)+'px';
-  const h=b.offsetHeight, top=clamp(p.y-h/2,4,floor-h);
+  const h=b.offsetHeight;let top=clamp(p.y-h/2,4,floor-h);
+  if(state==='home')top=Math.max(top,$('title').offsetTop+$('title').offsetHeight);   // never over the title
   b.style.left=left+'px';b.style.top=top+'px';b.style.setProperty('--tail',clamp(p.y-top,16,h-16)+'px');
 }
 addEventListener('resize',resize);

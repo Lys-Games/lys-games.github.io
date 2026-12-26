@@ -99,9 +99,16 @@ button:active,.btn:active{transform:translateY(calc(var(--u)*4));box-shadow:0 ca
 #share small{display:block;font:800 calc(var(--u)*10)/1.2 system-ui,sans-serif}
 #tip{display:none;font:800 calc(var(--u)*12)/1.4 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif;color:#fff;background:var(--ink);border-radius:calc(var(--u)*8);padding:.4em .6em;margin:0 calc(var(--u)*6) calc(var(--u)*6)}
 /* Korean (?hl=ko): the web font has no Hangul, so Hangul falls back to a heavy local system face. */
-@font-face{font-family:"KoDisplay";src:local("AppleSDGothicNeo-Heavy"),local("Apple SD Gothic Neo Heavy"),local("AppleSDGothicNeo-ExtraBold"),local("Malgun Gothic Bold"),local("MalgunGothicBold"),local("NotoSansKR-Black"),local("Noto Sans KR Black"),local("NotoSansCJKkr-Black"),local("Noto Sans CJK KR Black");unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7FF}
+@font-face{font-family:"KoDisplay";src:local("AppleSDGothicNeo-Heavy"),local("Apple SD Gothic Neo Heavy"),local("AppleSDGothicNeo-ExtraBold"),local("AppleSDGothicNeo-Bold"),local("Malgun Gothic Bold"),local("MalgunGothicBold"),local("NotoSansKR-Black"),local("Noto Sans KR Black"),local("NotoSansCJKkr-Black"),local("Noto Sans CJK KR Black"),local("NotoSansKR-Bold"),local("NotoSansCJKkr-Bold");unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7FF}
 html:lang(ko) body{font-family:"Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;word-break:keep-all}
 html:lang(ko) #result .label,html:lang(ko) #rcom,html:lang(ko) #rpain,html:lang(ko) #rbest,html:lang(ko) #tip{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif}
+/* On a phone X's toolbar can cover the bottom of the page: the buttons stay above it, only the credits may go under. The
+   result's three buttons share one row, so the raised card leaves his face and bubble in view. */
+html.phone #start{bottom:max(calc(var(--u)*6 + env(safe-area-inset-bottom)),calc(16vh + env(safe-area-inset-bottom) - var(--u)*36))}
+html.phone #start .tag{font-size:calc(var(--u)*19.5)}
+html.phone #start .tag br{display:none}
+html.phone #result{bottom:max(calc(var(--u)*8 + env(safe-area-inset-bottom)),calc(16vh + env(safe-area-inset-bottom) - var(--u)*46))}
+html.phone #result .btn,html.phone #result button{font-size:calc(var(--u)*15);padding:.65em .55em;margin:calc(var(--u)*8) calc(var(--u)*2.5) calc(var(--u)*6)}
 </style>
 </head>
 <body>
@@ -166,7 +173,7 @@ if (KO) {
   $('time').querySelector('small').textContent = '초';
   document.querySelector('#gw .t').textContent = '고통';
   $('hint').innerHTML = '단숨에 쫙!<b>▶▶</b><small>빠를수록 안 아파</small>';
-  document.querySelector('#start .tag').innerHTML = '털보 씨의 반창고를<br>한 방에 떼어내!';
+  document.querySelector('#start .tag').innerHTML = '털보 씨의 반창고를 <br>한 방에 떼어내!';
   document.querySelector('#start .sub').textContent = '빠를수록 안 아파. 느리면 지옥.';
   $('go').textContent = '시작';
   document.querySelector('#result .label').textContent = '떼어내는 데 걸린 시간';
@@ -215,6 +222,7 @@ const URL_SHARE = KO ? URL_PUBLIC + '?hl=ko' : URL_PUBLIC;   // phone share shee
 const CARD_DIR = KO ? 'card/ko/' : 'card/';
 const QUOTE_POST = '';   // the game's launch post on X: result posts quote it once set
 const TOUCH = matchMedia('(pointer: coarse)').matches;
+document.documentElement.classList.toggle('phone', TOUCH);
 const FONT = KO ? '"Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif' : '"Dela Gothic One","Hiragino Sans",system-ui,sans-serif';
 
 /* ---------- stage ---------- */
