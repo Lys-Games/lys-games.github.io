@@ -60,6 +60,12 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:4px solid var(--
 @font-face{font-family:"KoDisplay";src:local("AppleSDGothicNeo-Heavy"),local("Apple SD Gothic Neo Heavy"),local("AppleSDGothicNeo-ExtraBold"),local("Malgun Gothic Bold"),local("MalgunGothicBold"),local("NotoSansKR-Black"),local("Noto Sans KR Black"),local("NotoSansCJKkr-Black"),local("Noto Sans CJK KR Black");unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7FF}
 html:lang(ko) body,html:lang(ko) #title .eyebrow{font-family:"M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;word-break:keep-all}
 html:lang(ko) .t{font-family:"Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;word-spacing:.18em}
+/* English (?hl=en): Dela Gothic One's space is very narrow, and the outline closes it up. */
+html:lang(en) .t{word-spacing:.18em}
+html:lang(en) #title h1{font-size:min(clamp(20px,3.6dvh,29px),7.2vw)}
+html:lang(en) #home .lead{font-size:clamp(16px,4.7vw,19px)}
+html:lang(en) #home .lead span{display:block;text-wrap:balance}
+@media(max-width:380px){html:lang(en) .actions .btn,html:lang(en) .actions button{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -78,8 +84,8 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const show=(id,on)=>{$(id).hidden=!on;};
 const query=new URLSearchParams(location.search), CARD_MODE=query.has('card');
 const TOUCH=matchMedia('(pointer: coarse)').matches;
-// The page in Korean (?hl=ko, or the browser's language): the same game over the same Japanese voices.
-const HL=((L)=>{const q=query.get('hl');if(L.includes(q))return q;for(const n of [...(navigator.languages||[]),navigator.language||'']){const p=String(n).toLowerCase().split(/[-_]/)[0];if(L.includes(p))return p;}return 'ja';})(['ja','ko']);
+// The page in Korean and English (?hl=ko, ?hl=en, or the browser's language): the same game over the same Japanese voices.
+const HL=((L)=>{const q=query.get('hl');if(L.includes(q))return q;for(const n of [...(navigator.languages||[]),navigator.language||'']){const p=String(n).toLowerCase().split(/[-_]/)[0];if(L.includes(p))return p;}return 'ja';})(['ja','ko','en']);
 // Every string of the page, by language. '|' is a line break. The Japanese page and spoken lines are in the HTML and in SAY.
 const TEXTS={
   ja:{
@@ -146,13 +152,54 @@ const TEXTS={
       otagai:()=>'몰래 들어가다가, 자는 줄 알았던 사람이랑 복도에서 마주쳤다. “…너도 이제 와?”',
     },
   },
+  en:{
+    title:["I'm Home.","It's 2 AM."], eyebrow:'Back from a night out', hashtag:'#ImHomeIts2AM', ask:'How far can you get?', lead:'Can you make it without waking anyone?',
+    noise:{creak:['Creak','CREEEAK!!'],toy:['Squeak','SQUEEEAK!!'],phone:['Bzzt','BZZZZZT!!'],stomach:['Gurgle...','GRRRUMBLE!!'],hic:['Hic','HIIIC!!']},
+    gags:['Awoooo!','Caw! Caw!','Wee-oo wee-oo','Rattle rattle...','MEOWWW!'],
+    huh:'...?', safe:'Phew!', light:'Click!', birds:'Tweet tweet', door:'Clunk...', heart:'Ba-dum', sleepy:'...sleepy', nod:'Nodding off...',
+    bedroom:'Bedroom', entrance:'Front door', letGo:'Let go!', notYet:'...not yet', hold:'Hold to tiptoe', tip:'Hear a noise? Let go!',
+    newBest:'New best!', best:v=>`Best: ${v} m`, noBest:'Take one step to set a record', left:v=>`${v} s left until morning`,
+    far:'10 m to the bedroom', rule1:'Hold to tiptoe.', rule2:'Hear a noise? Let go!', shareFoot:'10 m to the bedroom. Hear a noise? Freeze.',
+    shareSheet:'Share picture', save:'Save picture', post:'Post on X<small>also copies the picture</small>',
+    pasteNote:k=>`The link adds a preview card. Want your result picture in the post too? Paste it with ${k}`, savedNote:'Picture saved. Add it to your post.',
+    named:t=>` [${t}]`,
+    page:{
+      desc:"It's 2 AM and you're back from a night out. Tiptoe 10 m down the hallway to the bedroom without waking the one asleep in there. If the floor creaks, freeze. How far can you get? A free mini game.",
+      aria:'A dark hallway. Someone tiptoes to the bedroom, shoes in hand. Hold the screen to walk, let go to stop.',
+      lead:'<span>10 m to the bedroom.</span> <span>Can you make it without waking anyone?</span>', sub:'Hold to tiptoe.<br>Hear a noise? Let go!<br>The bedroom is quiet... so far.', go:"I'm home...",
+      result:'Result', again:'Play again', share:'Post on X', made:'Made by', voices:'Voices', steam:'Wishlist Ink &amp; Sleeves on Steam', steamLang:'english',
+    },
+    say:{
+      s_intro:"I'm home...", s_go:'Nice and quiet...', s_shh0:'Shh!', s_shh1:'Quiet, floor!', s_shh2:'Oh, come on...', s_safe0:'...phew', s_safe1:'That was close...',
+      s_toy:'Who left|this here...', s_phone:'Not now...', s_stomach:'Quiet,|stomach...', s_hic:'Hic!', s_hicstop:'Stop it,|hiccups...',
+      p_hm0:'...hm?', p_hm1:'...mmm...', p_what0:'...what?', p_what1:'...what|was that?', p_who0:'...is someone|there?', p_neg0:'Mmm...|fried chicken...', p_neg1:"Can't eat|any more...",
+      kanzen:"...you're back...|zzz", safe:'...your feet|are cold...', asa:'Morning...|Just got in?', dorobo:'BURGLAR!!', obake:'GHOST!!', oshii:'Welcome back.|What time is it?',
+      dodo:'At least try|to sneak in', genkan:'...why are you|asleep out here', otagai:'...you just|got in too?',
+    },
+    ends:{
+      kanzen:['Perfect Crime','Nobody ever knew'], safe:['Close Call','Got away with it. Probably'], asa:['Out All Night','Still in the hallway at sunrise'],
+      oshii:['So Close','Caught right outside the bedroom'], obake:['Mistaken for a Ghost','The scream woke the neighbors'], dorobo:['Mistaken for a Burglar','They nearly called the police'],
+      dodo:['Not Even Trying','Made no effort to hide'], genkan:['Asleep at the Front Door','Someone brought a blanket'], otagai:['Both Busted','The one in bed was the cat'],
+    },
+    shares:{
+      kanzen:()=>`I got down the 10 m hallway to the bedroom without waking anyone. "...you're back... zzz"`,
+      safe:()=>'I made it down the 10 m hallway to the bedroom. I think I got away with it. "...your feet are cold..."',
+      asa:m=>`I tried to sneak in, and the sun came up when I was ${m} m down the hallway. "Morning... Just got in?"`,
+      oshii:m=>`I tried to sneak in and got caught at ${m} m, right outside the bedroom. "Welcome back. What time is it?"`,
+      obake:m=>`I tried to sneak in and got caught at ${m} m. "GHOST!!"`,
+      dorobo:m=>`I tried to sneak in and got caught at ${m} m. "BURGLAR!!"`,
+      dodo:m=>`I didn't even try to be quiet, and got caught at ${m} m. "At least try to sneak in"`,
+      genkan:()=>'I got home and never made it past the front door. "...why are you asleep out here"',
+      otagai:()=>'I was sneaking in and ran into the one I thought was asleep, sneaking in too. "...you just got in too?"',
+    },
+  },
 };
-const TX=TEXTS[HL], FOREIGN=HL!=='ja';
+const TX=TEXTS[HL], FOREIGN=HL!=='ja', EN=HL==='en';
 const URL_PUBLIC='https://lys-games.github.io/mini-games/kossori/', URL_CARD=URL_PUBLIC+'card/'+(FOREIGN?HL+'/':'');
 const HASHTAG=TX.hashtag;
 const DISPLAY=FOREIGN?'X "Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'X "Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
 const ROUND=FOREIGN?'800 X "M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'800 X "M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
-// Dela Gothic One's space is very narrow: Korean uses a wider one with it.
+// Dela Gothic One's space is very narrow: Korean and English use a wider one with it.
 const SP=str=>FOREIGN?String(str).replace(/ /g,'\u2002'):String(str);
 const T_ASK=TX.ask, T_LEAD=TX.lead;
 if(FOREIGN) {
@@ -747,7 +794,7 @@ function drawBedroom(c,t,P,S,x=PIP.x,y=PIP.y,k=1) {
   c.restore();
   rr(c,0,0,PIP.w,PIP.h,18);c.lineWidth=S.listen?6:4;c.strokeStyle=S.listen?RED:INK;c.stroke();
   // Its name tab.
-  rr(c,14,-12,58,24,12);c.fillStyle=GOLD;c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();plain(c,TX.bedroom,43,1,14,INK);
+  rr(c,14,-12,EN?80:58,24,12);c.fillStyle=GOLD;c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();plain(c,TX.bedroom,EN?54:43,1,14,INK);
   c.restore();
 }
 // How awake the one in bed is: from Zzz to wide open.
@@ -788,7 +835,7 @@ function drawDoor(c,x,P,label,open) {
   if(open){c.fillStyle='#17132b';c.beginPath();c.moveTo(x-42,300);c.lineTo(x-42+open*30,304);c.lineTo(x-42+open*30,528);c.lineTo(x-42,528);c.closePath();c.fill();}
   c.lineWidth=2.5;c.strokeStyle='rgba(0,0,0,.25)';rr(c,x-32,312,64,84,3);c.stroke();rr(c,x-32,410,64,104,3);c.stroke();
   ell(c,x+30,428,6,6,GOLD,3);
-  if(label){rr(c,x-30,262,60,26,6);c.fillStyle='#fffaf0';c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();plain(c,label,x,276,15,INK);}
+  if(label){const lw=EN?92:60;rr(c,x-lw/2,262,lw,26,6);c.fillStyle='#fffaf0';c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();plain(c,label,x,276,15,INK,{maxW:lw-10});}
 }
 function drawCorridor(c,t,d,P) {
   const sk=shake>0?Math.sin(t*50)*Math.min(1,shake*2.5):0;
@@ -954,8 +1001,9 @@ async function drawShareImage(what,cardEnd) {
   x.restore();
   rr(x,36,36,420,603,28);x.lineWidth=6;x.strokeStyle=INK;x.stroke();
   // Title, top right.
-  x.font=DISPLAY.replace('X','56px');const tx2=FOREIGN?490+x.measureText(SP(TX.title[0])).width+24:752;
-  txt(x,TX.title[0],490,82,56,INK,{align:'left',stroke:'#fff',sw:.22});txt(x,TX.title[1],tx2,72,88,RED,{align:'left',sw:.12,...(FOREIGN&&{maxW:1164-tx2})});
+  x.font=DISPLAY.replace('X','56px');const tw=FOREIGN?x.measureText(SP(TX.title[0])).width+24:262;
+  x.font=DISPLAY.replace('X','88px');const tk=EN?Math.min(1,674/(tw+x.measureText(SP(TX.title[1])).width)):1;   // both parts shrink together when the title is long
+  txt(x,TX.title[0],490,82,56*tk,INK,{align:'left',stroke:'#fff',sw:.22});txt(x,TX.title[1],490+tw*tk,72,88*tk,RED,{align:'left',sw:.12});
   // What the one in bed says: the box and its tail are one path. The tail points into the picture, at the bedroom
   // (at the corridor when the two of them meet there).
   const line=(e?LINE[id].text:'Zzz…').split('|');
