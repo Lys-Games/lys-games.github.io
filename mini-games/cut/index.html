@@ -642,9 +642,28 @@ cv.addEventListener('pointerup',e=>{
   if(state==='play'&&phase==='aim'&&Math.hypot(d.x1-d.x0,d.y1-d.y0)>=MIN_DRAG){hasDragged=true;doCut(d.x0,d.y0,d.x1,d.y1);}
 });
 for(const type of ['pointercancel','lostpointercapture'])cv.addEventListener(type,e=>{if(drag&&e.pointerId===drag.id)drag=null;});
+/* ---------- away.js: slow phones and leaving the page, the same in every game (source: away/ in the repo, pasted in) ---------- */
+// steps(now): the seconds since the last frame, in pieces of 1/20 s at most, so a slow phone plays the same round as a
+// fast one. A frame more than a quarter of a second late is a pause, not play.
+let frameLast=0;
+function steps(now) {
+  const dt=frameLast?Math.max(0,Math.min(.25,(now-frameLast)/1000)):0, n=Math.ceil(dt/.05-1e-6)||1;frameLast=now;
+  return Array(n).fill(dt/n);
+}
+// away(release): on leaving the page the finger lets go (release) and the sound stops; no frame runs, so the round
+// waits. On coming back both go on from there. A phone that refuses the sound then gets it at the next touch.
+function away(release) {
+  const wake=()=>{if(ac&&!document.hidden)ac.resume().catch(()=>{});};
+  document.addEventListener('visibilitychange',()=>{
+    frameLast=0;
+    if(document.hidden){release();ac?.suspend().catch(()=>{});}else wake();
+  });
+  for(const type of ['pointerdown','touchend','keydown'])addEventListener(type,()=>{if(ac&&ac.state!=='running')wake();},true);
+}
+/* ---------- end of away.js ---------- */
+away(()=>{});
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){drag=null;ac?.suspend().catch(()=>{});}
-  else if(ac)ac.resume().catch(()=>{});
+  if(document.hidden){drag=null;}
   show('paused',document.hidden&&state==='play');
 });
 
@@ -888,11 +907,10 @@ function draw(dt) {
   ctx.setTransform(dpr*scale,0,0,dpr*scale,ox*dpr,oy*dpr);
   drawScene(ctx,T);
 }
-let lastFrame=0;
 function frame(now) {
-  const dt=Math.min(.05,(now-lastFrame)/1000||.016);lastFrame=now;
-  if(!document.hidden&&!CARD_MODE)tick(dt);
-  if(!document.hidden||CARD_MODE)draw(dt);
+  const all=steps(now);
+  if(!document.hidden&&!CARD_MODE)for(const dt of all)tick(dt);
+  if(!document.hidden||CARD_MODE)draw(all[0]);
   requestAnimationFrame(frame);
 }
 
@@ -980,7 +998,7 @@ $('save').addEventListener('click',e=>{
   if(!shareFile)return;
   if(!canShareFile())return download();
   navigator.share({files:[shareFile],text:shareText,url:URL_PUBLIC+LG('','?hl=ko','?hl=en')}).catch(err=>{
-    if(err.name!=='AbortError'){console.warn('share',err);download();}   // AbortError: the sheet was closed
+    if(err.name!=='AbortError'&&err.name!=='InvalidStateError'){console.warn('share',err);download();}   // the sheet was closed, or is still open from the last tap
   });
 });
 function showPicture(blob) {

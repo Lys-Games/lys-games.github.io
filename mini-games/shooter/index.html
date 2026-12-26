@@ -724,7 +724,7 @@ function react(list,chance=1,queued=false) {
 }
 
 /* ---------- round ---------- */
-let state='home', generation=0, hasStarted=false, endAt=0, lastFrame=0;
+let state='home', generation=0, hasStarted=false, endAt=0;
 let world=createWorld(), rank=null, mood='watch', moodUntil=0, fx=[], confetti=[], flash=0, shake=0, trail=[];
 // The one finger (or mouse button) that charges and aims, its last y on screen, and aim travel not yet applied.
 const finger={id:null,down:false,lastY:0,daim:0};
@@ -810,7 +810,8 @@ function judgeShot(now) {
 }
 function playTick(now) {
   const input={down:finger.down||keyDown,daim:finger.daim+((keyUp?1:0)-(keyDn?1:0))*KEY_AIM*dtFrame};finger.daim=0;
-  const events=stepWorld(world,input,dtFrame);
+  const n=Math.ceil(dtFrame/.05-1e-6)||1, events=[];
+  for(let k=0;k<n;k++){events.push(...stepWorld(world,input,dtFrame/n));input.daim=0;}
   onEvents(events,now);
   updateSlurp(world.phase==='charge'?Math.min(1,world.hold/CHARGE_S):null);
   if(world.pearl)trail.push([world.pearl.x,world.pearl.y]);if(trail.length>6)trail.shift();
@@ -889,9 +890,28 @@ addEventListener('keydown',e=>{
   else if(e.key==='ArrowDown'){e.preventDefault();keyDn=true;}
 });
 addEventListener('keyup',e=>{if(e.code==='Space'||e.key===' ')keyDown=false;else if(e.key==='ArrowUp')keyUp=false;else if(e.key==='ArrowDown')keyDn=false;});
+/* ---------- away.js: slow phones and leaving the page, the same in every game (source: away/ in the repo, pasted in) ---------- */
+// steps(now): the seconds since the last frame, in pieces of 1/20 s at most, so a slow phone plays the same round as a
+// fast one. A frame more than a quarter of a second late is a pause, not play.
+let frameLast=0;
+function steps(now) {
+  const dt=frameLast?Math.max(0,Math.min(.25,(now-frameLast)/1000)):0, n=Math.ceil(dt/.05-1e-6)||1;frameLast=now;
+  return Array(n).fill(dt/n);
+}
+// away(release): on leaving the page the finger lets go (release) and the sound stops; no frame runs, so the round
+// waits. On coming back both go on from there. A phone that refuses the sound then gets it at the next touch.
+function away(release) {
+  const wake=()=>{if(ac&&!document.hidden)ac.resume().catch(()=>{});};
+  document.addEventListener('visibilitychange',()=>{
+    frameLast=0;
+    if(document.hidden){release();ac?.suspend().catch(()=>{});}else wake();
+  });
+  for(const type of ['pointerdown','touchend','keydown'])addEventListener(type,()=>{if(ac&&ac.state!=='running')wake();},true);
+}
+/* ---------- end of away.js ---------- */
+away(()=>{});
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){finger.down=keyDown=keyUp=keyDn=false;finger.id=null;updateSlurp(null);ac?.suspend().catch(()=>{});}
-  else if(ac)ac.resume().catch(()=>{});
+  if(document.hidden){finger.down=keyDown=keyUp=keyDn=false;finger.id=null;updateSlurp(null);}
   show('paused',document.hidden&&state==='play');
 });
 
@@ -1260,7 +1280,7 @@ function draw(now,dt) {
   $('count').style.top=(stageToUi(200,300).y)+'px';
 }
 function frame(now) {
-  const dt=Math.min(.05,(now-lastFrame)/1000||.016);lastFrame=now;dtFrame=dt;
+  const all=steps(now), dt=all[0];dtFrame=dt*all.length;
   if(!document.hidden&&!CARD_THUMB){
     if(state==='play')playTick(now);
     else if(state==='count'||state==='intro'){world.aim=clamp(world.aim+finger.daim+((keyUp?1:0)-(keyDn?1:0))*KEY_AIM*dt,AIM_MIN,AIM_MAX);finger.daim=0;}
@@ -1367,7 +1387,7 @@ $('save').addEventListener('click',e=>{
   if(!shareFile)return;
   if(!canShareFile())return download();
   navigator.share({files:[shareFile],text:shareText,url:URL_PUBLIC+(KO?'?hl=ko':'')}).catch(err=>{
-    if(err.name!=='AbortError'){console.warn('share',err);download();}   // AbortError: the sheet was closed
+    if(err.name!=='AbortError'&&err.name!=='InvalidStateError'){console.warn('share',err);download();}   // the sheet was closed, or is still open from the last tap
   });
 });
 function showPicture(blob) {

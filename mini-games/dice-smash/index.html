@@ -1051,10 +1051,30 @@ cv.addEventListener('pointerup',e=>{
   initAudio();moveHold(e.clientX,e.clientY);release();
 });
 // A lost finger is a throw too: the die never goes back in the hand.
-for(const type of ['pointercancel','lostpointercapture'])cv.addEventListener(type,e=>{if(hold&&e.pointerId===hold.id)release();});
+// A hand the phone takes away (a call, another app) is not a throw: the die goes back to the start.
+function putBack() { if(hold){hold=null;toReady(false);} }
+for(const type of ['pointercancel','lostpointercapture'])cv.addEventListener(type,e=>{if(hold&&e.pointerId===hold.id)putBack();});
+/* ---------- away.js: slow phones and leaving the page, the same in every game (source: away/ in the repo, pasted in) ---------- */
+// steps(now): the seconds since the last frame, in pieces of 1/20 s at most, so a slow phone plays the same round as a
+// fast one. A frame more than a quarter of a second late is a pause, not play.
+let frameLast=0;
+function steps(now) {
+  const dt=frameLast?Math.max(0,Math.min(.25,(now-frameLast)/1000)):0, n=Math.ceil(dt/.05-1e-6)||1;frameLast=now;
+  return Array(n).fill(dt/n);
+}
+// away(release): on leaving the page the finger lets go (release) and the sound stops; no frame runs, so the round
+// waits. On coming back both go on from there. A phone that refuses the sound then gets it at the next touch.
+function away(release) {
+  const wake=()=>{if(ac&&!document.hidden)ac.resume().catch(()=>{});};
+  document.addEventListener('visibilitychange',()=>{
+    frameLast=0;
+    if(document.hidden){release();ac?.suspend().catch(()=>{});}else wake();
+  });
+  for(const type of ['pointerdown','touchend','keydown'])addEventListener(type,()=>{if(ac&&ac.state!=='running')wake();},true);
+}
+/* ---------- end of away.js ---------- */
+away(putBack);
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){if(hold)release();ac?.suspend().catch(()=>{});}
-  else if(ac)ac.resume().catch(()=>{});
   show('paused',document.hidden&&state==='roll');
 });
 // The first press waits a moment for the opening lines to decode, or the first one would be silent.
@@ -1248,11 +1268,10 @@ function drawOverlay() {
 // For tools: the last few hundred frames' milliseconds, and how long the page's own work took in each (game, three.js
 // calls and the overlay; not the GPU's time).
 const frameLog=[], workLog=[];
-let lastFrame=0;
 function frame(now) {
-  const raw=(now-lastFrame)/1000||.016, dt=Math.min(.05,raw);lastFrame=now;
-  frameLog.push(raw*1000);if(frameLog.length>600)frameLog.shift();
-  if(!document.hidden&&!CARD_MODE)tick(dt);
+  const all=steps(now), dt=all[0];
+  frameLog.push(dt*all.length*1000);if(frameLog.length>600)frameLog.shift();
+  if(!document.hidden&&!CARD_MODE)for(const dt of all)tick(dt);
   if(!document.hidden||CARD_MODE){updateScene(dt,T);updateCamera(dt);renderer.render(scene,camera);drawOverlay();}
   workLog.push(performance.now()-now);if(workLog.length>600)workLog.shift();
   requestAnimationFrame(frame);
@@ -1378,8 +1397,8 @@ $('save').addEventListener('click',e=>{
   e.currentTarget.blur();
   if(!shareFile)return;
   if(!canShareFile())return download();
-  navigator.share({files:[shareFile],text:shareText,url:URL_PUBLIC}).catch(err=>{
-    if(err.name!=='AbortError'){console.warn('share',err);download();}   // AbortError: the sheet was closed
+  navigator.share({files:[shareFile],text:shareText,url:URL_PUBLIC+LG('','?hl=ko','?hl=en')}).catch(err=>{
+    if(err.name!=='AbortError'&&err.name!=='InvalidStateError'){console.warn('share',err);download();}   // the sheet was closed, or is still open from the last tap
   });
 });
 function showPicture(blob) {

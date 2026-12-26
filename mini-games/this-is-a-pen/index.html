@@ -360,7 +360,13 @@ function updateCamera(dt){
 
 // ---------- UI helpers ----------
 const $ = id => document.getElementById(id);
-const wait = ms => new Promise(r => setTimeout(r, ms));
+// The page's clock, in ms: it stands still while the page is left, and every wait() with it.
+let hiddenAt = document.hidden ? performance.now() : 0, lost = 0;
+const clock = () => (hiddenAt || performance.now()) - lost;
+const wait = ms => new Promise(r => {
+  const end = clock() + ms, look = () => { const left = end - clock(); if (left > 0 || hiddenAt) setTimeout(look, hiddenAt ? 100 : left); else r(); };
+  setTimeout(look, ms);
+});
 function telop(jp, en){ const t = $('telop'); if (!jp) { t.style.display = 'none'; return; } t.querySelector('.jp').textContent = jp; t.querySelector('.en').textContent = en; t.style.display = 'block'; }
 function big(text){ const b = $('big'); b.style.display = text ? 'block' : 'none'; b.innerHTML = text || ''; }
 let bubbleAt = null;
@@ -601,7 +607,7 @@ function launch(t, speed){
 }
 
 // run fn(u) every frame for ms milliseconds of world time, u going 0 → 1
-function animate(ms, fn){ return new Promise(r => { let t = 0, last = performance.now(); (function step(now){ t += (now - last) * timeScale; last = now; const u = Math.min(1, t/ms); fn(u); u < 1 ? requestAnimationFrame(step) : r(); })(performance.now()); }); }
+function animate(ms, fn){ return new Promise(r => { let t = 0, last = performance.now(); (function step(now){ t += Math.min(250, now - last) * timeScale; last = now; const u = Math.min(1, t/ms); fn(u); u < 1 ? requestAnimationFrame(step) : r(); })(performance.now()); }); }
 const lerp3 = (a, b, u) => a.clone().lerp(b, u);
 async function toTheMoon(fromDist){
   flash(1); scene.background.set('#03040b'); kick = 0;
@@ -699,6 +705,33 @@ async function toTheMoon(fromDist){
   });
   shake = 0; await wait(500);   // run() releases the camera when it cuts back to the studio
 }
+
+/* ---------- away.js: slow phones and leaving the page, the same in every game (source: away/ in the repo, pasted in) ---------- */
+// steps(now): the seconds since the last frame, in pieces of 1/20 s at most, so a slow phone plays the same round as a
+// fast one. A frame more than a quarter of a second late is a pause, not play.
+let frameLast=0;
+function steps(now) {
+  const dt=frameLast?Math.max(0,Math.min(.25,(now-frameLast)/1000)):0, n=Math.ceil(dt/.05-1e-6)||1;frameLast=now;
+  return Array(n).fill(dt/n);
+}
+// away(release): on leaving the page the finger lets go (release) and the sound stops; no frame runs, so the round
+// waits. On coming back both go on from there. A phone that refuses the sound then gets it at the next touch.
+function away(release) {
+  const wake=()=>{if(ac&&!document.hidden)ac.resume().catch(()=>{});};
+  document.addEventListener('visibilitychange',()=>{
+    frameLast=0;
+    if(document.hidden){release();ac?.suspend().catch(()=>{});}else wake();
+  });
+  for(const type of ['pointerdown','touchend','keydown'])addEventListener(type,()=>{if(ac&&ac.state!=='running')wake();},true);
+}
+/* ---------- end of away.js ---------- */
+away(() => {});
+// Back on the page, the round goes on from where it was.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = performance.now(); return; }
+  const d = hiddenAt ? performance.now() - hiddenAt : 0; hiddenAt = 0; lost += d;
+  stopUntil += d;
+});
 
 // ---------- loop ----------
 let streaks = [], last = performance.now();

@@ -154,7 +154,13 @@ import {makeStore} from './store.js?v=12';
 import {drawShareImage} from './share.js?v=13';
 
 const $ = id => document.getElementById(id);
-const wait = ms => new Promise(r => setTimeout(r, ms));
+// The page's clock, in ms: it stands still while the page is left, and every wait() with it.
+let hiddenAt = document.hidden ? performance.now() : 0, lost = 0;
+const clock = () => (hiddenAt || performance.now()) - lost;
+const wait = ms => new Promise(r => {
+  const end = clock() + ms, look = () => { const left = end - clock(); if (left > 0 || hiddenAt) setTimeout(look, hiddenAt ? 100 : left); else r(); };
+  setTimeout(look, ms);
+});
 const rnd = (a=0, b=1) => a + Math.random()*(b-a);
 const pick = a => a[Math.floor(Math.random()*a.length)];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -546,7 +552,7 @@ async function play(){
   await new Promise(done => {
     let last = pullStart;
     (function step(now){
-      const t = (now - pullStart)/1000, dt = Math.min(.05, (now - last)/1000); last = now;
+      const t = (now - pullStart)/1000, dt = Math.min(.25, (now - last)/1000); last = now;
       const x = pull.step(t, dt);
       view.line = s0 + me.sign * x;
       $('meters').innerHTML = `${x.toFixed(2)}<small> m</small>`;
@@ -670,7 +676,7 @@ $('save').onclick = e => {
   if (!shareFile) return;
   if (!canShareFile()) return download();
   navigator.share({files: [shareFile], text: shareText, url: URL_SHARE}).catch(err => {
-    if (err.name !== 'AbortError') { console.warn('share', err); download(); }   // AbortError: closed the sheet
+    if (err.name !== 'AbortError' && err.name !== 'InvalidStateError') { console.warn('share', err); download(); }   // the sheet was closed, or is still open from the last tap
   });
 };
 
@@ -684,6 +690,33 @@ async function toTitle(){
   showStatus();
   await refresh(); view.line = sClamp(shared); showStatus();
 }
+
+/* ---------- away.js: slow phones and leaving the page, the same in every game (source: away/ in the repo, pasted in) ---------- */
+// steps(now): the seconds since the last frame, in pieces of 1/20 s at most, so a slow phone plays the same round as a
+// fast one. A frame more than a quarter of a second late is a pause, not play.
+let frameLast=0;
+function steps(now) {
+  const dt=frameLast?Math.max(0,Math.min(.25,(now-frameLast)/1000)):0, n=Math.ceil(dt/.05-1e-6)||1;frameLast=now;
+  return Array(n).fill(dt/n);
+}
+// away(release): on leaving the page the finger lets go (release) and the sound stops; no frame runs, so the round
+// waits. On coming back both go on from there. A phone that refuses the sound then gets it at the next touch.
+function away(release) {
+  const wake=()=>{if(ac&&!document.hidden)ac.resume().catch(()=>{});};
+  document.addEventListener('visibilitychange',()=>{
+    frameLast=0;
+    if(document.hidden){release();ac?.suspend().catch(()=>{});}else wake();
+  });
+  for(const type of ['pointerdown','touchend','keydown'])addEventListener(type,()=>{if(ac&&ac.state!=='running')wake();},true);
+}
+/* ---------- end of away.js ---------- */
+away(() => {});
+// Back on the page, the round goes on from where it was.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = performance.now(); return; }
+  const d = hiddenAt ? performance.now() - hiddenAt : 0; hiddenAt = 0; lost += d;
+  pullStart += d;
+});
 
 // ---------- frame ----------
 let last = performance.now();

@@ -181,8 +181,8 @@ function iceHit(c,x,y,r){
 }
 function iceExtent(c){const cs=Math.abs(Math.cos(c.a)), sn=Math.abs(Math.sin(c.a));return [c.hw*cs+c.hh*sn,c.hw*sn+c.hh*cs];}
 function stepWorld(w,input,dt){
-  const events=[], h=Math.min(dt,1/30)/2;
-  for(let s=0;s<2;s++)substep(w,input,h,events,s===0&&!!input.snap);
+  const events=[], n=Math.ceil(dt*30-1e-6)||1, h=dt/n/2;
+  for(let s=0;s<2*n;s++)substep(w,input,h,events,s===0&&!!input.snap);
   return events;
 }
 function substep(w,input,h,events,snap){
@@ -557,7 +557,7 @@ const pick=(list,last)=>{const options=list.filter(l=>l.id!==last);return option
 let lastCatch=null, lastSlurp=null, lastIdle=null;
 
 /* ---------- round ---------- */
-let state='home', generation=0, hasStarted=false, playStart=0, endAt=0, hiddenAt=0, lastFrame=0;
+let state='home', generation=0, hasStarted=false, playStart=0, endAt=0, hiddenAt=0;
 let world=createWorld(7), ending=null, mood='watch', moodUntil=0, saidIdle=false, saidSlurp=false, lastClink=0, fx=[], confetti=[], flash=0;
 const finger={x:200,y:600,down:false,id:null,snap:false};
 let keyDown=false, keyL=false, keyR=false, keyAim=false;
@@ -721,9 +721,29 @@ addEventListener('keydown',e=>{
   else if(ARROWS[e.key]&&aiming()){e.preventDefault();if(ARROWS[e.key]==='L')keyL=true;else keyR=true;}
 });
 addEventListener('keyup',e=>{if(e.code==='Space'||e.key===' ')keyDown=false;else if(e.key==='ArrowLeft')keyL=false;else if(e.key==='ArrowRight')keyR=false;});
+/* ---------- away.js: slow phones and leaving the page, the same in every game (source: away/ in the repo, pasted in) ---------- */
+// steps(now): the seconds since the last frame, in pieces of 1/20 s at most, so a slow phone plays the same round as a
+// fast one. A frame more than a quarter of a second late is a pause, not play.
+let frameLast=0;
+function steps(now) {
+  const dt=frameLast?Math.max(0,Math.min(.25,(now-frameLast)/1000)):0, n=Math.ceil(dt/.05-1e-6)||1;frameLast=now;
+  return Array(n).fill(dt/n);
+}
+// away(release): on leaving the page the finger lets go (release) and the sound stops; no frame runs, so the round
+// waits. On coming back both go on from there. A phone that refuses the sound then gets it at the next touch.
+function away(release) {
+  const wake=()=>{if(ac&&!document.hidden)ac.resume().catch(()=>{});};
+  document.addEventListener('visibilitychange',()=>{
+    frameLast=0;
+    if(document.hidden){release();ac?.suspend().catch(()=>{});}else wake();
+  });
+  for(const type of ['pointerdown','touchend','keydown'])addEventListener(type,()=>{if(ac&&ac.state!=='running')wake();},true);
+}
+/* ---------- end of away.js ---------- */
+away(()=>{});
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){if(state==='play')hiddenAt=performance.now();finger.down=keyDown=keyL=keyR=false;drag.id=null;releaseSuck();updateSlurp(null);ac?.suspend().catch(()=>{});}
-  else {if(hiddenAt&&state==='play'){playStart+=performance.now()-hiddenAt;}hiddenAt=0;if(ac)ac.resume().catch(()=>{});}
+  if(document.hidden){if(state==='play')hiddenAt=performance.now();finger.down=keyDown=keyL=keyR=false;drag.id=null;releaseSuck();updateSlurp(null);}
+  else {if(hiddenAt&&state==='play'){playStart+=performance.now()-hiddenAt;}hiddenAt=0;}
   show('paused',document.hidden&&state==='play');
 });
 
@@ -929,7 +949,7 @@ function draw(now,dt) {
   $('count').style.top=(stageToUi(200,420).y)+'px';
 }
 function frame(now) {
-  const dt=Math.min(.05,(now-lastFrame)/1000||.016);lastFrame=now;dtFrame=dt;
+  const all=steps(now), dt=all[0];dtFrame=dt*all.length;
   if(!document.hidden&&!CARD_THUMB){
     if(state==='play')playTick(now);
     else if(state==='count'||state==='end')stepWorld(world,aimInput(dt,false),dt);
@@ -1038,7 +1058,7 @@ $('save').addEventListener('click',e=>{
   if(!shareFile)return;
   if(!canShareFile())return download();
   navigator.share({files:[shareFile],text:shareText,url:URL_PUBLIC+(KO?'?hl=ko':'')}).catch(err=>{
-    if(err.name!=='AbortError'){console.warn('share',err);download();}   // AbortError: the sheet was closed
+    if(err.name!=='AbortError'&&err.name!=='InvalidStateError'){console.warn('share',err);download();}   // the sheet was closed, or is still open from the last tap
   });
 });
 function showPicture(blob) {

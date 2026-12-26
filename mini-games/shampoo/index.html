@@ -469,10 +469,30 @@ cv.addEventListener('pointermove',e=>{
 function release(e) { if(pointer&&(!e||e.pointerId===pointer.id))pointer=null; }
 for(const type of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(type,release);
 addEventListener('blur',()=>release());
+/* ---------- away.js: slow phones and leaving the page, the same in every game (source: away/ in the repo, pasted in) ---------- */
+// steps(now): the seconds since the last frame, in pieces of 1/20 s at most, so a slow phone plays the same round as a
+// fast one. A frame more than a quarter of a second late is a pause, not play.
+let frameLast=0;
+function steps(now) {
+  const dt=frameLast?Math.max(0,Math.min(.25,(now-frameLast)/1000)):0, n=Math.ceil(dt/.05-1e-6)||1;frameLast=now;
+  return Array(n).fill(dt/n);
+}
+// away(release): on leaving the page the finger lets go (release) and the sound stops; no frame runs, so the round
+// waits. On coming back both go on from there. A phone that refuses the sound then gets it at the next touch.
+function away(release) {
+  const wake=()=>{if(ac&&!document.hidden)ac.resume().catch(()=>{});};
+  document.addEventListener('visibilitychange',()=>{
+    frameLast=0;
+    if(document.hidden){release();ac?.suspend().catch(()=>{});}else wake();
+  });
+  for(const type of ['pointerdown','touchend','keydown'])addEventListener(type,()=>{if(ac&&ac.state!=='running')wake();},true);
+}
+/* ---------- end of away.js ---------- */
+away(()=>{});
 document.addEventListener('visibilitychange',()=>{
   release();
-  if(document.hidden){if(state==='play')hiddenAt=performance.now();ac?.suspend().catch(()=>{});}
-  else {if(hiddenAt&&state==='play'){const paused=performance.now()-hiddenAt;deadline+=paused;rubAt+=paused;reactionAt+=paused;}hiddenAt=0;if(ac)ac.resume().catch(()=>{});}
+  if(document.hidden){if(state==='play')hiddenAt=performance.now();}
+  else {if(hiddenAt&&state==='play'){const paused=performance.now()-hiddenAt;deadline+=paused;rubAt+=paused;reactionAt+=paused;}hiddenAt=0;}
   show('paused',document.hidden&&state==='play');
 });
 
@@ -718,7 +738,7 @@ $('save').addEventListener('click', e => {
   if (!shareFile) return;
   if (!canShareFile()) return download();
   navigator.share({ files: [shareFile], text: shareText, url: URL_PUBLIC + (KO ? '?hl=ko' : '') }).catch(err => {
-    if (err.name !== 'AbortError') { console.warn('share', err); download(); }   // AbortError: the sheet was closed
+    if (err.name !== 'AbortError' && err.name !== 'InvalidStateError') { console.warn('share', err); download(); }   // the sheet was closed, or is still open from the last tap
   });
 });
 function showPicture(blob) {

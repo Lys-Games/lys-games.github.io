@@ -454,6 +454,26 @@ function update(dt) {
   }
 }
 
+/* ---------- away.js: slow phones and leaving the page, the same in every game (source: away/ in the repo, pasted in) ---------- */
+// steps(now): the seconds since the last frame, in pieces of 1/20 s at most, so a slow phone plays the same round as a
+// fast one. A frame more than a quarter of a second late is a pause, not play.
+let frameLast=0;
+function steps(now) {
+  const dt=frameLast?Math.max(0,Math.min(.25,(now-frameLast)/1000)):0, n=Math.ceil(dt/.05-1e-6)||1;frameLast=now;
+  return Array(n).fill(dt/n);
+}
+// away(release): on leaving the page the finger lets go (release) and the sound stops; no frame runs, so the round
+// waits. On coming back both go on from there. A phone that refuses the sound then gets it at the next touch.
+function away(release) {
+  const wake=()=>{if(ac&&!document.hidden)ac.resume().catch(()=>{});};
+  document.addEventListener('visibilitychange',()=>{
+    frameLast=0;
+    if(document.hidden){release();ac?.suspend().catch(()=>{});}else wake();
+  });
+  for(const type of ['pointerdown','touchend','keydown'])addEventListener(type,()=>{if(ac&&ac.state!=='running')wake();},true);
+}
+/* ---------- end of away.js ---------- */
+
 /* ---------- input ---------- */
 let pointerId=null, held=null;   // held: a finger is down, also before play starts
 cv.addEventListener('pointerdown',e=>{
@@ -464,6 +484,7 @@ cv.addEventListener('pointerdown',e=>{
 });
 function up(e) { if(e.pointerId!==pointerId)return;pointerId=null;held=null; }
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+away(()=>{pointerId=null;held=null;});
 $('go').addEventListener('click',start);
 $('again').addEventListener('click',start);
 
@@ -713,8 +734,7 @@ function drawStats(c,x,y,k) {
   plain(c,`${TX.hisTemp} ${deg(res.temp)}${DEG}`,x+172*k,y+2*k,13*k,INK,{align:'right'});
 }
 function frame(now) {
-  const t=now/1000, dt=Math.min(.05,frame.last?t-frame.last:0);frame.last=t;
-  if(!document.hidden){T+=dt;update(dt);}
+  for(const dt of steps(now))if(!document.hidden){T+=dt;update(dt);}
   ctx.setTransform(dpr,0,0,dpr,0,0);
   drawRoom(ctx,innerWidth,innerHeight);
   ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*ox,dpr*oy);
@@ -822,7 +842,7 @@ $('save').addEventListener('click',e=>{
   if(!shareFile)return;
   if(!canShareFile())return download();
   navigator.share({files:[shareFile],text:shareText,url:URL_PUBLIC+(FOREIGN?'?hl='+HL:'')}).catch(err=>{
-    if(err.name!=='AbortError'){console.warn('share',err);download();}   // AbortError: the sheet was closed
+    if(err.name!=='AbortError'&&err.name!=='InvalidStateError'){console.warn('share',err);download();}   // the sheet was closed, or is still open from the last tap
   });
 });
 function showPicture(blob) {

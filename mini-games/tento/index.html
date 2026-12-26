@@ -332,7 +332,9 @@ function stopVoices() { try{speaker?.stop();}catch(_){} speaker=null;voiceUntil=
 /* ---------- round ---------- */
 // The clock of a round is performance.now(), in seconds: beat k (0 is the first number) falls at count0+k*tempo, and
 // the lights are due at zeroAt. A press is timed by its own event time stamp.
-const now=()=>performance.now()/1000;
+let hidAt=0, hidFor=0;   // ms: the clock stands still while the page is left
+const now=()=>((hidAt||performance.now())-hidFor)/1000;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=performance.now();else if(hidAt){hidFor+=performance.now()-hidAt;hidAt=0;}});
 let hasStarted=false, timers=[];
 let tempo=1, count0=0, zeroAt=0, counting=false, pending=[], lateCalled=false, autoPress=null;
 let res=null;             // {end,err,t0,shown}
@@ -445,14 +447,35 @@ function update(dt) {
   fireworks=fireworks.filter(f=>f.age<1.6);
 }
 
+/* ---------- away.js: slow phones and leaving the page, the same in every game (source: away/ in the repo, pasted in) ---------- */
+// steps(now): the seconds since the last frame, in pieces of 1/20 s at most, so a slow phone plays the same round as a
+// fast one. A frame more than a quarter of a second late is a pause, not play.
+let frameLast=0;
+function steps(now) {
+  const dt=frameLast?Math.max(0,Math.min(.25,(now-frameLast)/1000)):0, n=Math.ceil(dt/.05-1e-6)||1;frameLast=now;
+  return Array(n).fill(dt/n);
+}
+// away(release): on leaving the page the finger lets go (release) and the sound stops; no frame runs, so the round
+// waits. On coming back both go on from there. A phone that refuses the sound then gets it at the next touch.
+function away(release) {
+  const wake=()=>{if(ac&&!document.hidden)ac.resume().catch(()=>{});};
+  document.addEventListener('visibilitychange',()=>{
+    frameLast=0;
+    if(document.hidden){release();ac?.suspend().catch(()=>{});}else wake();
+  });
+  for(const type of ['pointerdown','touchend','keydown'])addEventListener(type,()=>{if(ac&&ac.state!=='running')wake();},true);
+}
+/* ---------- end of away.js ---------- */
+
 /* ---------- input ---------- */
 // One press anywhere lights the tree. The event's own time stamp is the press time when it is on the page clock.
 function onPress(e) {
   if(state!=='count')return;
-  const n=now(), t=e&&isFinite(e.timeStamp)&&Math.abs(e.timeStamp/1000-n)<.5?e.timeStamp/1000:n;
+  const n=now(), at=e?(e.timeStamp-hidFor)/1000:NaN, t=Math.abs(at-n)<.5?at:n;
   press(t);
 }
 cv.addEventListener('pointerdown',onPress);
+away(()=>{});
 addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='Enter')&&state==='count'){e.preventDefault();onPress(e);}});
 $('go').addEventListener('click',start);
 $('again').addEventListener('click',start);
@@ -634,8 +657,7 @@ function drawStats(c,x,y,k) {
   if(side)plain(c,side,px,y+2*k,17*k,res.err<0?'#3b82d6':RED,{align:'left'});
 }
 function frame(ms) {
-  const t=ms/1000, dt=Math.min(.05,frame.last?t-frame.last:0);frame.last=t;
-  if(!document.hidden){T+=dt;update(dt);}
+  for(const dt of steps(ms))if(!document.hidden){T+=dt;update(dt);}
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.fillStyle=look.end==='teiden'&&look.dark!==undefined?'#05060f':'#0a1030';ctx.fillRect(0,0,innerWidth,innerHeight);
   ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*ox,dpr*oy);
@@ -724,8 +746,8 @@ $('save').addEventListener('click',e=>{
   e.currentTarget.blur();
   if(!shareFile)return;
   if(!canShareFile())return download();
-  navigator.share({files:[shareFile],text:shareText,url:URL_PUBLIC}).catch(err=>{
-    if(err.name!=='AbortError'){console.warn('share',err);download();}   // AbortError: the sheet was closed
+  navigator.share({files:[shareFile],text:shareText,url:URL_PUBLIC+LG('','?hl=ko','?hl=en')}).catch(err=>{
+    if(err.name!=='AbortError'&&err.name!=='InvalidStateError'){console.warn('share',err);download();}   // the sheet was closed, or is still open from the last tap
   });
 });
 function showPicture(blob) {
