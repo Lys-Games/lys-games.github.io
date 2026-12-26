@@ -56,6 +56,10 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:4px solid var(--
 #tip{display:none;margin:6px 0 0;padding:6px;font-size:13px;font-weight:800;line-height:1.4;background:var(--ink);color:#fff;border-radius:10px}
 #result .credit{margin-top:6px;font-size:11px;color:var(--ink)}
 #result .voice-credit{color:var(--ink)}
+/* Korean (?hl=ko): the web fonts have no Hangul, so Hangul falls back to a heavy local system face. */
+@font-face{font-family:"KoDisplay";src:local("AppleSDGothicNeo-Heavy"),local("Apple SD Gothic Neo Heavy"),local("AppleSDGothicNeo-ExtraBold"),local("Malgun Gothic Bold"),local("MalgunGothicBold"),local("NotoSansKR-Black"),local("Noto Sans KR Black"),local("NotoSansCJKkr-Black"),local("Noto Sans CJK KR Black");unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7FF}
+html:lang(ko) body,html:lang(ko) #title .eyebrow{font-family:"M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;word-break:keep-all}
+html:lang(ko) .t{font-family:"Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;word-spacing:.18em}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -74,11 +78,93 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const show=(id,on)=>{$(id).hidden=!on;};
 const query=new URLSearchParams(location.search), CARD_MODE=query.has('card');
 const TOUCH=matchMedia('(pointer: coarse)').matches;
-const URL_PUBLIC='https://lys-games.github.io/mini-games/kossori/', URL_CARD=URL_PUBLIC+'card/';
-const HASHTAG='#ただいま午前2時';
-const DISPLAY='X "Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
-const ROUND='800 X "M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
-const T_ASK='あなたは何m進める？', T_LEAD='起こさずに帰れる？';
+// The page in Korean (?hl=ko, or the browser's language): the same game over the same Japanese voices.
+const HL=((L)=>{const q=query.get('hl');if(L.includes(q))return q;for(const n of [...(navigator.languages||[]),navigator.language||'']){const p=String(n).toLowerCase().split(/[-_]/)[0];if(L.includes(p))return p;}return 'ja';})(['ja','ko']);
+// Every string of the page, by language. '|' is a line break. The Japanese page and spoken lines are in the HTML and in SAY.
+const TEXTS={
+  ja:{
+    title:['ただいま、','午前2時。'], eyebrow:'飲み会帰り', hashtag:'#ただいま午前2時', ask:'あなたは何m進める？', lead:'起こさずに帰れる？',
+    noise:{creak:['ミシッ','ギィィィィ！！'],toy:['ピュッ','ピュゥゥゥ！！'],phone:['ブブッ','ブブブブブ！！'],stomach:['グゥ…','グゴゴゴゴ！！'],hic:['ヒック','ヒィィック！！']},
+    gags:['ワオーーン！','カァ！ カァ！','ピーポー ピーポー','ガタガタガタ…','ニャーーッ！'],
+    huh:'…？', safe:'セーフ', light:'パチッ', birds:'チュン チュン', door:'ガチャ…', heart:'ドクン', sleepy:'…ねむい', nod:'うとうと…',
+    bedroom:'寝室', entrance:'玄関', letGo:'はなせ！', notYet:'…まだ', hold:'押しているあいだ、進む', tip:'物音がしたら、指をはなせ！',
+    newBest:'自己ベスト！', best:v=>`ベスト ${v}m`, noBest:'一歩でも進むと記録が残る', left:v=>`朝まで残り${v}秒`,
+    far:'寝室まで10m', rule1:'押しているあいだ、忍び足で進む。', rule2:'物音がしたら、すぐ指をはなせ。', shareFoot:'寝室まで10m。物音がしたら、止まれ。',
+    shareSheet:'画像でシェア', save:'画像を保存', post:'Xでポスト<small>画像もコピー</small>',
+    pasteNote:k=>`リンクにカードが付きます。自分の結果の画像も付けるなら ${k}`, savedNote:'画像を保存しました。投稿に添付してください',
+    named:t=>`【${t}】`,
+    shares:{
+      kanzen:()=>'誰も起こさずに、10mの廊下を帰りきった。「…おかえり…むにゃ」',
+      safe:()=>'10mの廊下を帰りきった。バレてない、たぶん。「…足、冷たい…」',
+      asa:m=>`こっそり帰ろうとしたら、廊下の${m}mで朝になった。「おはよう…え、今帰り？」`,
+      oshii:m=>`こっそり帰ろうとしたら、寝室の目の前、${m}mでバレた。「おかえり。いま、何時？」`,
+      obake:m=>`こっそり帰ろうとしたら、${m}mでバレた。「おばけーー！！」`,
+      dorobo:m=>`こっそり帰ろうとしたら、${m}mでバレた。「どろぼーー！！」`,
+      dodo:m=>`こっそり帰る気ゼロで歩いたら、${m}mでバレた。「せめて、こっそり帰ってきて」`,
+      genkan:()=>'帰ってきたのに、玄関から一歩も動かなかった。「…なんで、玄関で寝てるの」',
+      otagai:()=>'こっそり帰ったら、あの人もこっそり帰ってきた。「…そっちも、今帰り？」',
+    },
+  },
+  ko:{
+    title:['나 왔어,','새벽 2시.'], eyebrow:'회식 끝나고 귀가 중', hashtag:'#나왔어새벽2시', ask:'너라면 몇 m까지 갈 수 있어?', lead:'안 깨우고 갈 수 있을까?',
+    noise:{creak:['삐걱','끼이이익!!'],toy:['삑','삐이이익!!'],phone:['지잉','지이이잉!!'],stomach:['꼬르륵…','꾸르르르륵!!'],hic:['딸꾹','딸꾸우욱!!']},
+    gags:['아우우~!','까악! 까악!','삐뽀 삐뽀','덜컹덜컹…','야아옹!'],
+    huh:'…?', safe:'세이프', light:'딸깍', birds:'짹짹 짹짹', door:'철컥…', heart:'두근', sleepy:'…졸려', nod:'꾸벅꾸벅…',
+    bedroom:'안방', entrance:'현관', letGo:'손 떼!', notYet:'…아직', hold:'누르고 있으면 걷는다', tip:'소리가 나면 손을 떼!',
+    newBest:'신기록!', best:v=>`최고 기록 ${v}m`, noBest:'한 걸음이라도 떼면 기록이 남아요', left:v=>`아침까지 ${v}초 남음`,
+    far:'안방까지 10m', rule1:'누르고 있는 동안 살금살금 걷는다.', rule2:'소리가 나면 바로 손을 떼!', shareFoot:'안방까지 10m. 소리가 나면 멈춰라.',
+    shareSheet:'이미지로 공유', save:'이미지 저장', post:'X에 올리기<small>이미지도 복사</small>',
+    pasteNote:k=>`링크에 카드가 표시돼요. 내 결과 이미지도 넣으려면 ${k}로 붙여 넣으세요`, savedNote:'이미지를 저장했어요. 게시물에 첨부해 주세요',
+    named:t=>` [${t}]`,
+    page:{
+      desc:'회식 끝나고 새벽 2시. 자는 사람을 깨우지 않고 10m 복도를 살금살금 걸어 안방까지. 바닥이 삐걱하면 바로 멈춰라. 너라면 몇 m까지 갈 수 있어? 무료 미니게임.',
+      aria:'한밤중의 복도. 신발을 손에 들고 살금살금 안방으로 간다. 화면을 누르고 있는 동안 걷고, 손을 떼면 멈춘다.',
+      lead:'<span>안방까지 10m.</span> <span>안 깨우고 갈 수 있을까?</span>', sub:'누르고 있는 동안 살금살금 걷는다.<br>소리가 나면 바로 손을 떼!<br>안방은 조용하다… 아직은.', go:'나 왔어…',
+      result:'결과', again:'한 번 더', share:'X에 올리기', made:'제작', voices:'음성', steam:'『Ink &amp; Sleeves』 Steam에서 찜하기', steamLang:'koreana',
+    },
+    say:{
+      s_intro:'나 왔어…', s_go:'살금살금…', s_shh0:'쉿!', s_shh1:'바닥아,|조용히 해!', s_shh2:'말도 안 돼…', s_safe0:'…세이프', s_safe1:'큰일 날 뻔…',
+      s_toy:'누가 이걸|여기 뒀어…', s_phone:'지금은 안 돼…', s_stomach:'배야,|제발…', s_hic:'딸꾹!', s_hicstop:'멈춰라,|딸꾹질…',
+      p_hm0:'…응?', p_hm1:'…으음…', p_what0:'…뭐야?', p_what1:'…무슨 소리지?', p_who0:'…누구 있어?', p_neg0:'음냐…|치킨…', p_neg1:'더는|못 먹어…',
+      kanzen:'…왔어…?|음냐', safe:'…발|차가워…', asa:'잘 잤어…?|어, 이제 와?', dorobo:'도둑이야!!', obake:'귀신이야!!', oshii:'왔어?|지금이 몇 시야?',
+      dodo:'몰래 오는|척이라도 해', genkan:'…왜 현관에서|자고 있어', otagai:'…너도|이제 와?',
+    },
+    ends:{
+      kanzen:['완전범죄','아무 일 없이 아침을 맞았다'], safe:['아슬아슬 세이프','안 들켰다. 아마도'], asa:['외박 확정','복도에서 아침을 맞았다'],
+      oshii:['한 걸음 남기고','안방 코앞에서 들켰다'], obake:['귀신 취급','비명에 이웃까지 다 깼다'], dorobo:['도둑 취급','신고당하기 직전이었다'],
+      dodo:['당당한 귀가','숨길 생각이 없었다'], genkan:['현관에서 기절','누가 담요를 덮어 줬다'], otagai:['피차일반','자고 있던 건 고양이였다'],
+    },
+    shares:{
+      kanzen:()=>'아무도 안 깨우고 10m 복도를 지나 안방까지 갔다. “…왔어…? 음냐”',
+      safe:()=>'10m 복도를 지나 안방까지 갔다. 안 들켰다. 아마도. “…발 차가워…”',
+      asa:m=>`몰래 들어가려다가 복도 ${m}m 지점에서 아침이 됐다. “잘 잤어…? 어, 이제 와?”`,
+      oshii:m=>`몰래 들어가려다가 안방 코앞, ${m}m에서 들켰다. “왔어? 지금이 몇 시야?”`,
+      obake:m=>`몰래 들어가려다가 ${m}m에서 들켰다. “귀신이야!!”`,
+      dorobo:m=>`몰래 들어가려다가 ${m}m에서 들켰다. “도둑이야!!”`,
+      dodo:m=>`숨길 생각도 없이 걸어갔더니 ${m}m에서 들켰다. “몰래 오는 척이라도 해”`,
+      genkan:()=>'집에 왔는데 현관에서 한 걸음도 안 움직였다. “…왜 현관에서 자고 있어”',
+      otagai:()=>'몰래 들어가다가, 자는 줄 알았던 사람이랑 복도에서 마주쳤다. “…너도 이제 와?”',
+    },
+  },
+};
+const TX=TEXTS[HL], FOREIGN=HL!=='ja';
+const URL_PUBLIC='https://lys-games.github.io/mini-games/kossori/', URL_CARD=URL_PUBLIC+'card/'+(FOREIGN?HL+'/':'');
+const HASHTAG=TX.hashtag;
+const DISPLAY=FOREIGN?'X "Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'X "Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+const ROUND=FOREIGN?'800 X "M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'800 X "M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+// Dela Gothic One's space is very narrow: Korean uses a wider one with it.
+const SP=str=>FOREIGN?String(str).replace(/ /g,'\u2002'):String(str);
+const T_ASK=TX.ask, T_LEAD=TX.lead;
+if(FOREIGN) {
+  const p=TX.page;
+  document.documentElement.lang=HL;document.title=TX.title.join(' ');
+  document.querySelector('meta[name=description]').content=p.desc;cv.setAttribute('aria-label',p.aria);
+  $('title').querySelector('.eyebrow').textContent=TX.eyebrow;$('title').querySelector('h1').innerHTML=`${TX.title[0]}<span>${TX.title[1]}</span>`;
+  $('home').querySelector('.lead').innerHTML=p.lead;$('home').querySelector('.sub').innerHTML=p.sub;$('go').textContent=p.go;
+  $('result').setAttribute('aria-label',p.result);$('again').textContent=p.again;$('share').textContent=p.share;$('save').textContent=TX.save;
+  for(const el of document.querySelectorAll('.credit'))el.innerHTML=`${p.made} <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?l=${p.steamLang}&amp;utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=kossori_${HL}" target="_blank" rel="noopener">${p.steam}</a>`;
+  for(const el of document.querySelectorAll('.voice-credit'))el.innerHTML=el.innerHTML.replace('音声',p.voices);
+}
 const INK='#231a3a', RED='#e8483d', BLUE='#3b82d6', GOLD='#ffc83a', CREAM='#fffdf6', GREY='#8a84a0', GREEN='#2f9e56';
 
 /* ---------- tuning ---------- */
@@ -98,11 +184,11 @@ const speedOf=h=>V0+(V1-V0)*Math.min(1,h/RAMP);
 const graceOf=pos=>lerp(GRACE0,GRACE1,clamp(pos/GOAL,0,1));
 // The noises of a round, from one random source (so ?seed=n gives the same corridor again).
 const NOISE={
-  creak:{pop:'ミシッ',loud:'ギィィィィ！！'},
-  toy:{pop:'ピュッ',loud:'ピュゥゥゥ！！',line:'s_toy'},
-  phone:{pop:'ブブッ',loud:'ブブブブブ！！',line:'s_phone'},
-  stomach:{pop:'グゥ…',loud:'グゴゴゴゴ！！',line:'s_stomach'},
-  hic:{pop:'ヒック',loud:'ヒィィック！！',line:'s_hicstop'},
+  creak:{pop:TX.noise.creak[0],loud:TX.noise.creak[1]},
+  toy:{pop:TX.noise.toy[0],loud:TX.noise.toy[1],line:'s_toy'},
+  phone:{pop:TX.noise.phone[0],loud:TX.noise.phone[1],line:'s_phone'},
+  stomach:{pop:TX.noise.stomach[0],loud:TX.noise.stomach[1],line:'s_stomach'},
+  hic:{pop:TX.noise.hic[0],loud:TX.noise.hic[1],line:'s_hicstop'},
 };
 function makeNoises(r) {
   const a=[], pool=['toy','phone','stomach','hic'];
@@ -148,6 +234,7 @@ const SAY = [
   {"id":"genkan","text":"…なんで、玄関で|寝てるの","m":"p_calm"},
   {"id":"otagai","text":"…そっちも、|今帰り？","m":"p_calm"}
 ];
+if(FOREIGN)for(const l of SAY)l.text=TX.say[l.id];
 const LINE=Object.fromEntries(SAY.map(l=>[l.id,l]));
 // The endings. mood is the face of the one in bed, note the line under the title. Card pages (card/e<k>.html) follow
 // this order.
@@ -162,6 +249,7 @@ const ENDINGS={
   genkan:{title:'玄関で寝落ち',mood:'yawn',note:'毛布をかけてもらった'},
   otagai:{title:'お互いさま',mood:'sheepish',note:'寝ていたのは猫だった'},
 };
+if(FOREIGN)for(const [id,e] of Object.entries(ENDINGS))[e.title,e.note]=TX.ends[id];
 const CARD_ID=id=>'e'+(Object.keys(ENDINGS).indexOf(id)+1);
 const fmt=d=>(Math.floor(d*10+1e-6)/10).toFixed(1);
 
@@ -247,11 +335,11 @@ const SOUND={
 };
 // What a single creak sets off outside.
 const GAGS=[
-  {text:'ワオーーン！',snd:()=>{tone('sine',400,650,.35,.14,.2);tone('sine',650,360,.6,.14,.55);}},
-  {text:'カァ！ カァ！',snd:()=>{for(let i=0;i<3;i++)tone('sawtooth',640,470,.14,.1,.2+i*.2);}},
-  {text:'ピーポー ピーポー',snd:()=>{for(let i=0;i<4;i++)tone('square',i%2?660:880,i%2?660:880,.22,.06,.2+i*.23);}},
-  {text:'ガタガタガタ…',snd:()=>{for(let i=0;i<7;i++)burst(500,.05,.3,.15+i*.07);}},
-  {text:'ニャーーッ！',snd:()=>{tone('sawtooth',700,1300,.2,.1,.2);tone('sawtooth',1300,600,.4,.1,.4);}},
+  {text:TX.gags[0],snd:()=>{tone('sine',400,650,.35,.14,.2);tone('sine',650,360,.6,.14,.55);}},
+  {text:TX.gags[1],snd:()=>{for(let i=0;i<3;i++)tone('sawtooth',640,470,.14,.1,.2+i*.2);}},
+  {text:TX.gags[2],snd:()=>{for(let i=0;i<4;i++)tone('square',i%2?660:880,i%2?660:880,.22,.06,.2+i*.23);}},
+  {text:TX.gags[3],snd:()=>{for(let i=0;i<7;i++)burst(500,.05,.3,.15+i*.07);}},
+  {text:TX.gags[4],snd:()=>{tone('sawtooth',700,1300,.2,.1,.2);tone('sawtooth',1300,600,.4,.1,.4);}},
 ];
 function sCaught() { burst(5000,.05,.6,0,'highpass');tone('square',220,220,.5,.1);tone('square',277,277,.5,.1);tone('square',330,330,.5,.1);burst(900,.5,.4); }
 function sDawn() { for(const [d,f] of [[.3,3300],[.42,3900],[.54,3500],[1.1,3600],[1.22,4200],[1.34,3700]])tone('sine',f,f*1.25,.07,.09,d); }
@@ -337,7 +425,7 @@ function onNoise(n) {
 }
 function onListen() {
   if(SIM)return;
-  if(jackpot){bub={who:'p',text:'…？',until:T+.6,t0:T};return;}
+  if(jackpot){bub={who:'p',text:TX.huh,until:T+.6,t0:T};return;}
   say(wake>=.7?'p_who0':wake>=.35?pickId('p_what'):pickId('p_hm'),{queue:true,ttl:.25});
 }
 function onLoud(n) {
@@ -353,7 +441,7 @@ function onSettle(c) {
   if(SIM)return;
   sSettle();
   if(c.loud)return;
-  safeAt=T;pop('セーフ',SX-14,FEET-192,24,'#7dffa6',.7);
+  safeAt=T;pop(TX.safe,SX-14,FEET-192,24,'#7dffa6',.7);
   const line=NOISE[c.n.kind].line;
   if(line)say(line,{queue:true,ttl:.3});
   else if(Math.random()<.4)say(Math.random()<.5?pickId('s_safe'):pickId('p_neg'),{queue:true,ttl:.3});
@@ -379,37 +467,26 @@ function stepPlay(dt) {
   return null;
 }
 const endOf=how=>how==='jackpot'?'otagai':how==='goal'?(wake===0?'kanzen':'safe'):how==='time'?(dist<.05?'genkan':'asa'):!everLetGo?'dodo':dist>=8.5?'oshii':dist>=5?'obake':'dorobo';
-const SHARE={
-  kanzen:()=>'誰も起こさずに、10mの廊下を帰りきった。「…おかえり…むにゃ」',
-  safe:()=>'10mの廊下を帰りきった。バレてない、たぶん。「…足、冷たい…」',
-  asa:r=>`こっそり帰ろうとしたら、廊下の${r.m}mで朝になった。「おはよう…え、今帰り？」`,
-  oshii:r=>`こっそり帰ろうとしたら、寝室の目の前、${r.m}mでバレた。「おかえり。いま、何時？」`,
-  obake:r=>`こっそり帰ろうとしたら、${r.m}mでバレた。「おばけーー！！」`,
-  dorobo:r=>`こっそり帰ろうとしたら、${r.m}mでバレた。「どろぼーー！！」`,
-  dodo:r=>`こっそり帰る気ゼロで歩いたら、${r.m}mでバレた。「せめて、こっそり帰ってきて」`,
-  genkan:()=>'帰ってきたのに、玄関から一歩も動かなかった。「…なんで、玄関で寝てるの」',
-  otagai:()=>'こっそり帰ったら、あの人もこっそり帰ってきた。「…そっちも、今帰り？」',
-};
 function finish(how) {
   pressing=false;speed=0;held=false;
   const end=endOf(how), e=ENDINGS[end];
   res={end,how,dist,m:fmt(dist),left:Math.max(0,PLAY_S-playT),t0:T};
   setState('reveal');voiceQueue=[];cur=null;bub=null;pops=pops.filter(p=>p.loud);
   if(best===null||dist>best+1e-6){if(dist>.05){best=dist;isBest=true;try{localStorage.setItem('kossori.best',String(best));}catch(_){}}}
-  shareText=SHARE[end](res)+`【${e.title}】\n${T_ASK} ${HASHTAG}`;
+  shareText=TX.shares[end](res.m)+TX.named(e.title)+`\n${T_ASK} ${HASHTAG}`;
   $('share').href='https://x.com/intent/post?text='+encodeURIComponent(shareText)+'&url='+encodeURIComponent(URL_CARD+CARD_ID(end)+'.html');
   // The verdict waits for whatever is still being said.
   let wait=Math.max(.35,voiceUntil-T+.12);
   if(how==='caught'){
     const loud=e.mood==='scream';
-    setAmb('lit',.08);shake=loud?.9:.3;sCaught();pop('パチッ',PIP.x+300,PIP.y+150,34,GOLD,.9,{rot:.1});
+    setAmb('lit',.08);shake=loud?.9:.3;sCaught();pop(TX.light,PIP.x+300,PIP.y+150,34,GOLD,.9,{rot:.1});
     if(loud)for(const i of [0,1,2])later(.5+i*.45,()=>{const g=GAGS[i];g.snd();pop(g.text,[104,292,196][i],[306,344,384][i],23,GOLD,1.5,{rot:rand(-.1,.1)});});
   } else if(how==='time') {
-    setAmb('dawn',1.1);sDawn();pop('チュン チュン',290,300,24,'#fff',1.8);wait=Math.max(wait,1.2);
+    setAmb('dawn',1.1);sDawn();pop(TX.birds,290,300,24,'#fff',1.8);wait=Math.max(wait,1.2);
   } else if(how==='goal') {
     later(.7,()=>play('k_confirmation_001',.5));wait=Math.max(wait,1.1);
   } else {
-    burst(700,.12,.3);tone('sine',180,120,.2,.2);pop('ガチャ…',60,FEET-200,28,'#fff',1.2);shake=.15;wait=Math.max(wait,1.7);
+    burst(700,.12,.3);tone('sine',180,120,.2,.2);pop(TX.door,60,FEET-200,28,'#fff',1.2);shake=.15;wait=Math.max(wait,1.7);
   }
   later(wait,()=>{
     res.shown=T;
@@ -430,9 +507,9 @@ function update(dt) {
     const how=stepPlay(dt);
     if(pressing){stepPh+=speed*dt*Math.PI/.42;if(Math.floor(stepPh/Math.PI)!==was)sStep(was%2);}
     froze=clamp(froze+(pressing?-9:9)*dt,0,1);
-    if(cur&&!pressing&&T-lastThump>.5){lastThump=T;sThump();pop('ドクン',SX-58+rand(-8,8),FEET-108,19,'#ff9db0',.45);}
+    if(cur&&!pressing&&T-lastThump>.5){lastThump=T;sThump();pop(TX.heart,SX-58+rand(-8,8),FEET-108,19,'#ff9db0',.45);}
     if(!cur&&!jackpot&&T-lastSnore>2.2){lastSnore=T;burst(260,.7,.05);}
-    if(!everMoved){if(playT>3.3&&dozed<1){dozed=1;pop('…ねむい',SX+80,FEET-176,22,'#fff',1.4);}if(playT>6.8&&dozed<2){dozed=2;pop('うとうと…',SX+84,FEET-176,22,'#fff',1.6);}}
+    if(!everMoved){if(playT>3.3&&dozed<1){dozed=1;pop(TX.sleepy,SX+80,FEET-176,22,'#fff',1.4);}if(playT>6.8&&dozed<2){dozed=2;pop(TX.nod,SX+84,FEET-176,22,'#fff',1.6);}}
     if(how)finish(how);
   } else froze=clamp(froze+9*dt,0,1);
 }
@@ -453,7 +530,7 @@ $('again').addEventListener('click',start);
 /* ---------- art ---------- */
 function txt(c,str,x,y,size,fill,o={}) {
   c.save();c.translate(x,y);if(o.rot)c.rotate(o.rot);
-  const font=o.font||DISPLAY;c.font=font.replace('X',size+'px');c.textAlign=o.align||'center';c.textBaseline='middle';c.lineJoin='round';
+  const font=o.font||DISPLAY;if(font===DISPLAY)str=SP(str);c.font=font.replace('X',size+'px');c.textAlign=o.align||'center';c.textBaseline='middle';c.lineJoin='round';
   if(o.maxW){const w=c.measureText(str).width;if(w>o.maxW){size*=o.maxW/w;c.font=font.replace('X',size+'px');}}
   if(o.stroke!==null){c.lineWidth=size*(o.sw??.18);c.strokeStyle=o.stroke||INK;c.strokeText(str,0,0);}
   c.fillStyle=fill;c.fillText(str,0,0);c.restore();
@@ -670,7 +747,7 @@ function drawBedroom(c,t,P,S,x=PIP.x,y=PIP.y,k=1) {
   c.restore();
   rr(c,0,0,PIP.w,PIP.h,18);c.lineWidth=S.listen?6:4;c.strokeStyle=S.listen?RED:INK;c.stroke();
   // Its name tab.
-  rr(c,14,-12,58,24,12);c.fillStyle=GOLD;c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();plain(c,'寝室',43,1,14,INK);
+  rr(c,14,-12,58,24,12);c.fillStyle=GOLD;c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();plain(c,TX.bedroom,43,1,14,INK);
   c.restore();
 }
 // How awake the one in bed is: from Zzz to wide open.
@@ -720,9 +797,9 @@ function drawCorridor(c,t,d,P) {
   c.fillStyle=P.wall2;const off=((-d*PPM)%64+64)%64;for(let x=off-64*32;x<2400;x+=64)c.fillRect(x,-2000,7,2532);
   // The front door, where it all starts, and the bedroom at the far end.
   const gx=wxOf(-.62,d);
-  if(gx>-90){drawDoor(c,gx,P,'玄関',0);}
+  if(gx>-90){drawDoor(c,gx,P,TX.entrance,0);}
   const bx=wxOf(GOAL+.52,d);
-  if(bx<520)drawDoor(c,bx,P,'寝室',res&&res.how==='goal'?easeOut((T-res.t0)/.3):.25);
+  if(bx<520)drawDoor(c,bx,P,TX.bedroom,res&&res.how==='goal'?easeOut((T-res.t0)/.3):.25);
   for(const o of DECOR){const x=wxOf(o.at,d);if(x>-80&&x<480)o.draw(c,x,P,t,sk);}
   c.fillStyle=P.base;c.fillRect(-2000,530,4400,18);
   c.fillStyle=P.floor;c.fillRect(-2000,548,4400,1500);
@@ -820,10 +897,10 @@ function drawScene(c,t) {
   if(state==='count'&&countN)txt(c,String(countN),296,338,112,'#fff',{sw:.12});
   if(state==='play') {
     // Under the thumb: what to do, right when it matters.
-    if(cur&&pressing)txt(c,'はなせ！',200,668,30,RED,{stroke:'#fff',sw:.26});
-    else if(cur)txt(c,'…まだ',200,668,24,'#fff',{sw:.24});
-    else if(!everMoved&&playT<3)txt(c,'押しているあいだ、進む',200,668,24,'#fff',{sw:.24,maxW:380});
-    else if(rounds<=2&&ni===0&&playT<3)txt(c,'物音がしたら、指をはなせ！',200,668,23,GOLD,{sw:.26,maxW:384});
+    if(cur&&pressing)txt(c,TX.letGo,200,668,30,RED,{stroke:'#fff',sw:.26});
+    else if(cur)txt(c,TX.notYet,200,668,24,'#fff',{sw:.24});
+    else if(!everMoved&&playT<3)txt(c,TX.hold,200,668,24,'#fff',{sw:.24,maxW:380});
+    else if(rounds<=2&&ni===0&&playT<3)txt(c,TX.tip,200,668,23,GOLD,{sw:.26,maxW:384});
   }
   if(res&&res.shown) {
     // The score plate.
@@ -833,7 +910,7 @@ function drawScene(c,t) {
       rr(c,-186,-54,372,108,16);c.fillStyle=CREAM;c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
       txt(c,e.title,0,-28,27,e.good?GREEN:RED,{stroke:null,maxW:340});
       drawStats(c,0,8,1);
-      plain(c,isBest?'自己ベスト！':best!==null?`ベスト ${fmt(best)}m`:'一歩でも進むと記録が残る',0,39,13,isBest?RED:GREY,{maxW:350});
+      plain(c,isBest?TX.newBest:best!==null?TX.best(fmt(best)):TX.noBest,0,39,13,isBest?RED:GREY,{maxW:350});
       c.restore();
     }
   }
@@ -844,7 +921,7 @@ function drawStats(c,x,y,k) {
   const e=ENDINGS[res.end];
   txt(c,res.m,x-172*k,y,27*k,e.good?GREEN:RED,{stroke:null,align:'left'});
   plain(c,'m',x-172*k+wOf(res.m,DISPLAY,27*k)+3*k,y+3*k,16*k,INK,{align:'left'});
-  plain(c,res.how==='goal'?`朝まで残り${res.left.toFixed(1)}秒`:e.note,x+172*k,y+2*k,14*k,INK,{align:'right',maxW:230*k});
+  plain(c,res.how==='goal'?TX.left(res.left.toFixed(1)):e.note,x+172*k,y+2*k,14*k,INK,{align:'right',maxW:230*k});
 }
 function frame2(now) {
   const t=now/1000, dt=Math.min(.05,frame2.last?t-frame2.last:0);frame2.last=t;
@@ -861,9 +938,10 @@ function frame2(now) {
 // 1200x675. 'result': the round as it ended, the verdict and the metres. 'card': the link preview of an ending
 // (cardEnd) or, with none, of the game. 'thumb': the game's thumbnail.
 async function drawShareImage(what,cardEnd) {
-  const all='ただいま、午前2時。飲み会帰り'+T_ASK+T_LEAD+'0123456789.mZ寝室玄関まで朝残り秒ベスト'+Object.values(ENDINGS).map(e=>e.title+e.note).join('');
+  const all=TX.title.join('')+TX.eyebrow+T_ASK+T_LEAD+'0123456789.mZ'+TX.bedroom+TX.entrance+TX.far+TX.newBest+TX.best('')+TX.left('')+Object.values(ENDINGS).map(e=>e.title+e.note).join('');
   await document.fonts?.load('60px "Dela Gothic One"',all);
-  await document.fonts?.load('800 30px "M PLUS Rounded 1c"',all+SAY.map(l=>l.text).join('')+'物音がしたら、すぐ指をはなせ。押しているあいだ忍び足で進む');
+  await document.fonts?.load('800 30px "M PLUS Rounded 1c"',all+SAY.map(l=>l.text).join('')+TX.rule1+TX.rule2+TX.shareFoot);
+  if(HL==='ko')await document.fonts?.load('60px KoDisplay',all);
   const c=document.createElement('canvas');c.width=1200;c.height=675;
   const x=c.getContext('2d'), result=what==='result', id=result?res.end:cardEnd, e=id?ENDINGS[id]:null;
   x.fillStyle='#39406f';x.fillRect(0,0,1200,675);
@@ -876,7 +954,8 @@ async function drawShareImage(what,cardEnd) {
   x.restore();
   rr(x,36,36,420,603,28);x.lineWidth=6;x.strokeStyle=INK;x.stroke();
   // Title, top right.
-  txt(x,'ただいま、',490,82,56,INK,{align:'left',stroke:'#fff',sw:.22});txt(x,'午前2時。',752,72,88,RED,{align:'left',sw:.12});
+  x.font=DISPLAY.replace('X','56px');const tx2=FOREIGN?490+x.measureText(SP(TX.title[0])).width+24:752;
+  txt(x,TX.title[0],490,82,56,INK,{align:'left',stroke:'#fff',sw:.22});txt(x,TX.title[1],tx2,72,88,RED,{align:'left',sw:.12,...(FOREIGN&&{maxW:1164-tx2})});
   // What the one in bed says: the box and its tail are one path. The tail points into the picture, at the bedroom
   // (at the corridor when the two of them meet there).
   const line=(e?LINE[id].text:'Zzz…').split('|');
@@ -892,12 +971,12 @@ async function drawShareImage(what,cardEnd) {
   if(result) {
     txt(x,e.title,827,358,70,e.good?GREEN:RED,{stroke:INK,sw:.1,maxW:620});
     drawStats(x,827,462,1.78);
-    txt(x,'寝室まで10m。物音がしたら、止まれ。',827,520,24,GREY,{font:ROUND,stroke:null});
+    txt(x,TX.shareFoot,827,520,24,GREY,{font:ROUND,stroke:null});
   } else {
     if(e)txt(x,e.title,827,366,70,e.good?GREEN:RED,{stroke:INK,sw:.1,maxW:620});
-    else txt(x,'寝室まで10m',827,356,56,RED,{stroke:INK,sw:.1,maxW:620});
-    txt(x,'押しているあいだ、忍び足で進む。',827,e?452:446,34,INK,{font:ROUND,stroke:null,maxW:620});
-    txt(x,'物音がしたら、すぐ指をはなせ。',827,e?504:498,34,INK,{font:ROUND,stroke:null,maxW:620});
+    else txt(x,TX.far,827,356,56,RED,{stroke:INK,sw:.1,maxW:620});
+    txt(x,TX.rule1,827,e?452:446,34,INK,{font:ROUND,stroke:null,maxW:620});
+    txt(x,TX.rule2,827,e?504:498,34,INK,{font:ROUND,stroke:null,maxW:620});
   }
   txt(x,what==='thumb'?T_LEAD:T_ASK,827,606,44,'#fff',{sw:.22,maxW:660});
   return new Promise(res2=>c.toBlob(res2,'image/png'));
@@ -909,7 +988,7 @@ async function prepareShare(g) {
     shareFile=new File([blob],'tadaima-gozen2ji.png',{type:'image/png'});
     // Phones that can share files: the picture is the main way to post, so its button leads.
     const sheet=canShareFile();
-    $('save').textContent=sheet?'画像でシェア':'画像を保存';
+    $('save').textContent=sheet?TX.shareSheet:TX.save;
     $('save').className=sheet?'':'alt';
     $('save').style.display=TOUCH?'inline-flex':'none';
     resize();
@@ -924,22 +1003,22 @@ function download() {
 function note(text) { const el=$('tip');el.textContent=text;el.style.display='block';resize(); }
 // On PC the picture goes to the clipboard first (⌘V / Ctrl+V into the post), falling back to a download;
 // X opens after the copy, while the page still has focus.
-if(!TOUCH)$('share').innerHTML='Xでポスト<small>画像もコピー</small>';
+if(!TOUCH)$('share').innerHTML=TX.post;
 $('share').addEventListener('click',async e=>{
   if(TOUCH||!shareFile)return;
   e.preventDefault();
   const href=$('share').href, paste=/Mac/.test(navigator.platform)?'⌘V':'Ctrl+V';
   try {
     await navigator.clipboard.write([new ClipboardItem({'image/png':shareFile})]);
-    note(`リンクにカードが付きます。自分の結果の画像も付けるなら ${paste}`);
-  } catch(err) { console.warn('clipboard',err);download();note('画像を保存しました。投稿に添付してください'); }
+    note(TX.pasteNote(paste));
+  } catch(err) { console.warn('clipboard',err);download();note(TX.savedNote); }
   window.open(href,'_blank','noopener');
 });
 $('save').addEventListener('click',e=>{
   e.currentTarget.blur();
   if(!shareFile)return;
   if(!canShareFile())return download();
-  navigator.share({files:[shareFile],text:shareText,url:URL_PUBLIC}).catch(err=>{
+  navigator.share({files:[shareFile],text:shareText,url:URL_PUBLIC+(FOREIGN?'?hl='+HL:'')}).catch(err=>{
     if(err.name!=='AbortError'){console.warn('share',err);download();}   // AbortError: the sheet was closed
   });
 });
