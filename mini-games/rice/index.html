@@ -1,0 +1,1119 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>お米を守れ！</title>
+<meta name="description" content="お父さんが持ち上げた5kgの米袋が、破れはじめた。破れたところをタップして、テープでふさぐゲーム。8秒で何g守れる？無料ミニゲーム。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="お米を守れ！">
+<meta property="og:description" content="5kgの米袋が破れはじめた。タップしてテープでふさげ。8秒で何g守れる？">
+<meta property="og:url" content="https://lys-games.github.io/mini-games/rice/">
+<meta property="og:image" content="https://lys-games.github.io/mini-games/rice/thumb.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lys-games.github.io/mini-games/rice/thumb.jpg">
+<meta name="theme-color" content="#6fb1c8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#33261f;--bg:#6fb1c8;--red:#e8483d;--blue:#2f6fb8;--gold:#ffc83a;--cream:#fffdf6;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--toolbar:calc(16vh + var(--safe-bottom))}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-weight:400}
+html{font-synthesis:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink)}
+body{font-family:"M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif;font-size:16px;font-weight:700;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+.ui-box{position:fixed;top:var(--safe-top);bottom:var(--toolbar);left:50%;width:min(420px,100%);transform:translateX(-50%);pointer-events:none}
+[hidden]{display:none!important}
+.t{font-family:"Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif;font-weight:400;line-height:1.2;letter-spacing:.02em}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;flex-direction:column;min-height:44px;text-decoration:none;font:inherit;font-size:20px;font-weight:800;color:#fff;background:var(--red);border:3px solid var(--ink);border-radius:16px;padding:10px 14px;box-shadow:0 4px 0 var(--ink);cursor:pointer;pointer-events:auto;touch-action:manipulation}
+button:active,.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:focus-visible,.btn:focus-visible,a:focus-visible{outline:4px solid var(--blue);outline-offset:4px}
+.alt{background:var(--ink);color:#fff}
+#title{position:absolute;left:0;right:0;top:8px;text-align:center;transform:rotate(-2deg)}
+#title .eyebrow{font-family:"M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif;font-size:15px;font-weight:800;display:inline-block;color:var(--ink);background:var(--gold);border:3px solid var(--ink);border-radius:99px;padding:1px 12px}
+#title h1{font-size:clamp(30px,5.2dvh,42px);margin:6px 0 0;line-height:1.08;color:var(--ink);-webkit-text-stroke:.16em #fff;paint-order:stroke fill}
+#title h1 span{font-size:1.5em;color:var(--red);-webkit-text-stroke:.06em var(--ink);paint-order:stroke fill;text-shadow:0 .07em 0 var(--ink)}
+#home{position:absolute;left:10px;right:10px;bottom:0;text-align:center}
+#home-instructions{background:var(--cream);border:3px solid var(--ink);border-radius:16px;padding:7px 10px;margin:0 4px 10px;box-shadow:0 4px 0 var(--ink)}
+#home .lead{font-size:19px;font-weight:800;line-height:1.35;margin:0}
+#home .sub{font-size:14px;font-weight:800;line-height:1.5;margin:3px 0 0}
+#go{font-size:23px;min-width:250px;min-height:52px;padding:6px 16px}
+.credit{font-size:12px;font-weight:700;line-height:1.5;text-align:center;margin:8px 0 0;pointer-events:auto}
+.credit a{color:inherit}
+.credit .steam{display:inline-block}
+.voice-credit{font-size:10px;line-height:1.5;text-align:center;margin-top:3px}
+#home .voice-credit{position:absolute;top:100%;left:0;right:0;margin-top:8px}
+#result{position:absolute;left:8px;right:8px;bottom:0;text-align:center;pointer-events:auto;background:var(--cream);border:3px solid var(--ink);border-radius:18px;padding:8px 8px 6px;box-shadow:0 4px 0 var(--ink)}
+.actions{display:flex;justify-content:center;gap:6px}
+.actions .btn,.actions button{font-size:15px;white-space:nowrap;flex:1;padding:5px 3px;min-height:48px;border-radius:12px}
+.actions small{font-size:11px;font-weight:700;line-height:1.3}
+#save{display:none}
+#tip{display:none;margin:6px 0 0;padding:6px;font-size:13px;font-weight:800;line-height:1.4;background:var(--ink);color:#fff;border-radius:10px}
+#result .credit{margin-top:6px;font-size:11px}
+/* Korean (?hl=ko): the web fonts have no Hangul, so Hangul falls back to a heavy local system face. */
+@font-face{font-family:"KoDisplay";src:local("AppleSDGothicNeo-Heavy"),local("Apple SD Gothic Neo Heavy"),local("AppleSDGothicNeo-ExtraBold"),local("AppleSDGothicNeo-Bold"),local("Malgun Gothic Bold"),local("MalgunGothicBold"),local("NotoSansKR-Black"),local("Noto Sans KR Black"),local("NotoSansCJKkr-Black"),local("Noto Sans CJK KR Black"),local("NotoSansKR-Bold"),local("NotoSansCJKkr-Bold");unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7FF}
+html:lang(ko) body,html:lang(ko) #title .eyebrow{font-family:"M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;word-break:keep-all}
+html:lang(ko) .t{font-family:"Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;word-spacing:.18em}
+/* English (?hl=en): Dela Gothic One's space is very narrow, and the outline closes it up. */
+html:lang(en) .t{word-spacing:.18em}
+html:lang(en) #title h1{font-size:min(8.2vw,33px);white-space:nowrap}
+html:lang(en) #home .lead{font-size:min(4.4vw,18px)}
+html:lang(en) .actions .btn,html:lang(en) .actions button{font-size:min(3.6vw,14px)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="5kgの米袋を頭の上に持ち上げたお父さん。袋が破れてお米がこぼれる。破れたところをタップするとテープでふさげる。"></canvas>
+<div id="ui" class="ui-box">
+  <header id="title" class="t"><span class="eyebrow">5kgの米袋が、破れた！</span><h1>お米を<span>守れ！</span></h1></header>
+  <section id="home"><div id="home-instructions"><p class="lead">8秒で、何g守れる？</p><p class="sub">破れたところをタップして、テープでふさぐ。<br>ほうっておくと、どんどん裂ける。<br>破れてないところをタップすると…？</p></div><button id="go">手伝う！</button><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=rice" target="_blank" rel="noopener">『Ink &amp; Sleeves』Steamウィッシュリスト登録受付中</a></div><div class="voice-credit">音声 VOICEVOX:雀松朱司</div></section>
+  <section id="result" aria-label="結果" hidden><div class="actions"><button id="again">もう一回</button><a id="share" class="btn alt" target="_blank" rel="noopener">Xでポスト</a><button id="save" class="alt">画像を保存</button></div><p id="tip" role="status"></p><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=rice" target="_blank" rel="noopener">『Ink &amp; Sleeves』Steamウィッシュリスト登録受付中</a></div><div class="voice-credit">音声 VOICEVOX:雀松朱司</div></section>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), cv=$('cv'), ctx=cv.getContext('2d');
+const query=new URLSearchParams(location.search), CARD_MODE=query.has('card');
+// ?seed=<n> (and every card picture) runs on a seeded Math.random, so a picture or a test round can be made again.
+if(CARD_MODE||query.has('seed')){let s=(parseInt(query.get('seed'))||7)>>>0;Math.random=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rand=(a,b)=>a+Math.random()*(b-a), lerp=(a,b,k)=>a+(b-a)*k;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const show=(id,on)=>{$(id).hidden=!on;};
+const TOUCH=matchMedia('(pointer: coarse)').matches;
+// The page in Korean and English (?hl=ko, ?hl=en, or the browser's language): the same game over the same Japanese voices.
+const HL=((L)=>{const q=query.get('hl');if(L.includes(q))return q;for(const n of [...(navigator.languages||[]),navigator.language||'']){const p=String(n).toLowerCase().split(/[-_]/)[0];if(L.includes(p))return p;}return 'ja';})(['ja','ko','en']);
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+// Every string of the page, by language. bowl: grams of rice for one bowl, as each country counts it (お茶碗1杯, 밥 한 공기).
+// pillSafe: the pill on the result picture of the bag that never tore. share: how the post tells an ending (r: the round's result); plain is every ending without a line of its own.
+const TEXTS={
+  ja:{
+    title:['お米を','守れ！'], hashtag:'#お米を守れ', ask:'あなたは何g守れる？', lead:'8秒で、何g守れる？', pill:'5kgの米袋が、破れた！', pillSafe:'5kgの米袋が、破れなかった！', how:'破れたところをタップ！', how2:'テープでふさげ！',
+    bag:'米', bowl:65, spilt:n=>n?`お茶碗${n}杯分こぼした`:'ほんの少しこぼした',
+    rip:'ビリッ', seal:'ペタッ', miss:'スカッ', poke:'プスッ', burst:'バリッ',
+    left:'のこり', kept:'守った', allLost:'5kg、ぜんぶこぼれた', noneLost:'5,000g、1粒もこぼれなかった', stats:(p,sp)=>`${p}点・${sp}`,
+    newBest:'自己ベスト！', best:v=>`ベスト ${v}`, noBest:'1gでも守ると記録が残る',
+    rule1:'破れたところをタップして、テープでふさぐ。', rule2:'ほうっておくと、どんどん裂ける。',
+    shareSheet:'画像でシェア', save:'画像を保存', post:'Xでポスト<small>画像もコピー</small>',
+    pasteNote:k=>`リンクにカードが付きます。自分の結果の画像も付けるなら ${k}`, savedNote:'画像を保存しました。投稿に添付してください',
+    named:t=>`【${t}】`,
+    share:{
+      plain:(r,sp)=>`お父さんの5kgの米袋が破れた。${fmt(r.kept)}g守った（${r.points}点）。${sp}。`,
+      mapputatsu:()=>'お父さんの5kgの米袋が、まっぷたつに裂けた。1粒も守れなかった。「…今夜はパンだな」',
+      miteta:()=>'破れていく5kgの米袋を、ただ見ていた。「…見てただけ？」',
+      hannin:r=>`お父さんの米袋に、自分で${r.poked}個穴を開けた。守ったお米は${fmt(r.kept)}g。「君が開けたよね？」`,
+      muketsu:()=>'お父さんの米袋、8秒間どこも破れなかった。5,000g無傷。「いい袋だなあ」',
+    },
+  },
+  ko:{
+    title:['쌀을','지켜라!'], hashtag:'#쌀을지켜라', ask:'넌 몇 g이나 지킬 수 있어?', lead:'8초 동안 몇 g이나 지킬 수 있을까?', pill:'5kg 쌀포대가 찢어졌다!', pillSafe:'5kg 쌀포대가 안 찢어졌다!', how:'찢어진 곳을 탭!', how2:'테이프로 막아라!',
+    bag:'쌀', bowl:100, spilt:n=>n?`밥 ${n}공기만큼 쏟았다`:'아주 조금 쏟았다',
+    rip:'찌익!', seal:'착!', miss:'휙', poke:'푹!', burst:'쫘악!',
+    left:'남은 쌀', kept:'지킨 쌀', allLost:'5kg을 전부 쏟았다', noneLost:'5,000g, 한 톨도 안 쏟았다', stats:(p,sp)=>`${p}점 · ${sp}`,
+    newBest:'최고 기록 경신!', best:v=>`최고 기록 ${v}`, noBest:'1g이라도 지키면 기록이 남아요',
+    rule1:'찢어진 곳을 탭하면 테이프로 막는다.', rule2:'그냥 두면 점점 더 찢어진다.',
+    shareSheet:'이미지로 공유', save:'이미지 저장', post:'X에 올리기<small>이미지도 복사</small>',
+    pasteNote:k=>`링크에 카드가 표시돼요. 내 결과 이미지도 넣으려면 ${k}로 붙여 넣으세요`, savedNote:'이미지를 저장했어요. 게시물에 첨부해 주세요',
+    named:t=>` [${t}]`,
+    page:{
+      desc:'아빠가 번쩍 들어 올린 5kg 쌀포대가 찢어지기 시작했다. 찢어진 곳을 탭해서 테이프로 막는 게임. 8초 동안 몇 g이나 지킬 수 있을까? 무료 미니게임.',
+      aria:'5kg 쌀포대를 머리 위로 들어 올린 아빠. 포대가 찢어져 쌀이 쏟아진다. 찢어진 곳을 탭하면 테이프로 막을 수 있다.',
+      sub:'찢어진 곳을 탭하면 테이프로 막는다.<br>그냥 두면 점점 더 찢어진다.<br>멀쩡한 곳을 탭하면…?', go:'도와줄게!',
+      result:'결과', again:'한 번 더', share:'X에 올리기', made:'제작', voices:'음성', steam:'『Ink &amp; Sleeves』 Steam에서 찜하기', steamLang:'koreana',
+    },
+    say:{
+      intro:'쌀 사 왔다!', huh:'…어?', go:'부탁한다!', spill0:'앗, 쌀이!', spill1:'샌다, 샌다!', rip0:'찢어진다, 찢어져!', rip1:'더 벌어진다!',
+      loss0:'아이고, 아까워!', loss1:'비싼 쌀인데!', nice0:'좋아!', nice1:'그렇지!', poke0:'구멍 내지 마!', poke1:'뭐 하는 거야!?',
+      wait:'보고만 있지 말고!', calm:'…안 찢어지네', muketsu:'포대 참 튼튼하네', bannin:'오늘 저녁은|갓 지은 밥이다!', anshin:'휴, 살았다…',
+      sokosoko:'뭐, 먹을 만큼은|남았네…', sukasuka:'많이 가벼워졌네…', mapputatsu:'…오늘 저녁은|빵이다', miteta:'…보고만 있었어?', hannin:'네가 뚫었지?',
+    },
+    ends:{bannin:'쌀 지킴이',anshin:'한시름 놨다',sokosoko:'그럭저럭',sukasuka:'홀쭉한 쌀포대',mapputatsu:'두 동강',miteta:'구경꾼',hannin:'구멍 낸 범인',muketsu:'기적의 쌀포대'},
+    share:{
+      plain:(r,sp)=>`아빠가 들고 있던 5kg 쌀포대가 찢어졌다. ${r.kept?fmt(r.kept)+'g':'1g도 못'} 지켰다(${r.points}점). ${sp}.`,
+      mapputatsu:()=>'아빠가 들고 있던 5kg 쌀포대가 두 동강 났다. 쌀을 한 톨도 못 지켰다. “…오늘 저녁은 빵이다”',
+      miteta:()=>'5kg 쌀포대가 찢어지는 걸 끝까지 구경만 했다. “…보고만 있었어?”',
+      hannin:r=>`아빠 쌀포대에 내 손으로 구멍을 ${r.poked}개 뚫었다. 지킨 쌀은 ${fmt(r.kept)}g. “네가 뚫었지?”`,
+      muketsu:()=>'8초 동안 아빠 쌀포대가 한 군데도 안 찢어졌다. 5,000g 그대로. “포대 참 튼튼하네”',
+    },
+  },
+  en:{
+    title:['Save','the Rice!'], hashtag:'#SaveTheRice', ask:'How many grams can you save?', lead:'How much can you save in 8 seconds?', pill:'The 5 kg rice bag ripped!', pillSafe:"The 5 kg rice bag didn't rip!", how:'Tap the tears!', how2:'Tape them shut!',
+    bag:'米', bowl:65, spilt:n=>n?`${n} ${n===1?'bowl':'bowls'} spilled`:'barely any spilled',
+    rip:'Rip!', seal:'Slap!', miss:'Miss', poke:'Poke!', burst:'RIIIP!',
+    left:'Left', kept:'Saved', allLost:'All 5 kg on the floor', noneLost:'5,000 g, not a grain spilled', stats:(p,sp)=>`Score ${p} · ${sp}`,
+    newBest:'New best!', best:v=>`Best: ${v}`, noBest:'Save at least 1 g to set a record',
+    rule1:'Tap a tear to tape it shut.', rule2:'Leave it and it keeps ripping.',
+    shareSheet:'Share picture', save:'Save picture', post:'Post on X<small>also copies the picture</small>',
+    pasteNote:k=>`The link adds a preview card. Want your result picture in the post too? Paste it with ${k}`, savedNote:'Picture saved. Add it to your post.',
+    named:t=>` [${t}]`,
+    page:{
+      desc:"Dad's 5 kg bag of rice is tearing. Tap the tears to tape them shut. How many grams can you save in 8 seconds? A free mini game.",
+      aria:'Dad holds a 5 kg bag of rice over his head. It is tearing and rice is pouring out. Tap a tear to tape it shut.',
+      sub:"Tap a tear to tape it shut.<br>Leave it and it keeps ripping.<br>Tap where it isn't torn and...?", go:"I'll help!",
+      result:'Result', again:'Play again', share:'Post on X', made:'Made by', voices:'Voice', steam:'Wishlist Ink &amp; Sleeves on Steam', steamLang:'english',
+    },
+    say:{
+      intro:'I got the rice!', huh:'...Huh?', go:"I'm counting|on you!", spill0:'Ah, the rice!', spill1:"It's coming out!", rip0:"It's ripping!", rip1:"It's getting bigger!",
+      loss0:'What a waste!', loss1:"That wasn't cheap!", nice0:'Nice!', nice1:'Keep it up!', poke0:'No more holes!', poke1:'What are you doing!?',
+      wait:"Don't just watch!", calm:"...It's not ripping", muketsu:"Now that's|a good bag", bannin:'Fresh rice|tonight!', anshin:'Phew,|that was close...',
+      sokosoko:"Well, there's|enough to eat...", sukasuka:"That's a lot|lighter...", mapputatsu:"...Guess it's|bread tonight", miteta:'...You just|watched?', hannin:'You made those|holes, right?',
+    },
+    ends:{bannin:'Rice Guardian',anshin:'Phew',sokosoko:'Not Bad',sukasuka:'Mostly Bag',mapputatsu:'Split in Two',miteta:'Just Watched',hannin:'Hole Puncher',muketsu:'Miracle Bag'},
+    share:{
+      plain:r=>`Dad's 5 kg bag of rice ripped open. I saved ${fmt(r.kept)} g and spilled ${r.bowls?r.bowls+(r.bowls===1?' bowl':' bowls'):'almost none'}.`,
+      mapputatsu:()=>`Dad's 5 kg bag of rice split in two. I didn't save a single grain. "...Guess it's bread tonight"`,
+      miteta:()=>`I watched Dad's 5 kg bag of rice rip open and did nothing. "...You just watched?"`,
+      hannin:r=>`I poked ${r.poked} holes in Dad's bag of rice. ${fmt(r.kept)} g left. "You made those holes, right?"`,
+      muketsu:()=>`Dad's bag of rice didn't tear once in 8 seconds. All 5,000 g safe. "Now that's a good bag"`,
+    },
+  },
+};
+const TX=TEXTS[HL], FOREIGN=HL!=='ja';
+const URL_PUBLIC='https://lys-games.github.io/mini-games/rice/', URL_CARD=URL_PUBLIC+'card/'+(FOREIGN?HL+'/':'');
+const HASHTAG=TX.hashtag;
+const DISPLAY=FOREIGN?'X "Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'X "Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+const ROUND=FOREIGN?'800 X "M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'800 X "M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+// Dela Gothic One's space is very narrow: Korean and English use a wider one with it.
+const SP=str=>FOREIGN?String(str).replace(/ /g,'\u2002'):String(str);
+const T_ASK=TX.ask, T_LEAD=TX.lead, T_PILL=TX.pill, T_HOW=TX.how, T_HOW2=TX.how2;
+if(FOREIGN) {
+  const p=TX.page;
+  document.documentElement.lang=HL;document.title=TX.title.join(' ');
+  document.querySelector('meta[name=description]').content=p.desc;cv.setAttribute('aria-label',p.aria);
+  $('title').querySelector('.eyebrow').textContent=TX.pill;$('title').querySelector('h1').innerHTML=`${TX.title[0]} <span>${TX.title[1]}</span>`;
+  $('home').querySelector('.lead').textContent=TX.lead;$('home').querySelector('.sub').innerHTML=p.sub;$('go').textContent=p.go;
+  $('result').setAttribute('aria-label',p.result);$('again').textContent=p.again;$('share').textContent=p.share;$('save').textContent=TX.save;
+  for(const el of document.querySelectorAll('.credit'))el.innerHTML=`${p.made} <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?l=${p.steamLang}&amp;utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=rice_${HL}" target="_blank" rel="noopener">${p.steam}</a>`;
+  for(const el of document.querySelectorAll('.voice-credit'))el.innerHTML=el.innerHTML.replace('音声',p.voices);
+}
+const INK='#33261f', RED='#e8483d', GOLD='#ffc83a', CREAM='#fffdf6', GREY='#7d7168', SKIN='#f4c9a0', GREEN='#2f9e56', WALL='#6fb1c8', KRAFT='#f0d9a2', TAPE_C='#43b866', RICE='#fffdf4', SHIRT='#f08a3c', HAIR='#3a2a22';
+
+/* ---------- tuning ---------- */
+const PLAY_S=8;              // the round, in seconds
+const BAG_G=5000;            // the bag: 5 kg
+const BOWL_G=TX.bowl;        // rice for one bowl
+const HOLE0=14;              // a new hole's length, in stage units
+const GROW0=20, GROW_ACC=.12;// how fast an open tear rips longer (units/s), and how much faster per second of play
+const LEAK=1.3, GUSH=140;    // grams a second per unit of open tear; a tear GUSH long pours twice that per unit
+const BURST=150;             // a tear open this long splits the bag in two
+const GAP0=1.0, GAP_DEC=.075, GAP_MIN=.34;   // seconds between new holes: the first gap, how much shorter each time, the floor
+const TWIN=.3;               // from the fifth hole on: the chance that a second one opens with it
+const HIT=34;                // a tap this close to a tear tapes it
+const GRACE=50;              // a miss this close to an open tear pokes no hole
+const TAPE=30, DRAG=18;      // half the length a tap covers; half the width of a finger dragged along a tear
+const POKE_N=4;              // holes poked by the player for the 穴あけ犯 ending
+const KEEP_TOP=4800, KEEP_OK=4200, KEEP_SOME=3000;   // grams kept for 米の番人 / ひと安心 / そこそこ
+const JACKPOT=1/16;          // a bag that never tears
+// The inside of the bag, where tears can run; a hole opens (or is poked) inside SPAWN / the bag's outline.
+const IN={x0:92,y0:122,x1:308,y1:306}, SPAWN={x0:112,y0:142,x1:288,y1:286}, BAG={x0:78,y0:102,x1:322,y1:318};
+
+// Every spoken line: お父さん (VOICEVOX:雀松朱司), in his bubble. '|' is a line break. Kept as JSON so
+// tools/voices.py reads it. Families (spill, rip, loss, nice, poke) are said once a round, one of them at random.
+const SAY = [
+  {"id":"intro","text":"米、買えたぞー！","m":"glad"},
+  {"id":"huh","text":"…ん？","m":"low"},
+  {"id":"go","text":"頼むぞ！","m":"calm"},
+  {"id":"spill0","text":"あっ、米が！","m":"panic"},
+  {"id":"spill1","text":"出てる出てる！","m":"panic"},
+  {"id":"rip0","text":"裂ける裂ける！","m":"panic"},
+  {"id":"rip1","text":"広がってる！","m":"panic"},
+  {"id":"loss0","text":"もったいない！","m":"cry"},
+  {"id":"loss1","text":"高かったのに！","m":"cry"},
+  {"id":"nice0","text":"いいぞ！","m":"glad"},
+  {"id":"nice1","text":"その調子！","m":"glad"},
+  {"id":"poke0","text":"増やすな！","m":"angry"},
+  {"id":"poke1","text":"何してんの！？","m":"angry"},
+  {"id":"wait","text":"見てないで！","m":"panic"},
+  {"id":"calm","text":"…破れないな","m":"low"},
+  {"id":"muketsu","text":"いい袋だなあ","m":"calm"},
+  {"id":"bannin","text":"今夜は|炊きたてだ！","m":"glad"},
+  {"id":"anshin","text":"ふう、|助かった…","m":"calm"},
+  {"id":"sokosoko","text":"まあ、食べる分は|あるか…","m":"low"},
+  {"id":"sukasuka","text":"だいぶ|軽くなったな…","m":"low"},
+  {"id":"mapputatsu","text":"…今夜は|パンだな","m":"low"},
+  {"id":"miteta","text":"…見てた|だけ？","m":"low"},
+  {"id":"hannin","text":"君が|開けたよね？","m":"low"}
+];
+if(FOREIGN)for(const l of SAY)l.text=TX.say[l.id];
+const LINE=Object.fromEntries(SAY.map(l=>[l.id,l]));
+// The endings. Card pages (card/e<k>.html) follow this order.
+const ENDINGS={
+  bannin:{title:'米の番人',good:true,mood:'glad'},
+  anshin:{title:'ひと安心',good:true,mood:'relief'},
+  sokosoko:{title:'そこそこ',mood:'worry'},
+  sukasuka:{title:'スカスカ',mood:'sad'},
+  mapputatsu:{title:'まっぷたつ',mood:'bored'},
+  miteta:{title:'見てただけ',mood:'jito'},
+  hannin:{title:'穴あけ犯',mood:'jito'},
+  muketsu:{title:'奇跡の無傷',good:true,mood:'glad'},
+};
+if(FOREIGN)for(const [id,e] of Object.entries(ENDINGS))e.title=TX.ends[id];
+const CARD_ID=id=>'e'+(Object.keys(ENDINGS).indexOf(id)+1);
+
+/* ---------- layout ---------- */
+// Stage units: 400 wide, 680 tall. Each screen fits a band of the stage between the UI blocks.
+const PLATE=[556,680];   // the score plate alone, for a screen too short for the whole result (a small phone on its side)
+const VIEW={home:[84,524],play:[0,680],result:[86,680]};
+let scale=1, ox=0, oy=0, dpr=1;
+let state='home';
+const layoutGroup=()=>state==='home'?'home':state==='done'?'result':'play';
+function resize() {
+  const box=$('ui').getBoundingClientRect(), g=layoutGroup();
+  let top=box.top+4, bottom=box.bottom;
+  if(g==='home'){top=$('title').getBoundingClientRect().bottom+6;bottom=$('home').getBoundingClientRect().top-6;}
+  if(g==='result')bottom=$('result').getBoundingClientRect().top-8;
+  let [y0,y1]=VIEW[g];
+  if(g==='result'&&(bottom-top)/(y1-y0)<.2)[y0,y1]=PLATE;
+  scale=Math.max(.2,Math.min((Math.min(innerWidth,520)-8)/400,(bottom-top)/(y1-y0)));
+  const extra=Math.max(0,(bottom-top)-(y1-y0)*scale);
+  ox=(innerWidth-400*scale)/2;oy=top-y0*scale+(g==='play'?extra/2:extra);   // home and result sit on the panel below them
+  dpr=Math.min(devicePixelRatio||1,3);
+  const w=Math.round(innerWidth*dpr), h=Math.round(innerHeight*dpr);
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
+}
+addEventListener('resize',resize);
+if(window.ResizeObserver)new ResizeObserver(resize).observe($('ui'));
+document.fonts?.ready.then(resize);
+function setState(s) { state=s;show('title',s==='home');show('home',s==='home');show('result',s==='done');resize(); }
+
+/* ---------- audio ---------- */
+// Optional files: a missing or undecodable recording is skipped silently, and its text still shows.
+const AUDIO_NAMES=['k_confirmation_001',...SAY.map(l=>'v_'+l.id)];
+const BUILD=1;
+const rawAudio={}, buffers={}, decoded={};
+for(const name of AUDIO_NAMES) rawAudio[name]=fetch('sfx/'+name+'.mp3?v='+BUILD).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+let ac=null, master=null, noise=null, silent=false;   // silent: a round replayed without sound or pictures (tests, cards)
+function initAudio() {
+  try {
+    if(ac){ac.resume().catch(()=>{});return;}
+    const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+    ac=new Ctx();master=ac.createGain();master.gain.value=query.has('mute')?0:.8;master.connect(ac.destination);   // ?mute=1: silent, for tests
+    for(const name of AUDIO_NAMES) decoded[name]=rawAudio[name].then(async b=>{if(b)try{buffers[name]=await ac.decodeAudioData(b);}catch(_){}});
+    const len=ac.sampleRate, d=(noise=ac.createBuffer(1,len,ac.sampleRate)).getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+    ac.resume().catch(()=>{});
+  } catch(_) {}
+}
+function play(name,volume=1,rate=1,delay=0) {
+  if(silent||!ac||!buffers[name])return null;
+  const source=ac.createBufferSource(), gain=ac.createGain();source.buffer=buffers[name];source.playbackRate.value=rate;gain.gain.value=volume;
+  source.connect(gain);gain.connect(master);source.start(ac.currentTime+delay);return source;
+}
+function tone(type,f0,f1,s,vol=.2,delay=0) {
+  if(silent||!ac)return;
+  try {
+    const t=ac.currentTime+delay, o=ac.createOscillator(), g=ac.createGain();
+    o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+s);
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+s);
+    o.connect(g);g.connect(master);o.start(t);o.stop(t+s+.02);
+  } catch(_) {}
+}
+function hiss(kind,f,s,vol,delay=0) {
+  if(silent||!ac||!noise)return;
+  try {
+    const t=ac.currentTime+delay, n=ac.createBufferSource(), fl=ac.createBiquadFilter(), g=ac.createGain();
+    n.buffer=noise;fl.type=kind;fl.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+s);
+    n.connect(fl);fl.connect(g);g.connect(master);n.start(t,Math.random()*.5);n.stop(t+s+.02);
+  } catch(_) {}
+}
+const sBeep=(hi)=>tone('square',hi?1320:880,hi?1320:880,hi?.25:.1,.07);
+const sSad=()=>{tone('sawtooth',233,220,.22,.1);tone('sawtooth',175,150,.4,.1,.2);};
+const sRip=()=>{hiss('highpass',2200,.16,.4);tone('sawtooth',420,150,.12,.08);};
+const sTape=()=>{hiss('bandpass',1500,.07,.5);tone('square',190,120,.06,.12);};
+const sSeal=()=>{sTape();tone('sine',700,1050,.09,.14,.03);};
+const sMiss=()=>hiss('highpass',4000,.06,.12);
+const sPoke=()=>{tone('sine',520,170,.1,.25);hiss('highpass',3000,.05,.2);};
+const sBurst=()=>{hiss('lowpass',700,.7,.7);hiss('highpass',2500,.5,.4);tone('sawtooth',170,40,.5,.2);};
+const sWhistle=()=>{tone('square',1568,1568,.12,.06);tone('square',1568,1568,.3,.06,.16);};
+// The rice: a looping hiss whose loudness follows what is pouring out.
+let pourNode=null;
+function pourSound(rate) {
+  if(silent||!ac||!noise)return;
+  try {
+    if(!pourNode){
+      const n=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain();
+      n.buffer=noise;n.loop=true;f.type='highpass';f.frequency.value=3200;g.gain.value=0;n.connect(f);f.connect(g);g.connect(master);n.start();pourNode={n,f,g};
+    }
+    pourNode.g.gain.setTargetAtTime(rate>0?Math.min(.3,.04+rate/2500):0,ac.currentTime,.04);
+  } catch(_) {}
+}
+
+/* ---------- away.js: slow phones and leaving the page, the same in every game (source: away/ in the repo, pasted in) ---------- */
+// steps(now): the seconds since the last frame, in pieces of 1/20 s at most, so a slow phone plays the same round as a
+// fast one. A frame more than a quarter of a second late is a pause, not play.
+let frameLast=0;
+function steps(now) {
+  const dt=frameLast?Math.max(0,Math.min(.25,(now-frameLast)/1000)):0, n=Math.ceil(dt/.05-1e-6)||1;frameLast=now;
+  return Array(n).fill(dt/n);
+}
+// away(release): on leaving the page the finger lets go (release) and the sound stops; no frame runs, so the round
+// waits. On coming back both go on from there. A phone that refuses the sound then gets it at the next touch.
+function away(release) {
+  const wake=()=>{if(ac&&!document.hidden)ac.resume().catch(()=>{});};
+  document.addEventListener('visibilitychange',()=>{
+    frameLast=0;
+    if(document.hidden){release();ac?.suspend().catch(()=>{});}else wake();
+  });
+  for(const type of ['pointerdown','touchend','keydown'])addEventListener(type,()=>{if(ac&&ac.state!=='running')wake();},true);
+}
+/* ---------- end of away.js ---------- */
+
+/* ---------- voice ---------- */
+// One voice at a time: a line never cuts another, and during play no line starts that would run past the end.
+let T=0, voiceUntil=0, speaker=null, bub=null, voiceQueue=[], generation=0, pops=[];
+const lastSaid={};
+const estimate=text=>clamp(.35+.12*text.replace('|','').length,.7,3);
+const durOf=id=>buffers['v_'+id]?.duration??estimate(LINE[id].text);
+function speak(id,o={}) {
+  const l=LINE[id], s=durOf(id);
+  speaker=play('v_'+id,1);
+  bub={text:l.text,until:o.hold?Infinity:T+Math.max(1,s+.35),t0:T};
+  voiceUntil=T+s+.08;
+  window.__said?.(id,s);
+  return s;
+}
+function say(id,o={}) {
+  if(silent)return false;
+  if(state==='play'&&playT+durOf(id)>PLAY_S)return false;
+  if(T<voiceUntil){if(o.queue)voiceQueue.push({id,o,g:generation,exp:T+(o.ttl??2.5)});return false;}
+  speak(id,o);return true;
+}
+function pumpVoice() {
+  while(voiceQueue.length&&T>=voiceUntil){const q=voiceQueue.shift();if(q.g===generation&&q.exp>=T&&!(state==='play'&&playT+durOf(q.id)>PLAY_S))speak(q.id,q.o);}
+  if(bub&&T>=bub.until)bub=null;
+}
+function stopVoices() { try{speaker?.stop();}catch(_){} speaker=null;voiceUntil=0;voiceQueue=[];bub=null; }
+// A random line of a family, never the one said last.
+function pickId(prefix) {
+  const ids=SAY.filter(l=>l.id.startsWith(prefix)&&/\d$/.test(l.id)).map(l=>l.id), options=ids.length>1?ids.filter(id=>id!==lastSaid[prefix]):ids;
+  return lastSaid[prefix]=options[Math.floor(Math.random()*options.length)];
+}
+const pop=(text,x,y,col)=>{if(!silent)pops.push({text,x,y,t0:T,s:.6,col});};
+
+/* ---------- round ---------- */
+let hasStarted=false, timers=[];
+let playT=0, countN=0, left=BAG_G, shownLeft=BAG_G, tears=[], spawns=[], grains=[], tearId=0, jackpot=false;
+let touched=false, poked=0, seals=0, burstAt=null, burstT=null, mood='glad', moodUntil=0, said={}, pileK=0, leakNow=0, liveBot=null;
+let res=null;             // {end,kept,lost,bowls,points,poked,shown}
+let best=null, isBest=false, shareFile=null, shareText='', picture=null;   // picture: the promise of shareFile
+try{const b=parseFloat(localStorage.getItem('rice.best'));if(isFinite(b))best=b;}catch(_){}
+const later=(s,fn)=>{const g=generation;timers.push({at:T+s,fn:()=>{if(g===generation)fn();}});};
+function reset() {
+  playT=0;left=BAG_G;shownLeft=BAG_G;tears=[];spawns=[];grains=[];touched=false;poked=0;seals=0;burstAt=null;burstT=null;said={};pops=[];res=null;isBest=false;shareFile=null;mood='glad';moodUntil=0;pileK=0;leakNow=0;stroke=null;
+}
+// When the holes open: sooner and sooner, and from the fifth on sometimes two together.
+function planSpawns() {
+  spawns=[];if(jackpot)return;
+  let t=.35;
+  for(let i=0;t<PLAY_S-.55;i++){
+    spawns.push({at:t,len:HOLE0+i});
+    if(i>=4&&Math.random()<TWIN)spawns.push({at:t+.14,len:HOLE0});
+    t+=Math.max(GAP_MIN,GAP0-GAP_DEC*i)*rand(.85,1.15);
+  }
+}
+// A tear is a straight line through (x,y): it runs a units one way and b the other, no further than the bag's
+// inside (maxA, maxB). cov lists the taped stretches [u,v] along it; a taped tip (capA, capB) stops ripping.
+function addTear(x,y,ang,len,mine) {
+  const c=Math.cos(ang), s=Math.sin(ang);
+  const reach=(dx,dy)=>{let m=1e9;if(dx>1e-6)m=Math.min(m,(IN.x1-x)/dx);if(dx<-1e-6)m=Math.min(m,(IN.x0-x)/dx);if(dy>1e-6)m=Math.min(m,(IN.y1-y)/dy);if(dy<-1e-6)m=Math.min(m,(IN.y0-y)/dy);return Math.max(5,m);};
+  const t={id:++tearId,x,y,c,s,a:len/2,b:len/2,maxA:reach(-c,-s),maxB:reach(c,s),cov:[],capA:false,capB:false,tapes:[],born:playT,mine,sealed:false,emit:0,z:Math.random()*100};
+  t.a=Math.min(t.a,t.maxA);t.b=Math.min(t.b,t.maxB);
+  tears.push(t);return t;
+}
+// The room a tear through (x,y) at that angle has to run, tip to tip.
+function span(x,y,ang) {
+  const c=Math.cos(ang), s=Math.sin(ang), reach=(dx,dy)=>Math.min(dx>1e-6?(IN.x1-x)/dx:dx<-1e-6?(IN.x0-x)/dx:1e9,dy>1e-6?(IN.y1-y)/dy:dy<-1e-6?(IN.y0-y)/dy:1e9);
+  return reach(c,s)+reach(-c,-s);
+}
+// An angle that leaves a tear at (x,y) room to split the bag.
+function roomy(x,y) { let a=rand(0,Math.PI);for(let k=0;k<12&&span(x,y,a)<BURST+16;k++)a=rand(0,Math.PI);return a; }
+function spawnTear(len) {
+  for(let k=0;k<40;k++){
+    const x=rand(SPAWN.x0,SPAWN.x1), y=rand(SPAWN.y0,SPAWN.y1), far=k<26?80:54;
+    if(tears.every(t=>Math.hypot(t.x-x,t.y-y)>=far))return addTear(x,y,roomy(x,y),len,false);
+  }
+  const x=rand(SPAWN.x0,SPAWN.x1), y=rand(SPAWN.y0,SPAWN.y1);return addTear(x,y,roomy(x,y),len,false);
+}
+const openLen=t=>{if(t.sealed)return 0;let o=t.a+t.b;for(const [u,v] of t.cov)o-=Math.max(0,Math.min(v,t.b)-Math.max(u,-t.a));return Math.max(0,o);};
+// The open stretches of a tear, longest first.
+function gaps(t) {
+  const out=[];let u=-t.a;
+  for(const [p,q] of t.cov){if(p>u)out.push([u,p]);u=Math.max(u,q);}
+  if(t.b>u)out.push([u,t.b]);
+  return out.sort((m,n)=>(n[1]-n[0])-(m[1]-m[0]));
+}
+const at=(t,u)=>({x:t.x+t.c*u,y:t.y+t.s*u});
+// Where a careful player would tap next: the middle of the longest open stretch of the oldest open tear.
+function aimOf(t) { const g=gaps(t)[0];return g?at(t,(g[0]+g[1])/2):null; }
+// Tape over [u,v] of a tear. A piece of tape passed in is stretched (a finger dragged along); otherwise a new one.
+function cover(t,u,v,piece) {
+  if(u<=-t.a+6){u=-t.a;t.capA=true;}
+  if(v>=t.b-6){v=t.b;t.capB=true;}
+  u=Math.max(u,-t.a);v=Math.min(v,t.b);
+  if(v<=u)return piece;
+  t.cov.push([u,v]);t.cov.sort((m,n)=>m[0]-n[0]);
+  const m=[];for(const iv of t.cov){const l=m[m.length-1];if(l&&iv[0]<=l[1]+4)l[1]=Math.max(l[1],iv[1]);else m.push(iv.slice());}
+  t.cov=m;
+  if(piece){piece.u=Math.min(piece.u,u);piece.v=Math.max(piece.v,v);}
+  else{piece={u,v,t0:T,j:rand(-.07,.07),w:rand(24,28)};t.tapes.push(piece);sTape();}
+  if(openLen(t)<2&&!t.sealed){
+    t.sealed=true;t.capA=t.capB=true;seals++;sSeal();
+    const p=at(t,(piece.u+piece.v)/2);pop(TX.seal,p.x,p.y-22,GREEN);
+    if(!tears.some(q=>!q.sealed)){mood='relief';moodUntil=T+.7;}
+  }
+  return piece;
+}
+function nearest(x,y,sealed) {
+  let bt=null, bd=1e9;
+  for(const t of tears){
+    if(!!t.sealed!==!!sealed)continue;
+    const u=clamp((x-t.x)*t.c+(y-t.y)*t.s,-t.a-8,t.b+8), d=Math.hypot(x-(t.x+t.c*u),y-(t.y+t.s*u));
+    if(d<bd){bd=d;bt=t;}
+  }
+  return {t:bt,d:bd};
+}
+const proj=(t,x,y)=>clamp((x-t.x)*t.c+(y-t.y)*t.s,-t.a,t.b);
+const inBag=(x,y)=>x>=BAG.x0&&x<=BAG.x1&&y>=BAG.y0&&y<=BAG.y1;
+// A finger lands at (x,y), in stage units. On a tear: tape. Near one, or on tape: nothing. Elsewhere on the bag:
+// it pokes a new hole. Returns the stroke that a drag carries on.
+function tapStage(x,y) {
+  touched=true;
+  const {t,d}=nearest(x,y,false);
+  if(t&&d<=HIT){const u=proj(t,x,y);return {tear:t,piece:cover(t,u-TAPE,u+TAPE,null),u};}
+  if((t&&d<=GRACE)||nearest(x,y,true).d<=30||!inBag(x,y)||tears.length>=30){if(inBag(x,y)){sMiss();pop(TX.miss,x,y-18,GREY);}return {};}
+  // A new hole, poked by the player.
+  poked++;x=clamp(x,IN.x0+8,IN.x1-8);y=clamp(y,IN.y0+8,IN.y1-8);addTear(x,y,roomy(x,y),HOLE0+4,true);
+  sPoke();pop(TX.poke,x,y-18,RED);mood='jito';moodUntil=T+.9;
+  if(poked===1||poked===3)say(pickId('poke'),{queue:true,ttl:1.2});
+  return {dead:true};
+}
+// A finger that is down and moves (or rests): it tapes the first tear it meets, and only that one.
+function dragStage(st,x,y) {
+  if(!st||st.dead)return;
+  if(!st.tear){
+    const {t,d}=nearest(x,y,false);
+    if(t&&d<=HIT){touched=true;const u=proj(t,x,y);st.tear=t;st.piece=cover(t,u-TAPE,u+TAPE,null);st.u=u;}
+    return;
+  }
+  const t=st.tear;if(t.sealed)return;
+  const u=proj(t,x,y), p=at(t,u);
+  if(Math.hypot(x-p.x,y-p.y)>44)return;
+  const from=Math.abs(u-st.u)<90?Math.min(u,st.u):u, to=Math.abs(u-st.u)<90?Math.max(u,st.u):u;
+  st.piece=cover(t,from-DRAG,to+DRAG,st.piece);st.u=u;
+}
+// One line of a family, once a round.
+const once=(key,id,o)=>{if(said[key]||silent)return;id=id||pickId(key);if(playT+durOf(id)>PLAY_S)return;if(say(id,o)||o?.queue)said[key]=true;};
+// One step of the round: new holes, ripping, leaking. Returns true when the bag splits.
+function stepPlay(dt) {
+  while(spawns.length&&playT>=spawns[0].at){const s=spawns.shift(), t=spawnTear(s.len);sRip();pop(TX.rip,t.x,t.y-20,RED);}
+  const grow=GROW0*(1+GROW_ACC*playT)*dt/2;
+  let total=0, widest=0, split=false;
+  for(const t of tears){
+    if(t.sealed)continue;
+    if(!t.capA)t.a=Math.min(t.maxA,t.a+grow);
+    if(!t.capB)t.b=Math.min(t.maxB,t.b+grow);
+    const o=openLen(t), r=LEAK*o*(1+o/GUSH);
+    total+=r;widest=Math.max(widest,o);
+    if(o>=Math.min(BURST,Math.max(90,(t.maxA+t.maxB)*.92)))split=true;   // a tear that has nowhere left to run splits it too
+    if(!silent){t.emit+=r*dt*.3;while(t.emit>=1){t.emit--;grain(t);}}
+  }
+  leakNow=total;
+  left=Math.max(0,left-total*dt);
+  pourSound(total);
+  // What he makes of it.
+  if(!silent){
+    const lost=BAG_G-left;
+    if(T>=moodUntil)mood=widest>80||lost>1500?'panic':total>0?'shock':jackpot&&playT>1.5?'calm':tears.length?'relief':'calm';
+    if(total>0)once('spill');
+    if(widest>=78)once('rip',null,{queue:true,ttl:1});
+    if(lost>=1200)once('loss',null,{queue:true,ttl:1.5});
+    if(seals>=4&&total===0&&playT>2.5)once('nice');
+    if(playT>2.6&&!touched&&!jackpot)once('wait','wait',{queue:true,ttl:1});
+    if(jackpot&&playT>2.8&&!poked)once('calm','calm');
+  }
+  return split;
+}
+function conclude(burst) {
+  const kept=burst?0:Math.round(left), lost=BAG_G-kept;
+  let end;
+  if(jackpot&&!poked)end='muketsu';
+  else if(!touched)end='miteta';
+  else if(poked>=POKE_N)end='hannin';
+  else if(burst)end='mapputatsu';
+  else end=kept>=KEEP_TOP?'bannin':kept>=KEEP_OK?'anshin':kept>=KEEP_SOME?'sokosoko':'sukasuka';
+  return {end,kept,lost,bowls:Math.round(lost/BOWL_G),points:Math.round(kept/50),poked};
+}
+function start() {
+  initAudio();generation++;timers=[];stopVoices();reset();
+  jackpot=query.has('rare')?query.get('rare')==='1':Math.random()<JACKPOT;
+  planSpawns();
+  $('tip').style.display='none';$('save').style.display='none';
+  const first=!hasStarted;hasStarted=true;
+  setState('intro');
+  const g=generation;
+  const count=()=>{
+    setState('count');countN=3;sBeep();mood='calm';
+    later(.6,()=>{countN=2;sBeep();});later(1.2,()=>{countN=1;sBeep();speak('go');});   // 「頼むぞ！」 ends as play starts
+    later(1.8,()=>{countN=0;sBeep(true);setState('play');playT=0;if(held)stroke={x:held.x,y:held.y};});   // a finger already down is live from here; it pokes nothing
+  };
+  if(!first)return count();
+  // First tap of a visit: give the opening line a moment to decode, or it is silent. Then the talk, then 3, 2, 1.
+  Promise.race([decoded['v_intro']||Promise.resolve(),new Promise(r=>setTimeout(r,700))]).then(()=>{
+    if(g!==generation)return;
+    const a=speak('intro');
+    later(a+.25,()=>{sRip();pop(TX.rip,236,170,RED);mood='worry';const b=speak('huh');later(b+.25,count);});
+  });
+}
+function finish(burst) {
+  pourSound(0);leakNow=0;stroke=null;
+  const r=conclude(burst), e=ENDINGS[r.end];
+  res={...r,t0:T};
+  setState('reveal');voiceQueue=[];held=null;
+  if(burst){
+    burstAt=T;burstT=playT;sBurst();left=0;pop(TX.burst,200,200,RED);mood='shock';moodUntil=T+1.2;
+    for(let i=0;i<240;i++)grains.push({x:rand(110,290),y:rand(130,310),vx:rand(-260,260),vy:rand(-260,120),r:rand(0,3),t0:T});
+  } else sWhistle();
+  if(r.kept>0&&(best===null||r.kept>best)){best=r.kept;isBest=true;try{localStorage.setItem('rice.best',String(best));}catch(_){}}
+  shareText=(TX.share[r.end]||TX.share.plain)(r,TX.spilt(r.bowls))+`${TX.named(e.title)}\n${T_ASK} ${HASHTAG}`;
+  $('share').href='https://x.com/intent/post?text='+encodeURIComponent(shareText)+'&url='+encodeURIComponent(URL_CARD+CARD_ID(r.end)+'.html');
+  // His verdict waits for whatever he is still saying.
+  const wait=Math.max(burst?1.3:.8,voiceUntil-T+.15);
+  later(wait,()=>{
+    res.shown=T;mood=e.mood;moodUntil=Infinity;
+    if(e.good)play('k_confirmation_001',.5);else sSad();
+    speak(r.end,{hold:true});
+  });
+  later(wait+2.6,()=>{setState('done');picture=prepareShare(generation);});
+}
+function update(dt) {
+  pumpVoice();
+  for(let i=timers.length-1;i>=0;i--)if(T>=timers[i].at){const [t]=timers.splice(i,1);t.fn();}
+  pops=pops.filter(p=>T-p.t0<p.s);
+  if(state==='play') {
+    playT+=dt;
+    if(liveBot)liveBot();
+    if(stroke)dragStage(stroke,stroke.x,stroke.y);
+    const burst=stepPlay(dt);
+    if(burst)finish(true);
+    else if(playT>=PLAY_S){playT=PLAY_S;finish(false);}
+  }
+  // The rice in the air.
+  const top=pileTop();
+  for(const g of grains){
+    g.vy+=1150*dt;g.x+=g.vx*dt;g.y+=g.vy*dt;g.r+=g.vx*dt*.04;
+    const dx=g.x-200, dy=g.y-398;
+    if(!g.hit&&g.vy>0&&dx*dx+dy*dy<50*50&&g.y<398){g.hit=true;g.vy*=-.32;g.vx+=(dx<0?-1:1)*rand(50,170);}
+    if(g.y>Math.max(top+14,COUNTER-40)+hash(g.r)*44)g.dead=true;
+  }
+  grains=grains.filter(g=>!g.dead);
+  shownLeft+=(left-shownLeft)*Math.min(1,dt*(burstAt!=null?7:18));
+  pileK+=((BAG_G-left)/BAG_G-pileK)*Math.min(1,dt*(burstAt!=null?3.5:6));
+}
+// A grain leaves an open stretch of a tear.
+function grain(t) {
+  if(grains.length>460)return;
+  const g=gaps(t);if(!g.length)return;
+  const [u,v]=g[Math.floor(Math.random()*Math.min(2,g.length))], p=at(t,rand(u,v));
+  grains.push({x:p.x,y:p.y,vx:rand(-120,120),vy:rand(-90,70),r:rand(0,3),t0:T});
+}
+const COUNTER=640, pileTop=()=>COUNTER+8-204*pileK;
+
+/* ---------- input ---------- */
+let pointerId=null, held=null, stroke=null;   // held: where a finger is down, also before play starts
+const toStage=e=>({x:(e.clientX-ox)/scale,y:(e.clientY-oy)/scale});
+cv.addEventListener('pointerdown',e=>{
+  if(pointerId!==null)return;
+  pointerId=e.pointerId;try{cv.setPointerCapture(e.pointerId);}catch(_){}
+  held=toStage(e);
+  if(state==='play'){stroke=tapStage(held.x,held.y);stroke.x=held.x;stroke.y=held.y;}
+});
+cv.addEventListener('pointermove',e=>{
+  if(e.pointerId!==pointerId)return;
+  held=toStage(e);
+  if(state==='play'&&stroke){stroke.x=held.x;stroke.y=held.y;dragStage(stroke,held.x,held.y);}
+});
+function up(e) { if(e.pointerId!==pointerId)return;pointerId=null;held=null;stroke=null; }
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+away(()=>{pointerId=null;held=null;stroke=null;});
+$('go').addEventListener('click',start);
+$('again').addEventListener('click',start);
+
+/* ---------- art ---------- */
+function txt(c,str,x,y,size,fill,o={}) {
+  c.save();c.translate(x,y);if(o.rot)c.rotate(o.rot);
+  const font=o.font||DISPLAY;if(font===DISPLAY)str=SP(str);c.font=font.replace('X',size+'px');c.textAlign=o.align||'center';c.textBaseline='middle';c.lineJoin='round';
+  if(o.maxW){const w=c.measureText(str).width;if(w>o.maxW){size*=o.maxW/w;c.font=font.replace('X',size+'px');}}
+  if(o.stroke!==null){c.lineWidth=size*(o.sw??.18);c.strokeStyle=o.stroke||INK;c.strokeText(str,0,0);}
+  c.fillStyle=fill;c.fillText(str,0,0);c.restore();
+}
+const plain=(c,str,x,y,size,fill,o={})=>txt(c,str,x,y,size,fill,{font:ROUND,stroke:null,...o});
+function rr(c,x,y,w,h,r) { c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath(); }
+function ell(c,x,y,rx,ry,fill,lw=3,stroke=INK) { c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,Math.PI*2);if(fill){c.fillStyle=fill;c.fill();}if(lw){c.lineWidth=lw;c.strokeStyle=stroke;c.stroke();} }
+const easeOut=k=>1-(1-clamp(k,0,1))**3;
+const hash=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s);};
+// A speech bubble: the rounded box and its tail are one closed path, filled and stroked once. The tail leaves the
+// top side and points up to (px,py).
+function bubble(c,x,y,w,h,px,py,lines,size) {
+  const r=Math.min(16,h/2), tx=clamp(px,x+r+11,x+w-r-11);
+  c.beginPath();
+  c.moveTo(x+r,y);c.lineTo(tx-9,y);c.lineTo(px,py);c.lineTo(tx+9,y);
+  c.lineTo(x+w-r,y);c.arcTo(x+w,y,x+w,y+r,r);c.lineTo(x+w,y+h-r);c.arcTo(x+w,y+h,x+w-r,y+h,r);
+  c.lineTo(x+r,y+h);c.arcTo(x,y+h,x,y+h-r,r);c.lineTo(x,y+r);c.arcTo(x,y,x+r,y,r);c.closePath();
+  c.fillStyle='#fff';c.fill();c.lineJoin='round';c.lineWidth=3;c.strokeStyle=INK;c.stroke();
+  lines.forEach((l,i)=>plain(c,l,x+w/2,y+h/2+(i-(lines.length-1)/2)*(size*1.25)+1,size,INK,{maxW:w-18}));
+}
+// His bubble sits on his chest, under his chin: clear of the bag, of his face and of the score plate.
+const BUB={x:200,y:470,tipX:200,tipY:449};
+function drawBubble(c,text,k=1) {
+  const lines=text.split('|'), size=21;
+  c.font=ROUND.replace('X',size+'px');
+  const w=clamp(Math.max(...lines.map(l=>c.measureText(l).width))+30,100,216), h=lines.length*size*1.25+22;
+  c.save();c.translate(BUB.x,BUB.tipY);c.scale(k,k);c.translate(-BUB.x,-BUB.tipY);
+  bubble(c,BUB.x-w/2,BUB.y,w,h,BUB.tipX,BUB.tipY,lines,size);
+  c.restore();
+}
+function drawWall(c) {
+  c.fillStyle=WALL;c.fillRect(-2000,-600,4400,2400);
+  c.fillStyle='#67a9c0';for(let x=-40-64*32;x<2400;x+=64)c.fillRect(x,-600,6,2400);
+}
+// お父さん, both arms up, behind the bag. m is the face he makes.
+function drawBody(c) {
+  c.lineJoin='round';c.lineCap='round';
+  for(const s of [-1,1]){
+    const arm=new Path2D(`M${200+s*70} 482Q${200+s*116} 430 ${200+s*105} 330`);
+    c.lineWidth=35;c.strokeStyle=INK;c.stroke(arm);c.lineWidth=28;c.strokeStyle=SKIN;c.stroke(arm);
+  }
+  c.beginPath();c.moveTo(110,1500);c.lineTo(116,524);c.quadraticCurveTo(118,466,160,460);c.lineTo(240,460);c.quadraticCurveTo(282,466,284,524);c.lineTo(290,1500);c.closePath();
+  c.fillStyle=SHIRT;c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
+  for(const s of [-1,1]){
+    const sl=new Path2D(`M${200+s*66} 488Q${200+s*96} 462 ${200+s*104} 428`);
+    c.lineCap='butt';c.lineWidth=45;c.strokeStyle=INK;c.stroke(sl);c.lineWidth=38;c.strokeStyle=SHIRT;
+    c.stroke(new Path2D(`M${200+s*62} 492Q${200+s*95} 464 ${200+s*103} 431`));c.lineCap='round';
+  }
+}
+/* ---------- hand.js: one cartoon hand for every game (source: hand/ in the repo, pasted in) ---------- */
+// handArt(c, pose, x, y, dir, o): (x,y) is the middle of the palm, dir (radians) where the fingers point.
+// Scale 1 is about 44 wide and 76 long, open. o: side 1 is a right hand seen from its back (fingers up, thumb on the
+// left), -1 its mirror; s scale, skin, ink, lw outline; k 0..1 how far the fingers spread or how swollen; arm a Path2D
+// that ends in the palm, with armW: a bare forearm joined to the hand; part 'under' or 'over' for `hold`, to draw what
+// is held between the two.
+// Poses: open, flat, grip (four fingers over an edge), hold (thumb over an edge, fingers under), pinch, fist, point,
+// peace, limp, swollen.
+const HAND=(()=>{
+  const X=[-15,-5.2,4.8,14.2], W=[11,11.6,11.2,9.8], K=[-13,-15,-14,-10], D=Math.PI/180;
+  // A finger from its knuckle: length, angle from straight, bend of its end half.
+  const fin=(i,len,a=0,b=0)=>{const x=X[i], y=K[i], m=len*.5;a*=D;const mx=x+Math.sin(a)*m, my=y-Math.cos(a)*m;a+=b*D;return {w:W[i],p:[x,y,mx,my,mx+Math.sin(a)*m,my-Math.cos(a)*m]};};
+  const row=(L,A=[0,0,0,0],B=[0,0,0,0])=>L.map((l,i)=>fin(i,l,A[i],B[i]));
+  const PALM='M-20 -12Q-20 -20 -12 -20L12 -19Q20 -18 20 -9L18 6Q16 18 10 25L-10 25Q-17 18 -19 8Z';
+  const cre=(...n)=>n;   // creases: x0,y0,x1,y1
+  return {
+    open:k=>({f:row([27,31,29,23],[-22,-7,8,24].map(a=>a*k),[4,1,-1,-4]),t:{w:12.5,p:[-10,8,-23,-1,-31,-13]}}),
+    flat:()=>({f:row([26,31,28,21],[-2,0,1,3]),t:{w:12.5,p:[-10,9,-25,2,-29,-15]},cr:[cre(-10.2,-15,-10.6,-36),cre(-.2,-16,0,-38),cre(9.6,-14,10.4,-30)]}),
+    grip:()=>({f:row([16,18,17,13],[-4,-1,2,5]),t:{w:12.5,p:[-10,9,-26,4,-29,-10]},cr:[cre(-10.4,-12,-11,-27),cre(-.2,-13,0,-29),cre(9.7,-11,10.8,-24)]}),
+    hold:()=>({f:row([12,14,13,10]),cr:[cre(-10.2,-17,-10.2,-24),cre(-.2,-18,-.2,-26),cre(9.6,-16,9.6,-22)],t:{w:15,p:[-6,10,-13,8,-14,-3]},over:{w:15,p:[-13,7,-15,-9,-5,-25],nail:1}}),
+    pinch:()=>({f:[{w:11,p:[-14,-12,-20,-38,-37,-27]},...row([27,31,29,24],[0,0,14,29],[0,3,1,-2]).slice(1)],t:{w:12,p:[-10,9,-30,2,-37,-22]}}),
+    fist:()=>({fold:[0,1,2,3],cross:1}),
+    point:()=>({f:[fin(0,33)],fold:[1,2,3],cross:1}),
+    peace:()=>({f:[fin(0,32,-13),fin(1,34,11)],fold:[2,3],cross:1}),
+    limp:()=>({f:row([27,31,28,22],[-3,6,16,29],[26,24,22,18]),t:{w:12.5,p:[-10,9,-27,6,-32,-8]}}),
+    swollen:k=>({puff:k}),
+    PALM:new Path2D(PALM),
+  };
+})();
+function handArt(c,pose,x,y,dir,o={}) {
+  const {side=1,s=1,skin='#f6c7a2',ink='#2a2140',lw=3,k=1,arm=null,armW=18,part='all'}=o, P=HAND[pose](k), l=lw/s;
+  const turn=()=>{c.translate(x,y);c.rotate(dir+Math.PI/2);c.scale(s*side,s);};
+  const bar=(q,w,col)=>{c.beginPath();c.moveTo(q[0],q[1]);if(q.length>4)c.bezierCurveTo((q[0]+2*q[2])/3,(q[1]+2*q[3])/3,(2*q[2]+q[4])/3,(2*q[3]+q[5])/3,q[4],q[5]);else c.lineTo(q[2],q[3]);c.lineWidth=w;c.strokeStyle=col;c.stroke();};
+  const both=q=>{bar(q.p,q.w+l*2,ink);bar(q.p,q.w,skin);};
+  c.save();c.lineCap='round';c.lineJoin='round';
+  if(part!=='over'){
+    if(P.puff!=null){   // a palm like a frying pan, five sausages around it
+      const g=P.puff, f=[[-46,15],[-17,20],[12,20],[40,15]].map(([a,n],i)=>{a*=Math.PI/180;const r=24*g+n;return {w:(i===3?17:19)*(.7+.3*g),p:[0,0,Math.sin(a)*r,-Math.cos(a)*r]};});
+      f.push({w:20*(.7+.3*g),p:[0,6,-45*g,1]});
+      for(const ps of [0,1]){
+        if(arm){c.lineCap='butt';c.lineWidth=armW+(ps?0:lw*2);c.strokeStyle=ps?o.armSkin||skin:ink;c.stroke(arm);c.lineCap='round';}
+      }
+      turn();
+      for(const ps of [0,1]){for(const q of f)bar(q.p,q.w+(ps?0:l*2),ps?skin:ink);c.beginPath();c.ellipse(0,2,32*g,30*g,0,0,7);c.fillStyle=ps?skin:ink;c.fill();if(!ps){c.lineWidth=l*2;c.strokeStyle=ink;c.stroke();}}
+    } else {
+      // The outline first, all parts, then the skin over it: one silhouette with no lines inside.
+      const parts=[...(P.f||[]),...(P.t?[P.t]:[])];
+      for(const ps of [0,1]){
+        if(arm){c.lineCap='butt';c.lineWidth=armW+(ps?0:lw*2);c.strokeStyle=ps?skin:ink;c.stroke(arm);c.lineCap='round';}
+        c.save();turn();
+        for(const q of parts)bar(q.p,q.w+(ps?0:l*2),ps?skin:ink);
+        if(ps){c.fillStyle=skin;c.fill(HAND.PALM);}else{c.lineWidth=l*2;c.strokeStyle=ink;c.stroke(HAND.PALM);}
+        c.restore();
+      }
+      turn();
+      for(const q of P.cr||[])bar(q,l*.75,ink);
+      for(const i of P.fold||[])both({w:9.6-(i===3?1:0),p:[-14.4+i*9.6,-17+(i===3?2:i?0:1),-14.4+i*9.6,-1-(i===3?2:0)]});
+      if(P.cross)both({w:11,p:[-16,9,-4,7,5,5]});
+    }
+  } else turn();
+  if(P.over&&part!=='under'){
+    const q=P.over, n=q.p;
+    both(q);
+    // Its root runs into the palm: no outline there.
+    if(part==='all'||part==='over'){c.beginPath();c.arc(n[0],n[1]+1,q.w/2+l*1.2,0,7);c.save();c.clip();c.fillStyle=skin;c.fill(HAND.PALM);c.restore();}
+    if(q.nail){const a=Math.atan2(n[5]-n[3],n[4]-n[2]);c.save();c.translate(n[4],n[5]);c.rotate(a+Math.PI/2);c.beginPath();c.moveTo(-3.6,2);c.quadraticCurveTo(-4,-4.4,0,-4.6);c.quadraticCurveTo(4,-4.4,3.6,2);c.closePath();c.fillStyle='rgba(255,255,255,.55)';c.fill();c.lineWidth=l*.45;c.strokeStyle=ink;c.stroke();c.restore();}
+  }
+  c.restore();
+}
+/* ---------- end of hand.js ---------- */
+// His hands: the palm under a bottom corner of the bag, four fingers up its front, the thumb round its side.
+function drawHands(c) {
+  for(const s of [-1,1]){
+    const X=q=>200+s*q;
+    handArt(c,'grip',X(103),343,-Math.PI/2-s*.16,{side:-s,s:1.15,skin:SKIN,ink:INK,lw:3.25,armW:28,arm:new Path2D(`M${X(103.4)} 410.3Q${X(110)} 375 ${X(105)} 330`)});
+  }
+}
+function drawHead(c,t,m,heap) {
+  const sh=m==='panic'?Math.sin(t*46)*1.8:0, X=200+sh, Y=398, R=46;
+  c.lineJoin='round';c.lineCap='round';c.strokeStyle=INK;
+  ell(c,X-R+1,Y+5,8,12,SKIN,3);ell(c,X+R-1,Y+5,8,12,SKIN,3);
+  ell(c,X,Y,R,R*1.02,m==='panic'?'#f7b79a':SKIN,3.5);
+  // Stubble.
+  c.save();c.beginPath();c.ellipse(X,Y,R-2,R*1.02-2,0,0,Math.PI*2);c.clip();c.globalAlpha=.16;ell(c,X,Y+R*.74,R*.8,R*.5,HAIR,0);c.restore();
+  // Hair.
+  c.beginPath();c.moveTo(X-R+1,Y-6);c.quadraticCurveTo(X-R,Y-R-8,X,Y-R-5);c.quadraticCurveTo(X+R,Y-R-8,X+R-1,Y-6);
+  c.quadraticCurveTo(X+R-10,Y-28,X+14,Y-30);c.quadraticCurveTo(X-2,Y-22,X-18,Y-31);c.quadraticCurveTo(X-R+8,Y-26,X-R+1,Y-6);c.closePath();
+  c.fillStyle=HAIR;c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();
+  // The rice that landed on his head.
+  if(heap>0.02){const k=Math.min(1,heap), w=10+22*k, h=4+12*k;c.beginPath();c.moveTo(X-w,Y-R-2);c.quadraticCurveTo(X-w*.9,Y-R-2-h*.7,X-w*.45,Y-R-2-h*.75);c.quadraticCurveTo(X-w*.2,Y-R-2-h*1.35,X+w*.15,Y-R-2-h);c.quadraticCurveTo(X+w*.6,Y-R-2-h*1.1,X+w*.7,Y-R-2-h*.5);c.quadraticCurveTo(X+w,Y-R-2-h*.4,X+w,Y-R-2);c.closePath();c.fillStyle=RICE;c.fill();c.lineWidth=3;c.stroke();
+    c.strokeStyle='rgba(51,38,31,.35)';c.lineWidth=1.2;for(let i=0;i<5*k;i++){c.beginPath();c.ellipse(X+(hash(i*3.3)-.5)*w*1.2,Y-R-4-hash(i*5.1)*h*.6,3.2,1.8,hash(i)*3,0,Math.PI*2);c.stroke();}c.strokeStyle=INK;}
+  c.globalAlpha=.5;ell(c,X-R*.62,Y+R*.3,10,6.5,'#ff7b6b',0);ell(c,X+R*.62,Y+R*.3,10,6.5,'#ff7b6b',0);c.globalAlpha=1;
+  const ex=R*.42, ey=Y-1;
+  for(const s of [-1,1]) {
+    const x=X+s*ex;
+    c.lineWidth=4;c.strokeStyle=INK;c.beginPath();
+    if(m==='glad'){c.arc(x,ey+5,8,1.15*Math.PI,1.85*Math.PI);c.stroke();}
+    else if(m==='relief'){c.arc(x,ey-3,8,.15*Math.PI,.85*Math.PI);c.stroke();}
+    else if(m==='shock'||m==='panic'){ell(c,x,ey,9,10,'#fff',3);ell(c,x,ey+(m==='panic'?-3:0),m==='panic'?3:4,m==='panic'?3:4.4,INK,0);}
+    else if(m==='sad'){c.arc(x,ey+6,8,1.2*Math.PI,1.8*Math.PI);c.stroke();}
+    else if(m==='bored'){c.moveTo(x-8,ey-1);c.lineTo(x+8,ey-1);c.stroke();ell(c,x,ey+4,3.2,3.2,INK,0);}
+    else if(m==='jito'){c.moveTo(x-9,ey-2);c.lineTo(x+9,ey-2);c.stroke();ell(c,x+4,ey+3,3.4,3.4,INK,0);}
+    else{ell(c,x,ey,4.4,5,INK,0);}
+    const w=m==='worry'||m==='sad'||m==='shock'||m==='panic', a=m==='jito';
+    c.lineWidth=5.5;c.strokeStyle=HAIR;c.beginPath();c.moveTo(x-s*12,ey-17+(w?-6:a?4:0));c.lineTo(x+s*12,ey-17+(w?2:a?-2:0));c.stroke();
+  }
+  const my=Y+R*.52;
+  c.lineWidth=3.5;c.strokeStyle=INK;
+  if(m==='panic'){rr(c,X-15,my-9,30,24,10);c.fillStyle='#7a2430';c.fill();c.stroke();c.fillStyle='#fff';c.fillRect(X-9,my-7,18,5);}
+  else if(m==='shock'){ell(c,X,my+3,8,10,'#7a2430',3.5);}
+  else if(m==='glad'){c.beginPath();c.arc(X,my-5,15,.08*Math.PI,.92*Math.PI);c.closePath();c.fillStyle='#7a2430';c.fill();c.stroke();}
+  else if(m==='relief'){ell(c,X,my+3,5,6,'#7a2430',3);}
+  else if(m==='worry'){c.beginPath();c.moveTo(X-12,my+3);c.quadraticCurveTo(X-6,my-3,X,my+3);c.quadraticCurveTo(X+6,my+9,X+12,my+3);c.stroke();}
+  else if(m==='sad'){c.beginPath();c.moveTo(X-11,my+7);c.quadraticCurveTo(X,my-2,X+11,my+7);c.stroke();}
+  else if(m==='bored'||m==='jito'){c.beginPath();c.moveTo(X-9,my+3);c.lineTo(X+9,my+(m==='jito'?1:3));c.stroke();}
+  else{c.beginPath();c.arc(X,my-4,11,.15*Math.PI,.85*Math.PI);c.stroke();}
+  if(m==='shock'||m==='panic'||m==='worry'){ell(c,X+R*.82,Y-R*.42,5,8,'#bfe6ff',2.5);if(m==='panic')ell(c,X-R*.86,Y-R*.2,4,7,'#bfe6ff',2.5);}
+  if(m==='sad'){const k=(t*1.2)%1;ell(c,X-ex-3,ey+16+k*14,3.5,5.5,'#bfe6ff',2);}
+}
+// The bag: a paper sack, 米 on a red disc.
+const BAGP=new Path2D('M84 106Q200 98 316 106Q330 210 322 318Q200 327 78 318Q70 210 84 106Z');
+function drawBag(c,k) {
+  c.fillStyle=KRAFT;c.fill(BAGP);
+  c.save();c.clip(BAGP);
+  c.fillStyle='rgba(170,125,60,.16)';c.fillRect(60,286,290,50);c.fillRect(300,90,40,240);
+  c.fillStyle='rgba(255,255,255,.3)';c.fillRect(84,100,16,230);
+  c.fillStyle=GREEN;c.fillRect(60,262,290,7);c.fillRect(60,273,290,3);
+  ell(c,200,192,46,46,RED,3);txt(c,TX.bag,200,195,58,'#fff',{stroke:null});
+  txt(c,'5kg',200,296,25,INK,{stroke:null});
+  // Slack folds as it empties.
+  if(k<.98){c.strokeStyle=`rgba(51,38,31,${.5*(1-k)})`;c.lineWidth=2.5;c.lineCap='round';for(const [x0,y0,x1,y1] of [[104,132,134,168],[296,136,270,176],[110,236,138,214],[292,240,262,220],[150,124,160,146]]){c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();}}
+  c.restore();
+  c.lineJoin='round';c.lineWidth=4;c.strokeStyle=INK;c.stroke(BAGP);
+  // The sewn top.
+  rr(c,82,96,236,19,5);c.fillStyle='#e3c98d';c.fill();c.lineWidth=3;c.stroke();
+  c.setLineDash([7,6]);c.lineWidth=2;c.strokeStyle='rgba(51,38,31,.6)';c.beginPath();c.moveTo(92,106);c.lineTo(308,106);c.stroke();c.setLineDash([]);
+}
+// A tear: a dark slit with ragged lips, rice showing inside; then its tape.
+function drawTear(c,t) {
+  const L=t.a+t.b, wide=Math.min(13,3.5+L*.085), nx=-t.s, ny=t.c, n=Math.max(4,Math.ceil(L/7));
+  const lip=(sgn)=>{const pts=[];for(let i=0;i<=n;i++){const u=-t.a+L*i/n, w=wide*Math.sin(Math.PI*i/n)**.6, j=(i>0&&i<n)?(hash(t.z+Math.round((u+400)/7)*sgn*1.7)-.5)*5:0, p=at(t,u);pts.push([p.x+nx*(w+j)*sgn,p.y+ny*(w+j)*sgn]);}return pts;};
+  const up=lip(1), dn=lip(-1).reverse();
+  c.beginPath();up.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));dn.forEach(([x,y])=>c.lineTo(x,y));c.closePath();
+  c.lineJoin='round';c.lineWidth=8;c.strokeStyle='rgba(255,255,255,.85)';c.stroke();
+  c.fillStyle='#4a362b';c.fill();
+  c.save();c.clip();c.fillStyle=RICE;
+  for(let i=0;i<L/4;i++){const u=-t.a+L*hash(t.z+i*3.1), p=at(t,u), o=(hash(t.z+i*7.7)-.5)*wide*1.5;c.beginPath();c.ellipse(p.x+nx*o,p.y+ny*o,3.3,1.9,hash(i+t.z)*3,0,Math.PI*2);c.fill();}
+  c.restore();
+  c.lineJoin='round';c.lineWidth=2.5;c.strokeStyle=INK;c.stroke();
+}
+function drawTapes(c,t) {
+  const a=Math.atan2(t.s,t.c);
+  for(const p of t.tapes){
+    const k=easeOut((T-p.t0)/.09), m=at(t,(p.u+p.v)/2), len=p.v-p.u+16;
+    c.save();c.translate(m.x,m.y);c.rotate(a+p.j);c.scale(.6+.4*k,.6+.4*k);
+    c.beginPath();c.rect(-len/2,-p.w/2,len,p.w);c.fillStyle=TAPE_C;c.fill();
+    c.fillStyle='rgba(255,255,255,.28)';c.fillRect(-len/2,-p.w/2+3,len,5);
+    c.beginPath();c.rect(-len/2,-p.w/2,len,p.w);c.lineWidth=2.5;c.strokeStyle=INK;c.stroke();
+    c.restore();
+  }
+}
+function drawGrains(c) {
+  c.fillStyle=RICE;c.strokeStyle='rgba(51,38,31,.6)';c.lineWidth=1;
+  for(const g of grains){c.beginPath();c.ellipse(g.x,g.y,3.8,2.1,g.r,0,Math.PI*2);c.fill();c.stroke();}
+}
+// The rice on the floor: it rises in front of him as the bag empties.
+function drawPile(c,top) {
+  const base=COUNTER+9, h=base-top;
+  if(h<7)return;
+  // A mound on the counter: wider as it grows.
+  const half=36+304*Math.min(1,h/120);
+  c.beginPath();c.moveTo(200-half,base);
+  for(let i=0;i<=16;i++){const u=i/16, x=200-half+2*half*u, y=base-h*Math.sin(Math.PI*u)**.55+(i%2?3:-2)*Math.min(1,h/30)*(i>0&&i<16);c.quadraticCurveTo(x-half/16,y-4*Math.min(1,h/30),x,y);}
+  c.closePath();
+  c.fillStyle=RICE;c.fill();c.lineJoin='round';c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
+  c.save();c.clip();c.strokeStyle='rgba(51,38,31,.3)';c.lineWidth=1.2;
+  for(let i=0;i<60;i++){const x=200-half+2*half*hash(i*1.3), y=top+8+hash(i*2.9)*h;c.beginPath();c.ellipse(x,y,3.8,2.1,hash(i)*3,0,Math.PI*2);c.stroke();}
+  c.restore();
+}
+// The kitchen counter he stands behind.
+function drawCounter(c) {
+  c.fillStyle='#c98f55';c.fillRect(-2000,COUNTER+22,4400,1200);
+  c.fillStyle='#b67c44';for(let y=COUNTER+70;y<1500;y+=52)c.fillRect(-2000,y,4400,4);
+  c.fillStyle='#e9c48e';c.fillRect(-2000,COUNTER,4400,22);
+  c.fillStyle=INK;c.fillRect(-2000,COUNTER-3,4400,4);c.fillRect(-2000,COUNTER+20,4400,4);
+}
+// The whole picture but the words: the wall, him, the bag with its tears and tape, the rice.
+function drawWorld(c,t,m,o={}) {
+  drawWall(c);
+  drawBody(c);
+  const k=left/BAG_G;
+  const bag=()=>{drawBag(c,k);c.save();c.clip(BAGP);for(const tr of tears)drawTear(c,tr);for(const tr of tears)drawTapes(c,tr);c.restore();};
+  if(burstAt==null)bag();
+  else {
+    // Split in two: each half hangs from the hand that still holds it.
+    const u=easeOut((T-burstAt)/.4);
+    for(const s of [-1,1]){
+      c.save();c.translate(200+s*105,322);c.rotate(s*.62*u);c.scale(1-.1*u,1);c.translate(-(200+s*105),-322);
+      c.beginPath();c.moveTo(s<0?0:400,80);for(let y=90,i=0;y<=330;y+=20,i++)c.lineTo(200+(i%2?9:-9),y);c.lineTo(s<0?0:400,340);c.closePath();c.clip();
+      drawBag(c,0);
+      c.restore();
+    }
+  }
+  drawHands(c);
+  drawHead(c,t,m,o.still?Math.min(1,(BAG_G-left)/1500):pileK*BAG_G/1500);
+  drawCounter(c);
+  drawPile(c,o.still?COUNTER+8-204*(BAG_G-left)/BAG_G:pileTop());
+  drawGrains(c);
+}
+function drawScene(c,t) {
+  const m=state==='home'?'glad':state==='count'?'calm':mood;
+  // On the title screen the picture stops where the panel starts.
+  c.save();if(state==='home'){c.beginPath();c.rect(-2000,-600,4400,1124);c.clip();}
+  drawWorld(c,t,m);
+  c.restore();
+  if(bub)drawBubble(c,bub.text,.7+.3*easeOut((T-bub.t0)/.12));
+  for(const p of pops){const u=(T-p.t0)/p.s;c.globalAlpha=clamp((1-u)*3,0,1);txt(c,p.text,clamp(p.x,60,340),p.y-u*22,21,p.col,{stroke:'#fff',sw:.3});c.globalAlpha=1;}
+  if(state==='play'||state==='count'||state==='reveal'||state==='done') {
+    const rem=Math.max(0,PLAY_S-(burstT??playT));
+    if(state!=='done'||oy+8*scale>=0){   // the result view can start below the bar: then it is left out, not cut
+      rr(c,16,10,368,16,8);c.fillStyle='#fff';c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();
+      if(rem>0){rr(c,19,13,Math.max(10,362*rem/PLAY_S),10,5);c.fillStyle=rem<2?RED:GOLD;c.fill();}
+      // What is left in the bag.
+      const num=fmt(shownLeft)+'g';
+      c.font=DISPLAY.replace('X','36px');const w=c.measureText(num).width;
+      txt(c,num,228,62,36,leakNow>0||burstAt!=null?RED:INK,{stroke:'#fff',sw:.24});
+      plain(c,TX.left,228-w/2-8,64,17,INK,{align:'right',stroke:'#fff',sw:.4,font:ROUND});
+    }
+  }
+  if(state==='count'&&countN)txt(c,String(countN),200,214,150,'#fff',{sw:.12});
+  if(state==='play'&&!touched&&playT<2.6){
+    txt(c,T_HOW,200,572,25,'#fff',{sw:.24,maxW:380});txt(c,T_HOW2,200,606,25,GOLD,{sw:.26,maxW:380});
+  }
+  if(res&&res.shown) {
+    // The score plate.
+    const e=ENDINGS[res.end], k=easeOut((T-res.shown-.5)/.3);
+    if(k>0){
+      c.save();c.translate(200,618);c.scale(.6+.4*k,.6+.4*k);c.globalAlpha=k;
+      rr(c,-186,-56,372,112,16);c.fillStyle=CREAM;c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
+      txt(c,e.title,0,-28,28,e.good?GREEN:RED,{stroke:null,maxW:340});
+      drawStats(c,0,10,1);
+      plain(c,isBest?TX.newBest:best!==null?TX.best(fmt(best)+'g'):TX.noBest,0,40,13,isBest?RED:GREY,{maxW:350});
+      c.restore();
+    }
+  }
+}
+// The round's numbers on one line: the grams kept, then the points and what was spilled.
+function drawStats(c,x,y,k) {
+  const wOf=(str,font,size)=>{c.font=font.replace('X',size+'px');return c.measureText(str).width;};
+  if(res.end==='miteta'||res.end==='mapputatsu'||(res.end==='hannin'&&!res.kept)){plain(c,TX.allLost,x,y+1*k,17*k,INK);return;}
+  if(res.end==='muketsu'){plain(c,TX.noneLost,x,y+1*k,17*k,INK);return;}
+  plain(c,TX.kept,x-172*k,y+1*k,14*k,INK,{align:'left'});
+  const lx=wOf(TX.kept,ROUND,14*k)+5*k, num=fmt(res.kept);
+  txt(c,num,x-172*k+lx,y,25*k,ENDINGS[res.end].good?GREEN:RED,{stroke:null,align:'left'});
+  plain(c,'g',x-172*k+lx+wOf(num,DISPLAY,25*k)+3*k,y+2*k,14*k,INK,{align:'left'});
+  plain(c,TX.stats(res.points,TX.spilt(res.bowls)),x+172*k,y+2*k,13*k,INK,{align:'right',maxW:206*k});
+}
+function frame(now) {
+  for(const dt of steps(now))if(!document.hidden){T+=dt;update(dt);}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle=WALL;ctx.fillRect(0,0,innerWidth,innerHeight);
+  ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*ox,dpr*oy);
+  drawScene(ctx,T);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- share picture ---------- */
+// 1200x675. 'result': the bag as the round left it, his verdict and the numbers. 'card': the link preview of an
+// ending (cardEnd) or, with none, of the game. 'thumb': the game's thumbnail.
+async function drawShareImage(what,cardEnd) {
+  const nums=TX.stats(0,TX.spilt(1)+TX.spilt(0))+TX.allLost+TX.noneLost;
+  const all=TX.title.join('')+T_PILL+TX.pillSafe+T_ASK+T_LEAD+T_HOW+T_HOW2+'0123456789,.g5kg'+TX.kept+TX.bag+Object.values(ENDINGS).map(e=>e.title).join('');
+  await document.fonts?.load('60px "Dela Gothic One"',all).catch(()=>{});   // a font that won't load is replaced, the picture is still made
+  await document.fonts?.load('800 30px "M PLUS Rounded 1c"',all+SAY.map(l=>l.text).join('')+nums+TX.rule1+TX.rule2).catch(()=>{});
+  if(HL==='ko')await document.fonts?.load('60px KoDisplay',all).catch(()=>{});
+  const c=document.createElement('canvas');c.width=1200;c.height=675;
+  const x=c.getContext('2d'), result=what==='result', id=result?res.end:cardEnd, e=id?ENDINGS[id]:null;
+  x.fillStyle=WALL;x.fillRect(0,0,1200,675);x.fillStyle='#67a9c0';for(let j=0;j<1200;j+=64)x.fillRect(j,0,8,675);
+  // Him and the bag, on the left, in a frame.
+  rr(x,36,36,420,603,28);x.save();x.clip();x.translate(36-40*1.3125,36-84*1.3125);x.scale(1.3125,1.3125);
+  drawWorld(x,.4,e?e.mood:'panic',{still:true});
+  x.restore();
+  rr(x,36,36,420,603,28);x.lineWidth=6;x.strokeStyle=INK;x.stroke();
+  // Title, top right.
+  x.font=DISPLAY.replace('X','56px');const t2=FOREIGN?490+x.measureText(TX.title[0]).width+24:690;
+  txt(x,TX.title[0],490,76,56,INK,{align:'left',stroke:'#fff',sw:.22});txt(x,TX.title[1],t2,68,84,RED,{align:'left',sw:.12});
+  // What he says: the box and its tail are one path.
+  const line=(e?LINE[id].text:LINE.spill0.text).split('|');
+  const bx=520,by=132,bw=644,bh=132,r=30;
+  x.beginPath();
+  x.moveTo(bx+r,by);x.lineTo(bx+bw-r,by);x.arcTo(bx+bw,by,bx+bw,by+r,r);x.lineTo(bx+bw,by+bh-r);x.arcTo(bx+bw,by+bh,bx+bw-r,by+bh,r);
+  x.lineTo(bx+r,by+bh);x.arcTo(bx,by+bh,bx,by+bh-r,r);x.lineTo(bx,by+bh-r+4);x.lineTo(330,440);x.lineTo(bx,by+bh-r-50);x.lineTo(bx,by+r);x.arcTo(bx,by,bx+r,by,r);x.closePath();
+  x.fillStyle='#fff';x.fill();x.lineJoin='round';x.lineWidth=5;x.strokeStyle=INK;x.stroke();
+  line.forEach((l,i)=>txt(x,l,bx+bw/2,by+bh/2+(i-(line.length-1)/2)*50+2,line.length>1?40:48,INK,{font:ROUND,stroke:null,maxW:590}));
+  // The score plate.
+  rr(x,490,292,674,260,24);x.fillStyle=CREAM;x.fill();x.lineWidth=5;x.strokeStyle=INK;x.stroke();
+  if(result) {
+    txt(x,e.title,827,358,70,e.good?GREEN:RED,{stroke:INK,sw:.1,maxW:620});
+    drawStats(x,827,462,1.78);
+    txt(x,res.end==='muketsu'?TX.pillSafe:T_PILL,827,520,24,GREY,{font:ROUND,stroke:null});
+  } else {
+    if(e)txt(x,e.title,827,366,70,e.good?GREEN:RED,{stroke:INK,sw:.1,maxW:620});
+    else txt(x,T_PILL,827,356,52,RED,{font:ROUND,stroke:null,maxW:620});   // the display face's が reads as か at this size
+    txt(x,TX.rule1,827,e?452:446,31,INK,{font:ROUND,stroke:null,maxW:620});
+    txt(x,TX.rule2,827,e?504:498,31,INK,{font:ROUND,stroke:null,maxW:620});
+  }
+  txt(x,what==='thumb'?T_LEAD:T_ASK,827,606,44,'#fff',{sw:.22,maxW:660});
+  return new Promise(res2=>c.toBlob(res2,'image/png'));
+}
+async function prepareShare(g) {
+  try {
+    const blob=await drawShareImage('result');
+    if(g!==generation||!blob)return;
+    shareFile=new File([blob],'okome-wo-mamore.png',{type:'image/png'});
+    // Phones that can share files: the picture is the main way to post, so its button leads.
+    const sheet=canShareFile();
+    $('save').textContent=sheet?TX.shareSheet:TX.save;
+    $('save').className=sheet?'':'alt';
+    $('save').style.display=TOUCH?'inline-flex':'none';
+    resize();
+  } catch(err) { console.warn('share image',err); }
+}
+const canShareFile=()=>!!(TOUCH&&shareFile&&navigator.canShare&&navigator.share&&navigator.canShare({files:[shareFile]}));
+function download() {
+  const a=document.createElement('a'), url=URL.createObjectURL(shareFile);
+  a.href=url;a.download=shareFile.name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+function note(text) { const el=$('tip');el.textContent=text;el.style.display='block';resize(); }
+// On PC the picture goes to the clipboard first (⌘V / Ctrl+V into the post), falling back to a download;
+// X opens after the copy, while the page still has focus.
+if(!TOUCH)$('share').innerHTML=TX.post;
+$('share').addEventListener('click',async e=>{
+  if(TOUCH)return;
+  e.preventDefault();
+  if(!shareFile)await picture;
+  const href=$('share').href, paste=/Mac/.test(navigator.platform)?'⌘V':'Ctrl+V';
+  if(shareFile)try {
+    await navigator.clipboard.write([new ClipboardItem({'image/png':shareFile})]);
+    note(TX.pasteNote(paste));
+  } catch(err) { console.warn('clipboard',err);download();note(TX.savedNote); }
+  window.open(href,'_blank','noopener');
+});
+$('save').addEventListener('click',e=>{
+  e.currentTarget.blur();
+  if(!shareFile)return;
+  if(!canShareFile())return download();
+  navigator.share({files:[shareFile],text:shareText,url:URL_PUBLIC+(FOREIGN?'?hl='+HL:'')}).catch(err=>{
+    if(err.name!=='AbortError'&&err.name!=='InvalidStateError'){console.warn('share',err);download();}   // the sheet was closed, or is still open from the last tap
+  });
+});
+function showPicture(blob) {
+  const i=new Image();i.id='preview';i.src=URL.createObjectURL(blob);
+  i.style.cssText='position:fixed;left:0;top:0;width:1200px;height:675px;z-index:99';document.body.append(i);
+}
+
+/* ---------- boot ---------- */
+// ?card draws the thumbnail, ?card=card the link preview (&end=<ending id>: that ending's card), ?card=<ending id> a
+// sample of that ending's result picture. ?rare=1 forces the bag that never tears, ?rare=0 rules it out,
+// ?mute=1 silences everything, ?seed=<n> seeds the round, ?hl=ko and ?hl=en are the page in Korean and English.
+setState('home');
+requestAnimationFrame(frame);
+// A stand-in player, for tests, cards and tuning. It taps the oldest open tear it has seen for `react` seconds,
+// `err` stage units off on average, then needs `gap` seconds before the next tap. It starts after `from` seconds and
+// gives up after `until`; `poke` is how many holes it pokes first, one every `gap`.
+function makeBot({react=.5,gap=.4,err=8,from=0,until=99,poke=0}={}) {
+  let next=from, pokes=poke;
+  const gauss=()=>(Math.random()+Math.random()+Math.random()-1.5)*1.63;
+  return ()=>{
+    if(playT<next||playT>until)return;
+    if(pokes>0){for(let k=0;k<30;k++){const x=rand(SPAWN.x0,SPAWN.x1), y=rand(SPAWN.y0,SPAWN.y1);if(nearest(x,y,false).d>GRACE+6&&nearest(x,y,true).d>36){tapStage(x,y);pokes--;break;}}next=playT+gap;return;}
+    const t=tears.find(q=>!q.sealed&&playT-q.born>=react);if(!t)return;
+    const p=aimOf(t);if(!p)return;
+    tapStage(p.x+gauss()*err,p.y+gauss()*err);next=playT+gap*rand(.8,1.3);
+  };
+}
+const BOTS={
+  bannin:{react:.2,gap:.2,err:4},
+  anshin:{react:.5,gap:.42,err:8},
+  sokosoko:{react:.9,gap:.6,err:12,from:.8},
+  sukasuka:{react:1.2,gap:1.1,err:14,from:1.6},
+  mapputatsu:{react:.5,gap:.5,err:8,from:1,until:1.4},
+  miteta:{until:-1},
+  hannin:{poke:5,gap:.3,react:.5,err:8},
+  muketsu:{until:-1},
+};
+// Plays a whole round at once, without sound or pictures; the round's state is left as it ended.
+function simulate(bot,o={}) {
+  silent=true;generation++;timers=[];reset();jackpot=!!o.jackpot;planSpawns();
+  const b=makeBot(bot), was=state;state='play';
+  let burst=false;
+  while(playT<PLAY_S&&!burst){playT+=1/60;T+=1/60;b();burst=stepPlay(1/60);}
+  if(burst)left=0;
+  state=was;silent=false;
+  return conclude(burst);
+}
+// A sample round that ends on the ending `id`.
+function simulateFor(id) {
+  let r;for(let k=0;k<400;k++){r=simulate(BOTS[id],{jackpot:id==='muketsu'});if(r.end===id)break;}
+  return r;
+}
+if(CARD_MODE) {
+  show('home',false);show('title',false);
+  const what=query.get('card')||'thumb';
+  const cardEnd=what==='card'&&ENDINGS[query.get('end')]?query.get('end'):null, sample=ENDINGS[what]?what:cardEnd;
+  if(sample){const r=simulateFor(sample);shownLeft=left;pileK=(BAG_G-left)/BAG_G;if(!r.kept&&sample!=='muketsu')burstAt=T-5;res={...r,t0:T,shown:T};mood=ENDINGS[r.end].mood;moodUntil=Infinity;state='done';}
+  else{simulate({react:.6,gap:.5,err:8,until:5});left=4380;}   // the game's own picture: a round in full swing
+  setTimeout(()=>drawShareImage(ENDINGS[what]?'result':what==='card'?'card':'thumb',cardEnd).then(showPicture),300);
+}
+// Where the bubble's tail meets its box, in screen pixels (for the tail-joint check).
+window.__bubbleAt=()=>bub?{x:ox+BUB.x*scale,y:oy+BUB.y*scale}:null;
+// For tests and the promo recorder. aim: where to tap next, in screen pixels (null when nothing is open).
+window.__game={
+  set bot(b){liveBot=b?makeBot(b):null;},
+  get state(){return state;},get res(){return res;},get end(){return res?.end;},get playT(){return playT;},get left(){return left;},get jackpot(){return jackpot;},
+  get open(){return tears.filter(t=>!t.sealed).length;},get widest(){return Math.max(0,...tears.map(openLen));},
+  get aim(){return this.aimAfter(0);},
+  // The same, for the oldest tear that has been open for `s` seconds (a player who needs time to see it).
+  aimAfter(s){const t=tears.find(q=>!q.sealed&&playT-q.born>=s), p=t&&aimOf(t);return p?{x:ox+p.x*scale,y:oy+p.y*scale}:null;},
+  simulate,simulateFor,BOTS,toScreen:(x,y)=>({x:ox+x*scale,y:oy+y*scale}),
+};
+</script>
+</body>
+</html>
