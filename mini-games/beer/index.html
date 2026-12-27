@@ -738,9 +738,9 @@ function frame(now) {
 const CARD_FILL={ougon:[70,30,0],futsu:[62,22,0],awa:[30,62,0],nuke:[60,5,0],kechi:[22,4,0],kobore:[55,45,60],kouzui:[40,60,330],kara:[0,0,0],akibin:[0,0,0]};
 async function drawShareImage(what,cardEnd) {
   const all=LG('部長に注げ！黄金比はビール7：泡3','','')+TITLE.join('')+T_GOLD+T_ASK+'0123456789.：:'+LG('点量%mlこぼした数','점양%ml흘린수','ScoreSpilledptsml%full')+Object.values(ENDINGS).map(e=>e.title).join('')+LG('生枝豆唐揚げ冷奴','생','生枝豆唐揚げ冷奴');
-  await document.fonts?.load('60px "Dela Gothic One"',all);
-  await document.fonts?.load('800 30px "M PLUS Rounded 1c"',all+SAY.map(l=>l.text).join('')+LG('押しっぱなしは泡だらけ。注ぎすぎると、こぼれる。',T_HOLD+T_OVER,T_HOLD+T_OVER));
-  if(KO)await document.fonts?.load('60px KoDisplay',all);
+  await document.fonts?.load('60px "Dela Gothic One"',all).catch(()=>{});
+  await document.fonts?.load('800 30px "M PLUS Rounded 1c"',all+SAY.map(l=>l.text).join('')+LG('押しっぱなしは泡だらけ。注ぎすぎると、こぼれる。',T_HOLD+T_OVER,T_HOLD+T_OVER)).catch(()=>{});
+  if(KO)await document.fonts?.load('60px KoDisplay',all).catch(()=>{});
   const c=document.createElement('canvas');c.width=1200;c.height=675;
   const x=c.getContext('2d'), result=what==='result', id=result?res.end:cardEnd, e=id?ENDINGS[id]:null;
   x.fillStyle='#f3d9a4';x.fillRect(0,0,1200,675);

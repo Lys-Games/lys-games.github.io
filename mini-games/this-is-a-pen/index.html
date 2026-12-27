@@ -413,7 +413,7 @@ const BUILD = 14;   // bump on every release so phones fetch the new sounds
 const raw = Object.fromEntries(SOUNDS.map(n => [n, fetch(`sfx/${n}.mp3?v=${BUILD}`).then(r => r.arrayBuffer())]));
 async function initAudio(){
   if (ac) return;
-  ac = new (window.AudioContext || window.webkitAudioContext)();
+  try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }   // no sound on this browser: the game goes on without
   master = ac.createGain(); master.gain.value = .9; master.connect(ac.destination);
   noise = ac.createBuffer(1, ac.sampleRate*2, ac.sampleRate);
   const d = noise.getChannelData(0); for (let i=0;i<d.length;i++) d[i] = Math.random()*2-1;

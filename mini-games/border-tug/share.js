@@ -4,6 +4,7 @@
 // GSI tiles send Access-Control-Allow-Origin: *, so they are drawn with crossOrigin and the canvas stays
 // exportable. A tile that fails to load leaves the plain background.
 
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=CanvasRenderingContext2D.prototype.rect;   // older browsers: square corners
 export const W = 1200, H = 675;
 const TILE = 'https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png';
 const INK = '#111', YELLOW = '#ffe14a';
@@ -36,7 +37,7 @@ function text(cx, str, x, y, size, fill, {align = 'center', stroke = size * .26,
 export async function drawShareImage(r){
   const {geo, data} = r, ko = !!r.ko;
   FONT = ko ? FONT_KO : FONT_JA;
-  await document.fonts?.load(`60px ${FONT}`, ko ? '구 경계 줄다리기 다이토구스미다구를 위해 급은 지금 쪽으로 소멸 0123456789.+m²' : '区境つなひき台東区墨田区のために級はいま側へ消滅0123456789.+m²');
+  await document.fonts?.load(`60px ${FONT}`, ko ? '구 경계 줄다리기 다이토구스미다구를 위해 급은 지금 쪽으로 소멸 0123456789.+m²' : '区境つなひき台東区墨田区のために級はいま側へ消滅0123456789.+m²').catch(()=>{});
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const cx = cv.getContext('2d');
   cx.fillStyle = '#dfeaf2'; cx.fillRect(0, 0, W, H);

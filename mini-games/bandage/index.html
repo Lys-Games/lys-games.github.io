@@ -145,6 +145,7 @@ html.phone #result .btn,html.phone #result button{font-size:calc(var(--u)*15);pa
 <div id="flash"></div>
 <script>
 'use strict';
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=CanvasRenderingContext2D.prototype.rect;   // older browsers: square corners
 const $ = id => document.getElementById(id);
 // ?hl=ja or ?hl=ko picks the language; otherwise the first device language the game has (navigator.languages,
 // then navigator.language), and Japanese when none matches.
@@ -250,7 +251,7 @@ for (const n of FILES) raw[n] = fetch('sfx/' + n + '.mp3').then(r => r.ok ? r.ar
 let ac, master, noise, decoded;
 function initAudio() {
   if (ac) { ac.resume(); return decoded; }
-  ac = new (window.AudioContext || window.webkitAudioContext)();
+  try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }   // no sound on this browser: the game goes on without
   master = ac.createGain(); master.gain.value = 0.9; master.connect(ac.destination);
   noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
   const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -453,7 +454,7 @@ function finish(tEnd, fainted) {
 // 1200x675: the live scene (his face and the arm panel) on the left, the result on the right.
 // card: the link preview for a time step (`label` replaces the exact time; null = the default og image).
 async function drawShareImage({ secs, r, pct, quote, card }) {
-  await document.fonts?.load(`60px ${FONT}`, L('一気にはがせ！秒台以上苦しみ%「」…？あなたは何でる速いほど、痛くない。0123456789.', '단숨에 떼어내! 초대 이상 고통 % “” …? 몇 초 만에 뗄 수 있어? 여러분은 빠를수록 안 아파요 0123456789.') + RANKS.map(q => q[1] + q[3]).join(''));
+  await document.fonts?.load(`60px ${FONT}`, L('一気にはがせ！秒台以上苦しみ%「」…？あなたは何でる速いほど、痛くない。0123456789.', '단숨에 떼어내! 초대 이상 고통 % “” …? 몇 초 만에 뗄 수 있어? 여러분은 빠를수록 안 아파요 0123456789.') + RANKS.map(q => q[1] + q[3]).join('')).catch(()=>{});
   const c = document.createElement('canvas'); c.width = 1200; c.height = 675;
   const x = c.getContext('2d');
   x.fillStyle = '#ffe14a'; x.fillRect(0, 0, 1200, 675);

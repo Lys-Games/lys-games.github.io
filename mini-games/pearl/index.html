@@ -120,6 +120,7 @@ html:lang(ko) #title .eyebrow,html:lang(ko) #score small,html:lang(ko) #pearls .
 <div id="paused" hidden>ひと休み中</div>
 <script>
 'use strict';
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=CanvasRenderingContext2D.prototype.rect;   // older browsers: square corners
 /* PHYSICS-BEGIN */
 // Plain functions shared with tools/sim.js: no DOM, no audio. Stage units (400 wide), y points down.
 const CUP={rimY:215,floorY:690,rimL:34,rimR:366,floorL:78,floorR:322};
@@ -967,7 +968,7 @@ function frame(now) {
 /* ---------- share picture ---------- */
 // The framed picture is the live scene redrawn at card size, including her actual reaction.
 async function drawShareImage({ending:e,card,pearls:n,score}) {
-  await document.fonts?.load(`60px ${DISPLAY_FONT}`,L('最後のタピオカ底の、何粒すくえる？ストロー1本6秒間「」0123456789,/粒点あなたは全部飲めるとれるもちこ','마지막 타피오카 바닥의 몇 알 건질래? 빨대 하나, 6초. “”0123456789,/알점여러분은 전부 마실 수 있어요 모치코 점수')+ENDINGS.map(x=>x.name+x.line).join(''));
+  await document.fonts?.load(`60px ${DISPLAY_FONT}`,L('最後のタピオカ底の、何粒すくえる？ストロー1本6秒間「」0123456789,/粒点あなたは全部飲めるとれるもちこ','마지막 타피오카 바닥의 몇 알 건질래? 빨대 하나, 6초. “”0123456789,/알점여러분은 전부 마실 수 있어요 모치코 점수')+ENDINGS.map(x=>x.name+x.line).join('')).catch(()=>{});
   const c=document.createElement('canvas');c.width=1200;c.height=675;
   const x=c.getContext('2d');
   x.fillStyle='#8fe3cc';x.fillRect(0,0,1200,675);

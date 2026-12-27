@@ -113,6 +113,7 @@ html:lang(ko) #title .eyebrow,html:lang(ko) #clock small,html:lang(ko) #meter-la
 <div id="paused" hidden>ひと休み中</div>
 <script>
 'use strict';
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=CanvasRenderingContext2D.prototype.rect;   // older browsers: square corners
 const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d');
 // ?hl=ja or ?hl=ko picks the language; otherwise the first device language the game has (navigator.languages,
@@ -660,7 +661,7 @@ function frame(now) {
 /* ---------- share picture ---------- */
 // The framed picture is a crop of the live scene, including his actual ending.
 async function drawShareImage({ style, card, hairs }) {
-  await document.fonts?.load(`60px ${DISPLAY_FONT}`, L('こすって生やせ！何ヘアになる？5秒で毛よ、来い！こするほど、生える。結末/「」0123456789,本あなたは何本生やせる？','문질러서 키워라! 어떤 헤어가 될까? 5초 만에 자라나라! 문지를수록 자란다. 결말/“”0123456789,가닥 여러분은 몇 가닥 키울래요? 어떤 헤어가 될까요') + STYLES.map(s=>s.name+s.line).join(''));
+  await document.fonts?.load(`60px ${DISPLAY_FONT}`, L('こすって生やせ！何ヘアになる？5秒で毛よ、来い！こするほど、生える。結末/「」0123456789,本あなたは何本生やせる？','문질러서 키워라! 어떤 헤어가 될까? 5초 만에 자라나라! 문지를수록 자란다. 결말/“”0123456789,가닥 여러분은 몇 가닥 키울래요? 어떤 헤어가 될까요') + STYLES.map(s=>s.name+s.line).join('')).catch(()=>{});
   resize();draw(performance.now(),0);
   const c = document.createElement('canvas'); c.width = 1200; c.height = 675;
   const x = c.getContext('2d');

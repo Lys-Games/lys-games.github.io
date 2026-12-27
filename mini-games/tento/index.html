@@ -671,9 +671,9 @@ function frame(ms) {
 // plaza of an ending (cardEnd) with its name, or the tree fully lit with the rule.
 async function drawShareImage(what,cardEnd) {
   const all=TITLE.join('')+EYEBROW+T_ASK+T_RULE1+T_RULE2+LG('ズレ秒早い遅い司会。','오차초빠름늦음사회자.','searlylateHOSTON.')+'0123456789.'+Object.values(ENDINGS).map(e=>e.title).join('');
-  await document.fonts?.load('60px "Dela Gothic One"',all);
-  await document.fonts?.load('800 30px "M PLUS Rounded 1c"',all+SAY.map(l=>l.text).join(''));
-  if(KO)await document.fonts?.load('60px KoDisplay',all);
+  await document.fonts?.load('60px "Dela Gothic One"',all).catch(()=>{});
+  await document.fonts?.load('800 30px "M PLUS Rounded 1c"',all+SAY.map(l=>l.text).join('')).catch(()=>{});
+  if(KO)await document.fonts?.load('60px KoDisplay',all).catch(()=>{});
   const c=document.createElement('canvas');c.width=1200;c.height=675;
   const x=c.getContext('2d'), result=what==='result', end=result?res.end:cardEnd, e=end?ENDINGS[end]:null;
   x.fillStyle='#0a1030';x.fillRect(0,0,1200,675);

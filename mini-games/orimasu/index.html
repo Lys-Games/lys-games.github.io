@@ -626,8 +626,8 @@ function frame(now) {
 // (cardEnd) names it, with its announcement on the sign.
 async function drawShareImage(what,cardEnd) {
   const all=TITLE.join('')+EYEBROW+T_ASK+T_ASK0+T_GENTLE+T_ROUGH+T_EXIT+T_YOU+'0123456789.'+Object.values(ENDINGS).map(e=>e.title).join('');
-  await document.fonts?.load('60px "Dela Gothic One"',all);
-  await document.fonts?.load('800 30px "M PLUS Rounded 1c"',all+SAY.map(l=>l.text).join(''));
+  await document.fonts?.load('60px "Dela Gothic One"',all).catch(()=>{});
+  await document.fonts?.load('800 30px "M PLUS Rounded 1c"',all+SAY.map(l=>l.text).join('')).catch(()=>{});
   const c=document.createElement('canvas');c.width=1200;c.height=675;
   const x=c.getContext('2d'), result=what==='result', e=result?ENDINGS[res.end]:cardEnd?ENDINGS[cardEnd]:null;
   x.fillStyle='#d5e6ee';x.fillRect(0,0,1200,675);

@@ -665,8 +665,8 @@ function frame(ts) {
 // claps on a line. 'card' and 'thumb': everyone ready, hands apart; 'card' with an ending (endId) is that ending's
 // link preview: the table's reaction, the 部長's line and the ending's title, no score.
 async function drawShareImage(what,endId) {
-  await document.fonts?.load('60px "Dela Gothic One"','お手を拝借！忘年会、最後の大仕事シンクロ率一本締め一丁締め大阪締めあなたは、ちゃんと締められる？0123456789%'+TITLE.join('')+T_ASK+T_SYNC+T_ODD+Object.values(KIND).join('')+Object.values(ENDINGS).map(e=>e.title).join('')+SAY.map(l=>l.text).join(''));
-  await document.fonts?.load('800 30px "M PLUS Rounded 1c"','シンクロ率平均ズレ余計な拍手回ms0123456789みんなの自分'+T_SYNC+T_NEVER+T_KNOW+Object.values(KIND).join('')+SAY.map(l=>l.text).join(''));
+  await document.fonts?.load('60px "Dela Gothic One"','お手を拝借！忘年会、最後の大仕事シンクロ率一本締め一丁締め大阪締めあなたは、ちゃんと締められる？0123456789%'+TITLE.join('')+T_ASK+T_SYNC+T_ODD+Object.values(KIND).join('')+Object.values(ENDINGS).map(e=>e.title).join('')+SAY.map(l=>l.text).join('')).catch(()=>{});
+  await document.fonts?.load('800 30px "M PLUS Rounded 1c"','シンクロ率平均ズレ余計な拍手回ms0123456789みんなの自分'+T_SYNC+T_NEVER+T_KNOW+Object.values(KIND).join('')+SAY.map(l=>l.text).join('')).catch(()=>{});
   const c=document.createElement('canvas');c.width=1200;c.height=675;
   const x=c.getContext('2d'), result=what==='result', end=result?res.end:what==='card'&&ENDINGS[endId]?endId:null, e=end?ENDINGS[end]:null;
   x.fillStyle='#ffe2a8';x.fillRect(0,0,1200,675);

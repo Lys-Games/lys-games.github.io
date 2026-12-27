@@ -85,6 +85,7 @@ html:lang(en) #home .sub{text-wrap:balance}
 </div>
 <script>
 'use strict';
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=CanvasRenderingContext2D.prototype.rect;   // older browsers: square corners
 const $=id=>document.getElementById(id), cv=$('cv');
 let ctx=cv.getContext('2d');   // the share picture borrows the drawing code by swapping this
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rand=(a,b)=>a+Math.random()*(b-a), lerp=(a,b,k)=>a+(b-a)*k;
@@ -763,9 +764,9 @@ function stillParts(id) {
 }
 async function drawShareImage(what,cardEnd) {
   const all=TITLE.join('')+EYEBROW+T_LEAD+T_ASK+'0123456789'+LG('個','개','eaten')+T_FREE+Object.values(ENDINGS).map(e=>e.title).join('');
-  await document.fonts?.load('60px "Dela Gothic One"',all);
-  await document.fonts?.load('800 30px "M PLUS Rounded 1c"',all+T_RULE1+T_RULE2+Q('')+Object.values(ENDINGS).map(e=>e.line).join(''));
-  if(KO)await document.fonts?.load('60px KoDisplay',all);
+  await document.fonts?.load('60px "Dela Gothic One"',all).catch(()=>{});
+  await document.fonts?.load('800 30px "M PLUS Rounded 1c"',all+T_RULE1+T_RULE2+Q('')+Object.values(ENDINGS).map(e=>e.line).join('')).catch(()=>{});
+  if(KO)await document.fonts?.load('60px KoDisplay',all).catch(()=>{});
   const c=document.createElement('canvas');c.width=1200;c.height=675;
   const keep=ctx, result=what==='result', id=result?end:cardEnd, e=id?ENDINGS[id]:null;
   ctx=c.getContext('2d');

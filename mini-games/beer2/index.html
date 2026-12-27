@@ -910,9 +910,9 @@ function frame(now) {
 const CARD_FILL={ougon:[70,30,0,0,0],futsu:[58,20,0,0,0],awa:[30,62,0,0,0],nuke:[68,6,0,0,0],kechi:[20,5,0,0,0],sugi:[44,0,70,60,0],kouzui:[0,0,330,97,0],sakasa:[0,0,420,165,0],kara:[0,0,0,0,0],fusa:[4,10,0,0,190]};
 async function drawShareImage(what,cardEnd) {
   const all=TITLE.join('')+T_GOLD+T_ASK+T_LEAD+'0123456789.：:°'+LG('点量%mlこぼれた最大の傾き頭に注いだ','점양%ml흘린최대기울기머리에따른','ScoreSpilledptsml%fullWidesttiltOnhishead')+Object.values(ENDINGS).map(e=>e.title).join('')+LG('生','생','生');
-  await document.fonts?.load('60px "Dela Gothic One"',all);
-  await document.fonts?.load('800 30px "M PLUS Rounded 1c"',all+SAY.map(l=>l.text).join('')+T_HELP+T_OVER+LG('一滴も注がなかったグラスじゃなく、部長が傾いた','한 방울도 안 따랐다잔 대신 부장님이 기울었다','You didn\'t pour a dropHe tilted himselfinstead of the glass'));
-  if(KO)await document.fonts?.load('60px KoDisplay',all);
+  await document.fonts?.load('60px "Dela Gothic One"',all).catch(()=>{});
+  await document.fonts?.load('800 30px "M PLUS Rounded 1c"',all+SAY.map(l=>l.text).join('')+T_HELP+T_OVER+LG('一滴も注がなかったグラスじゃなく、部長が傾いた','한 방울도 안 따랐다잔 대신 부장님이 기울었다','You didn\'t pour a dropHe tilted himselfinstead of the glass')).catch(()=>{});
+  if(KO)await document.fonts?.load('60px KoDisplay',all).catch(()=>{});
   const c=document.createElement('canvas');c.width=1200;c.height=675;
   const x=c.getContext('2d'), result=what==='result', id=result?res.end:cardEnd, e=id?ENDINGS[id]:null;
   x.fillStyle='#f3d9a4';x.fillRect(0,0,1200,675);

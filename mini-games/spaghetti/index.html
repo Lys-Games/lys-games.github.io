@@ -118,6 +118,7 @@ html:lang(en) #title h1{font-size:min(clamp(30px,5.4dvh,44px),8.4vw)}
 <div id="paused" hidden>ひと休み中</div>
 <script>
 'use strict';
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=CanvasRenderingContext2D.prototype.rect;   // older browsers: square corners
 const $ = id => document.getElementById(id);
 // ?hl=ja, ?hl=ko or ?hl=en picks the language; otherwise the first device language the game has (navigator.languages,
 // then navigator.language), and Japanese when none matches.
@@ -820,7 +821,7 @@ function frame(now) {
 /* ---------- share picture ---------- */
 // The framed picture is a crop of the live scene, including his actual reaction.
 async function drawShareImage({ending:e,card,pieces:n}) {
-  await document.fonts?.load(`60px ${DISPLAY_FONT}`,L('折ったらマンマミーア！何本に折る？シェフが見ている3秒間「」0123456789,本あなたは折らない','부러뜨리면 맘마미아! 파스타, 몇 조각 낼래? 셰프가 보고 있는 3초. “”0123456789,조각 여러분은 통째로 부러뜨릴래',"Don't Break the Spaghetti! How many can you get? Would you break it? 3 seconds while the chef watches. “”0123456789, whole pieces")+ENDINGS.map(x=>x.name+x.line).join(''));
+  await document.fonts?.load(`60px ${DISPLAY_FONT}`,L('折ったらマンマミーア！何本に折る？シェフが見ている3秒間「」0123456789,本あなたは折らない','부러뜨리면 맘마미아! 파스타, 몇 조각 낼래? 셰프가 보고 있는 3초. “”0123456789,조각 여러분은 통째로 부러뜨릴래',"Don't Break the Spaghetti! How many can you get? Would you break it? 3 seconds while the chef watches. “”0123456789, whole pieces")+ENDINGS.map(x=>x.name+x.line).join('')).catch(()=>{});
   resize();({scale,ox,oy}=targets[CARD_THUMB?'play':'result']);draw(performance.now(),0);
   const c=document.createElement('canvas');c.width=1200;c.height=675;
   const x=c.getContext('2d');

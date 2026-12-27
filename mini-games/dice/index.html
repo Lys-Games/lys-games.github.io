@@ -980,8 +980,8 @@ function frame(now) {
 const CAN=LG('あなたは100、出せる？','넌 100 뽑을 수 있어?','Can you roll a 100?');
 async function drawShareImage(kind) {
   const LATIN='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:!?%/\'…- ';
-  await document.fonts?.load('60px "Dela Gothic One"','100、出ろ！面ダイスふるだけあなたは出せる？神引き逆に大当たりふつうはずれゾロ目投最高ずかん0123456789/NEW!'+LATIN);
-  await document.fonts?.load('800 30px "M PLUS Rounded 1c"','赤が十の位、青一。00 と 0 がそろえば 100！ずかん投目＝ギリふた桁ど真ん中ラッキーセブンあと…逆に神'+Object.values(GORO).join('')+LATIN);
+  await document.fonts?.load('60px "Dela Gothic One"','100、出ろ！面ダイスふるだけあなたは出せる？神引き逆に大当たりふつうはずれゾロ目投最高ずかん0123456789/NEW!'+LATIN).catch(()=>{});
+  await document.fonts?.load('800 30px "M PLUS Rounded 1c"','赤が十の位、青一。00 と 0 がそろえば 100！ずかん投目＝ギリふた桁ど真ん中ラッキーセブンあと…逆に神'+Object.values(GORO).join('')+LATIN).catch(()=>{});
   const c=document.createElement('canvas');c.width=1200;c.height=675;
   const x=c.getContext('2d');
   x.fillStyle=BG;x.fillRect(0,0,1200,675);

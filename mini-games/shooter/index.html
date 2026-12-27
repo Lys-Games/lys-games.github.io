@@ -118,6 +118,7 @@ html:lang(ko) #title .eyebrow,html:lang(ko) #score small,html:lang(ko) #points .
 <div id="paused" hidden>ひと休み中</div>
 <script>
 'use strict';
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=CanvasRenderingContext2D.prototype.rect;   // older browsers: square corners
 /* PHYSICS-BEGIN */
 // Plain functions shared with tools/sim.js: no DOM, no audio. Stage units (400 wide), y points down.
 // Rigid bodies after Box2D-lite: boxes (cups, shelves) and one circle (the pearl in flight), sequential impulses
@@ -1298,7 +1299,7 @@ function frame(now) {
 /* ---------- share picture ---------- */
 // The framed picture is the live scene redrawn at card size, including his actual reaction.
 async function drawShareImage({rank:e,card,cups:n,score}) {
-  await document.fonts?.load(`60px ${DISPLAY_FONT}`,L('タピオカ射的10粒で、カップを何個落とせる？ストロー1本「」0123456789,個点あなたはぽん吉段目全','타피오카 사격 10알로, 컵을 몇 개 떨어뜨릴래? 꾹 눌러 빨고, 떼서 발사! 너무 빨면, 꿀꺽. “”0123456789,개점여러분은 폰키치 단째 총 사격')+RANKS.map(x=>x.name+x.line).join(''));
+  await document.fonts?.load(`60px ${DISPLAY_FONT}`,L('タピオカ射的10粒で、カップを何個落とせる？ストロー1本「」0123456789,個点あなたはぽん吉段目全','타피오카 사격 10알로, 컵을 몇 개 떨어뜨릴래? 꾹 눌러 빨고, 떼서 발사! 너무 빨면, 꿀꺽. “”0123456789,개점여러분은 폰키치 단째 총 사격')+RANKS.map(x=>x.name+x.line).join('')).catch(()=>{});
   const c=document.createElement('canvas');c.width=1200;c.height=675;
   const x=c.getContext('2d');
   x.fillStyle='#1b1d4a';x.fillRect(0,0,1200,675);

@@ -919,8 +919,8 @@ function frame(now) {
 // dotted line each, for the link preview and the page thumbnail.
 async function drawShareImage(kind) {
   const LATIN='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:!?%/\'… ';
-  await document.fonts?.load('60px "Dela Gothic One"','きっちりはんぶんこ5つ切って、合計何点？あなたは点満点0123456789.:%大根たい焼き自転車東京スカイツリー富士山ハンブンふたごなんでも半分'+LATIN);
-  await document.fonts?.load('800 30px "M PLUS Rounded 1c"','大根たい焼き自転車東京スカイツリー富士山0123456789.: '+LATIN);
+  await document.fonts?.load('60px "Dela Gothic One"','きっちりはんぶんこ5つ切って、合計何点？あなたは点満点0123456789.:%大根たい焼き自転車東京スカイツリー富士山ハンブンふたごなんでも半分'+LATIN).catch(()=>{});
+  await document.fonts?.load('800 30px "M PLUS Rounded 1c"','大根たい焼き自転車東京スカイツリー富士山0123456789.: '+LATIN).catch(()=>{});
   const c=document.createElement('canvas');c.width=1200;c.height=675;
   const x=c.getContext('2d');
   drawPaper(x,1200,675,2,0,7);

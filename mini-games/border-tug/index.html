@@ -154,7 +154,7 @@ html:lang(ko) .card,html:lang(ko) #result{font-family:"Apple SD Gothic Neo","Mal
 import {makeGeo} from './geo.js?v=12';
 import {makePull, target, ROUND} from './tug.js?v=12';
 import {makeStore} from './store.js?v=12';
-import {drawShareImage} from './share.js?v=13';
+import {drawShareImage} from './share.js?v=14';
 
 const $ = id => document.getElementById(id);
 // The page's clock, in ms: it stands still while the page is left, and every wait() with it.
@@ -439,7 +439,7 @@ const BUILD = 13;   // bump on every release so phones fetch the new sounds (and
 const raw = Object.fromEntries(SOUNDS.map(n => [n, fetch(`sfx/${n}.mp3?v=${BUILD}`).then(r => r.arrayBuffer()).catch(() => null)]));
 async function initAudio(){
   if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
-  ac = new (window.AudioContext || window.webkitAudioContext)();
+  try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }   // no sound on this browser: the game goes on without
   master = ac.createGain(); master.gain.value = .9; master.connect(ac.destination);
   noise = ac.createBuffer(1, ac.sampleRate*2, ac.sampleRate);
   const d = noise.getChannelData(0); for (let i=0;i<d.length;i++) d[i] = Math.random()*2-1;

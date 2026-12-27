@@ -733,8 +733,8 @@ function pose(id) {
 }
 async function drawShareImage(what,cardEnd) {
   const all='ひげパッチン！サンタバイト三田さんのつけひげ'+T_ASK+'0123456789.cm限界まであとゴムさわってもいない'+Object.values(ENDINGS).map(e=>e.title).join('');
-  await document.fonts?.load('60px "Dela Gothic One"',all);
-  await document.fonts?.load('800 30px "M PLUS Rounded 1c"',all+SAY.map(l=>l.text).join('')+'引っぱって、はなす。切れる前にせるか');
+  await document.fonts?.load('60px "Dela Gothic One"',all).catch(()=>{});
+  await document.fonts?.load('800 30px "M PLUS Rounded 1c"',all+SAY.map(l=>l.text).join('')+'引っぱって、はなす。切れる前にせるか').catch(()=>{});
   const c=document.createElement('canvas');c.width=1200;c.height=675;
   const x=c.getContext('2d'), result=what==='result', id=result?res.end:cardEnd, e=id?ENDINGS[id]:null;
   x.fillStyle='#1f6b52';x.fillRect(0,0,1200,675);

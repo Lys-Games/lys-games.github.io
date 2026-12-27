@@ -756,9 +756,9 @@ function pose(id) {
 }
 async function drawShareImage(what,cardEnd) {
   const all=TX.title.join('')+TX.eyebrow+TX.hisTemp+TX.cake+TX.hourly+TX.none+TX.rule1+TX.rule2+TX.dare+TX.shareFoot+TX.signs.join('')+T_ASK+'0123456789.,%℃°C¥'+TX.unit+Object.values(ENDINGS).map(e=>e.title).join('');
-  await document.fonts?.load('60px "Dela Gothic One"',all);
-  await document.fonts?.load('800 30px "M PLUS Rounded 1c"',all+SAY.map(l=>l.text).join('')+TX.sign+TX.noReserve);
-  if(HL==='ko')await document.fonts?.load('60px KoDisplay',all);
+  await document.fonts?.load('60px "Dela Gothic One"',all).catch(()=>{});
+  await document.fonts?.load('800 30px "M PLUS Rounded 1c"',all+SAY.map(l=>l.text).join('')+TX.sign+TX.noReserve).catch(()=>{});
+  if(HL==='ko')await document.fonts?.load('60px KoDisplay',all).catch(()=>{});
   const c=document.createElement('canvas');c.width=1200;c.height=675;
   const x=c.getContext('2d'), result=what==='result', id=result?res.end:cardEnd, e=id?ENDINGS[id]:null;
   x.fillStyle='#1b2444';x.fillRect(0,0,1200,675);

@@ -63,6 +63,7 @@ html:lang(ko) body{font-family:"M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun
 <div id="paused" hidden>ひと休み中</div>
 <script type="module">
 import * as THREE from './three.module.min.js';
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=CanvasRenderingContext2D.prototype.rect;   // older browsers: square corners
 /* SMASH-MATH-BEGIN */
 // Plain functions shared with tools/check.js: no DOM, no three.js. The room's floor seen from above (x across,
 // y from the back wall towards the player), what stands on it, how a thrown die travels and what it breaks, and
@@ -1286,8 +1287,8 @@ const HARDER=LG('強く投げるほど、部屋がこわれる！','세게 던�
 const ROLLED=LG('出た目','나온 숫자','You rolled'), DAMAGE=LG('被害総額','피해 총액','Damage'), BROKE=LG('こわした数','부순 개수','Broken'), ENDS=LG('エンディング','엔딩','Endings');
 async function drawShareImage(kind) {
   const LATIN=EN||KO?'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789,.:!?¥\'…/- ':'0123456789,.!?/NEW ';
-  await document.fonts?.load('60px "Dela Gothic One"','全力サイコロあなたはいくら壊す？出た目被害総額万円福角'+Object.values(END).map(e=>e.label).join('')+LATIN);
-  await document.fonts?.load('800 30px "M PLUS Rounded 1c"','じいちゃんちで、すごろくサイコロをつかんで投げるだけ。強くほど部屋がこわれる！出た目被害総額こわした数エンディングふったら全力そっと置いた…'+Object.values(END).map(e=>e.sub).join('')+LATIN);
+  await document.fonts?.load('60px "Dela Gothic One"','全力サイコロあなたはいくら壊す？出た目被害総額万円福角'+Object.values(END).map(e=>e.label).join('')+LATIN).catch(()=>{});
+  await document.fonts?.load('800 30px "M PLUS Rounded 1c"','じいちゃんちで、すごろくサイコロをつかんで投げるだけ。強くほど部屋がこわれる！出た目被害総額こわした数エンディングふったら全力そっと置いた…'+Object.values(END).map(e=>e.sub).join('')+LATIN).catch(()=>{});
   // Drawn over a few frames (big outlined text is slow to draw the first time), so the throw is read now: a new
   // throw may start before the picture is done.
   const R=kind==='result'?{ending:cur.ending,corner:cur.corner,face:cur.face,damage,broken:brokenIds.length,word:throwWord(),ends:endCount()}:null;

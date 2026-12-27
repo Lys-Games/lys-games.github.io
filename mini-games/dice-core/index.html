@@ -146,6 +146,7 @@ html:lang(en) .d{word-spacing:.18em}
 <div id="paused" hidden>ひと休み中</div>
 <script type="module">
 import * as THREE from './three.module.min.js';
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=CanvasRenderingContext2D.prototype.rect;   // older browsers: square corners
 /* CORE-MATH-BEGIN */
 // Plain functions shared with tools/check.js: no DOM, no three.js. The die is an honest d6; how deep it goes is a
 // separate matter of power (P, 0 to 1), and all of it is charged before the throw: rubbing and tapping both add to
@@ -1206,8 +1207,8 @@ const T_ENDN=k=>LG(`エンディング No.${k}`,`엔딩 No.${k}`,`Ending No.${k}
 const T_FOUND=()=>LG(`エンディング ${seenCount()}/${END_IDS.length}`,`엔딩 ${seenCount()}/${END_IDS.length}`,`Endings ${seenCount()}/${END_IDS.length}`);
 async function drawShareImage(kind) {
   const LATIN='0123456789/.!?「」… No';
-  await document.fonts?.load('60px "Dela Gothic One"',TITLE.join('')+EYEBROW+WORTH+T_SOFT+T_HARD+T_ROLL('')+T_YES+T_NO+END_IDS.map(id=>ENDS[id].name).join('')+LATIN);
-  await document.fonts?.load('800 30px "M PLUS Rounded 1c"',EYEBROW+T_FREE+T_ENDN('')+T_CALM+T_FOUND()+HASHTAG+LATIN);
+  await document.fonts?.load('60px "Dela Gothic One"',TITLE.join('')+EYEBROW+WORTH+T_SOFT+T_HARD+T_ROLL('')+T_YES+T_NO+END_IDS.map(id=>ENDS[id].name).join('')+LATIN).catch(()=>{});
+  await document.fonts?.load('800 30px "M PLUS Rounded 1c"',EYEBROW+T_FREE+T_ENDN('')+T_CALM+T_FOUND()+HASHTAG+LATIN).catch(()=>{});
   const c=document.createElement('canvas');c.width=1200;c.height=675;
   const x=c.getContext('2d'), cx=900, peace=endId==='peace';
   x.fillStyle=INK;x.fillRect(0,0,1200,675);
