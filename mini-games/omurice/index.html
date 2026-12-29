@@ -1,0 +1,1111 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>オムライスに書け！</title>
+<meta name="description" content="強面の熊田さんが頼んだのは、文字入りのオムライス。ケチャップが爆発する前に、きれいに書ける？きれいさは何%？無料ミニゲーム。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="オムライスに書け！">
+<meta property="og:description" content="ケチャップが爆発する前に、きれいに書ける？">
+<meta property="og:url" content="https://lys-games.github.io/mini-games/omurice/">
+<meta property="og:image" content="https://lys-games.github.io/mini-games/omurice/thumb.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lys-games.github.io/mini-games/omurice/thumb.jpg">
+<meta name="theme-color" content="#ffd96b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2a2140;--bg:#ffd96b;--red:#e8483d;--blue:#3b82d6;--gold:#ffc83a;--cream:#fffdf6;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--toolbar:calc(16vh + var(--safe-bottom))}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-weight:400}
+html{font-synthesis:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink)}
+body{font-family:"M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif;font-size:16px;font-weight:700;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+.ui-box{position:fixed;top:var(--safe-top);bottom:var(--toolbar);left:50%;width:min(420px,100%);transform:translateX(-50%);pointer-events:none}
+[hidden]{display:none!important}
+.t{font-family:"Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif;font-weight:400;line-height:1.2;letter-spacing:.02em}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;flex-direction:column;min-height:44px;text-decoration:none;font:inherit;font-size:20px;font-weight:800;color:#fff;background:var(--red);border:3px solid var(--ink);border-radius:16px;padding:10px 14px;box-shadow:0 4px 0 var(--ink);cursor:pointer;pointer-events:auto;touch-action:manipulation}
+button:active,.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:focus-visible,.btn:focus-visible,a:focus-visible{outline:4px solid var(--blue);outline-offset:4px}
+.alt{background:var(--ink);color:#fff}
+#title{position:absolute;left:0;right:0;top:8px;text-align:center;transform:rotate(-2deg)}
+#title .eyebrow{font-family:"M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif;font-size:15px;font-weight:800;display:inline-block;color:var(--ink);background:var(--gold);border:3px solid var(--ink);border-radius:99px;padding:1px 12px}
+#title h1{font-size:clamp(30px,5.2dvh,42px);margin:6px 0 0;line-height:1.08;color:var(--ink);-webkit-text-stroke:.16em #fff;paint-order:stroke fill}
+#title h1 span{font-size:1.5em;color:var(--red);-webkit-text-stroke:.06em var(--ink);paint-order:stroke fill;text-shadow:0 .07em 0 var(--ink)}
+#home{position:absolute;left:10px;right:10px;bottom:0;text-align:center}
+#home-instructions{background:var(--cream);border:3px solid var(--ink);border-radius:16px;padding:7px 10px;margin:0 4px 10px;box-shadow:0 4px 0 var(--ink)}
+#home .lead{font-size:19px;font-weight:800;line-height:1.35;margin:0}
+#home .sub{font-size:14px;font-weight:800;line-height:1.5;margin:3px 0 0}
+#go{font-size:23px;min-width:250px;min-height:52px;padding:6px 16px}
+.credit{font-size:12px;font-weight:700;line-height:1.5;text-align:center;margin:8px 0 0;pointer-events:auto}
+.credit a{color:inherit}
+.credit .steam{display:inline-block}
+.voice-credit{font-size:10px;line-height:1.5;text-align:center;margin-top:3px}
+#home .voice-credit{position:absolute;top:100%;left:0;right:0;margin-top:8px}
+#result{position:absolute;left:8px;right:8px;bottom:0;text-align:center;pointer-events:auto;background:var(--cream);border:3px solid var(--ink);border-radius:18px;padding:8px 8px 6px;box-shadow:0 4px 0 var(--ink)}
+.actions{display:flex;justify-content:center;gap:6px}
+.actions .btn,.actions button{font-size:15px;white-space:nowrap;flex:1;padding:5px 3px;min-height:48px;border-radius:12px}
+.actions small{font-size:11px;font-weight:700;line-height:1.3}
+#save{display:none}
+#tip{display:none;margin:6px 0 0;padding:6px;font-size:13px;font-weight:800;line-height:1.4;background:var(--ink);color:#fff;border-radius:10px}
+#result .credit,#result .voice-credit{display:inline-block;margin:6px 4px 0;line-height:16px}
+#result .credit{font-size:10px}
+#steam{margin-top:6px}
+/* Korean (?hl=ko): the web fonts have no Hangul, so Hangul falls back to a heavy local system face. */
+@font-face{font-family:"KoDisplay";src:local("AppleSDGothicNeo-Heavy"),local("Apple SD Gothic Neo Heavy"),local("AppleSDGothicNeo-ExtraBold"),local("AppleSDGothicNeo-Bold"),local("Malgun Gothic Bold"),local("MalgunGothicBold"),local("NotoSansKR-Black"),local("Noto Sans KR Black"),local("NotoSansCJKkr-Black"),local("Noto Sans CJK KR Black"),local("NotoSansKR-Bold"),local("NotoSansCJKkr-Bold");unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7FF}
+html:lang(ko) body{font-family:"M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;word-break:keep-all}
+html:lang(ko) .t{font-family:"Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;word-spacing:.18em}
+/* English (?hl=en): Dela Gothic One's space is very narrow, and the outline closes it up. */
+html:lang(en) .t{word-spacing:.18em}
+html:lang(en) #title h1 span{font-size:min(1.25em,11vw);white-space:nowrap}
+html:lang(en) #home .lead span{display:block}
+html:lang(en) #home .lead .custom{font-size:.8em;color:#5a5270}
+@media(max-width:350px){html:lang(en) #home .lead{font-size:16px}html:lang(en) #home .sub{font-size:13px}}
+@media(max-width:380px){html:lang(en) .actions .btn,html:lang(en) .actions button{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="洋食屋で、オムライスを前に待つ強面の熊田さん。ケチャップのボトルを動かして、注文の文字を書く。"></canvas>
+<div id="ui" class="ui-box">
+  <header id="title" class="t"><h1>オムライスに<br><span>書け！</span></h1></header>
+  <section id="home"><div id="home-instructions"><p class="lead">ケチャップで、文字をなぞれ！</p><p class="sub">爆発する前に、書ききれる？</p></div><button id="go">ご注文、どうぞ！</button><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=omurice&amp;utm_content=start" target="_blank" rel="noopener">『Ink &amp; Sleeves』Steamウィッシュリスト登録受付中</a></div><div class="voice-credit">音声 VOICEVOX:剣崎雌雄</div></section>
+  <section id="result" aria-label="結果" hidden><div class="actions"><button id="again">もう一皿</button><a id="share" class="btn alt" target="_blank" rel="noopener">Xでポスト</a><button id="save" class="alt">画像を保存</button></div><p id="tip" role="status"></p><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a></div><div class="voice-credit">音声 VOICEVOX:剣崎雌雄</div><div id="steam"></div></section>
+</div>
+<script src="steam-card.js?v=1"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), cv=$('cv'), ctx=cv.getContext('2d');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rand=(a,b)=>a+Math.random()*(b-a), lerp=(a,b,k)=>a+(b-a)*k;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const show=(id,on)=>{$(id).hidden=!on;};
+const query=new URLSearchParams(location.search), CARD_MODE=query.has('card');
+const TOUCH=matchMedia('(pointer: coarse)').matches;
+// Every string of the page, by language ('ja' also has the HTML, WORDS and SAY). '|' is a line break in a bubble. The
+// other languages play the same game over the same Japanese voices, with their own words to write.
+const TEXTS={
+  ja:{
+    title:['オムライスに','書け！'], hashtag:'#オムライスに書け', ask:'あなたは、何%？', neat:'きれいさ',
+    ends:{kanpeki:'家宝にする',iiji:'うめえ字',aji:'味のある字',yomenai:'解読不能',kakikake:'書きかけ',rakugaki:'字じゃない',jiken:'事件現場',bushaa:'顔にブシャッ',hakushi:'白紙',futa:'まさかのフタ'},
+    spits:['ブッ','ブピッ','ブブッ'], capOff:'ドバァッ！', blast:'ブシャアッ！', huh:'？',
+    slip:'ご注文の文字', timer:'爆発', hintWrite:'指でなぞって書け！', hintLift:'爆発する前に、指を離せ！',
+    newBest:'自己ベスト更新！', best:n=>`自己ベスト ${n}%`, plate:['爆発する','前に書け！'],
+    shares:{
+      futa:w=>`オムライスに「${w}」と書こうとしたら、ケチャップのフタが取れた。`,
+      hakushi:w=>`「${w}」と注文されたオムライスに、何も書かなかった。`,
+      bushaa:(w,n)=>`オムライスに「${w}」と書いていたら、ケチャップが爆発した。きれいさ${n}%。`,
+      jiken:(w,n)=>`オムライスに「${w}」と書いた、つもりだった。きれいさ${n}%。`,
+      written:(w,n)=>`オムライスに「${w}」と書いた。きれいさ${n}%。`,
+    },
+    named:t=>`【${t}】`,
+    shareSheet:'画像でシェア', save:'画像を保存', post:'Xでポスト<small>画像もコピー</small>',
+    pasteNote:k=>`画像をコピーしました。ポストの画面で ${k} を押すと、あなたのオムライスが付きます`, savedNote:'画像を保存しました。投稿に添付してください',
+  },
+};
+/* ---------- Korean ---------- */
+// Read aloud: ‘냥이’라고, ‘곰’이라고.
+const KO_RAGO=w=>`‘${w}’${(w.charCodeAt(w.length-1)-0xAC00)%28?'이':''}라고`;
+TEXTS.ko={
+  title:['오므라이스에','써라!'], hashtag:'#오므라이스에써라', ask:'너라면 몇 %?', neat:'완성도',
+  ends:{kanpeki:'가보 등극',iiji:'글씨 맛집',aji:'손맛 글씨',yomenai:'해독 불가',kakikake:'쓰다 만 글씨',rakugaki:'글씨 아님',jiken:'사건 현장',bushaa:'얼굴에 푸슉',hakushi:'백지',futa:'뚜껑 대참사'},
+  spits:['뿍','뿌직','뿌북'], capOff:'촤악!', blast:'푸슈욱!', huh:'?',
+  slip:'주문한 글씨', timer:'폭발', hintWrite:'손가락으로 따라 써라!', hintLift:'터지기 전에 손을 떼라!',
+  newBest:'최고 기록 경신!', best:n=>`최고 기록 ${n}%`, plate:['터지기 전에','써라!'],
+  shares:{
+    futa:w=>`오므라이스에 ${KO_RAGO(w)} 쓰려는데 케첩 뚜껑이 빠졌다.`,
+    hakushi:w=>`${KO_RAGO(w)} 써 달라는 오므라이스에 아무것도 안 썼다.`,
+    bushaa:(w,n)=>`오므라이스에 ${KO_RAGO(w)} 쓰다가 케첩이 터졌다. 완성도 ${n}%.`,
+    jiken:(w,n)=>`오므라이스에 ${KO_RAGO(w)} 쓴 줄 알았다. 완성도 ${n}%.`,
+    written:(w,n)=>`오므라이스에 ${KO_RAGO(w)} 썼다. 완성도 ${n}%.`,
+  },
+  named:t=>` [${t}]`,
+  shareSheet:'이미지로 공유', save:'이미지 저장', post:'X에 올리기<small>이미지도 복사</small>',
+  pasteNote:k=>`이미지를 복사했어요. 글쓰기 화면에서 ${k}를 누르면 내 오므라이스가 첨부돼요`, savedNote:'이미지를 저장했어요. 게시물에 첨부해 주세요',
+  page:{
+    desc:'인상 험악한 단골손님이 주문한 건 글씨를 쓴 오므라이스. 케첩이 터지기 전에 예쁘게 쓸 수 있을까? 너라면 완성도 몇 %? 무료 미니게임.',
+    aria:'양식집에서 오므라이스를 앞에 두고 기다리는 인상 험악한 단골손님. 케첩 통을 움직여 주문한 글씨를 쓴다.',
+    lead:'케첩으로 글씨를 따라 써라!', sub:'터지기 전에 다 쓸 수 있을까?', go:'주문하시겠어요?',
+    result:'결과', again:'한 접시 더', share:'X에 올리기', made:'제작', voices:'음성', steam:'『Ink &amp; Sleeves』 Steam에서 찜하기', steamLang:'koreana',
+  },
+  words:{neko:'냥이',inu:'강쥐',kuma:'곰',suki:'사랑',mochi:'떡',uni:'우니',yume:'꿈',mama:'엄마'},
+  letterSize:n=>n===1?146:106,
+  strokes:{
+    '냥':[[[16,10],[16,46],[16,46],[56,41]],[[76,3],[76,57]],[[76,20],[97,20]],[[76,39],[97,39]],[[54,61],[38,66],[33,79],[40,93],[54,97],[69,93],[75,79],[70,66],[54,61]]],
+    '이':[[[34,22],[18,29],[10,48],[17,67],[34,75],[51,67],[58,48],[50,29],[34,22]],[[82,6],[82,94]]],
+    '강':[[[16,12],[50,12],[50,12],[44,34],[22,50]],[[74,5],[74,55]],[[74,29],[95,29]],[[56,62],[42,66],[37,78],[42,90],[56,94],[69,90],[74,78],[70,66],[56,62]]],
+    '쥐':[[[14,13],[56,13],[56,13],[37,31],[13,45]],[[38,30],[60,44]],[[8,62],[68,60],[68,60],[39,61],[38,92]],[[84,5],[84,95]]],
+    '곰':[[[20,7],[78,7],[78,7],[72,34]],[[48,25],[48,46]],[[8,47],[92,47]],[[24,62],[24,95],[24,95],[76,95],[76,95],[76,62],[76,62],[24,62]]],
+    '사':[[[35,14],[28,46],[7,76]],[[29,44],[40,60],[58,74]],[[76,5],[76,95]],[[76,46],[98,46]]],
+    '랑':[[[12,7],[52,7],[52,7],[52,25],[52,25],[13,25],[13,25],[13,45],[13,45],[56,43]],[[76,3],[76,57]],[[76,29],[98,29]],[[54,61],[38,66],[33,79],[40,93],[54,97],[69,93],[75,79],[70,66],[54,61]]],
+    '떡':[[[30,10],[8,10],[8,10],[8,44],[8,44],[31,43]],[[58,10],[37,10],[37,10],[37,44],[37,44],[60,42]],[[65,27],[83,27]],[[83,3],[83,57]],[[24,69],[82,69],[82,69],[82,97]]],
+    '우':[[[50,5],[33,11],[27,26],[34,41],[50,47],[66,41],[73,26],[67,11],[50,5]],[[8,61],[92,61]],[[50,61],[50,97]]],
+    '니':[[[14,18],[14,70],[14,70],[34,69],[60,62]],[[82,6],[82,94]]],
+    '꿈':[[[11,7],[43,7],[43,7],[38,34]],[[54,7],[88,7],[88,7],[83,34]],[[8,46],[92,46]],[[50,46],[50,62]],[[26,68],[26,96],[26,96],[74,96],[74,96],[74,68],[74,68],[26,68]]],
+    '엄':[[[32,8],[17,13],[11,28],[18,43],[32,48],[46,43],[53,28],[47,13],[32,8]],[[58,28],[80,28]],[[80,3],[80,56]],[[28,64],[28,96],[28,96],[80,96],[80,96],[80,64],[80,64],[28,64]]],
+    '마':[[[10,24],[10,74],[10,74],[54,74],[54,74],[54,24],[54,24],[10,24]],[[76,5],[76,95]],[[76,48],[98,48]]],
+  },
+  say:{
+    intro:'오므라이스|하나',
+    ...Object.fromEntries(Object.entries({neko:'냥이',inu:'강쥐',kuma:'곰',suki:'사랑',mochi:'떡',uni:'우니',yume:'꿈',mama:'엄마'}).map(([id,w])=>['o_'+id,KO_RAGO(w)+'|써 줘'])),
+    p_good0:'오,|잘 쓰네', p_good1:'좋아,|그대로 가', p_out0:'삐져나왔어,|삐져나왔어!', p_out1:'야,|어디 가!', p_much0:'너무 많이|뿌렸잖아!', p_much1:'그만,|그만!',
+    p_idle0:'…아직이야?', p_idle1:'…안 써|줄 거야?', p_shake0:'온다,|온다!', p_shake1:'야, 케첩 통이|떨고 있어!',
+    kanpeki:'아까워서|못 먹겠다!', iiji:'맛있다!|글씨 맛집이네!', aji:'…손맛이 있는|글씨네', yomenai:'…뭐라고|쓴 거야?', kakikake:'나머지는!?|나머지는 어디 갔어!', rakugaki:'이건|글씨가 아니잖아!',
+    jiken:'야!|누가 당한 거야!', bushaa:'눈에!|눈에 들어갔어!', hakushi:'내가 뭐|잘못했어?', futa:'뚜껑!|뚜껑 빠졌어!',
+  },
+};
+/* ---------- English ---------- */
+TEXTS.en={
+  title:['Write It','in Ketchup!'], hashtag:'#WriteItInKetchup', ask:'How neat is yours?', neat:'Neatness',
+  ends:{kanpeki:'Family Heirloom',iiji:'Tasty Writing',aji:'Full of Character',yomenai:'Unreadable',kakikake:'Unfinished',rakugaki:'Not Even Writing',jiken:'Crime Scene',bushaa:'Right in the Face',hakushi:'Left Blank',futa:'Loose Cap'},
+  spits:['Pfft','Splrt','Blorp'], capOff:'SPLOOSH!', blast:'SPLAAAT!', huh:'?',
+  slip:'His order', timer:'BOOM', hintWrite:'Trace it with your finger!', hintLift:'Let go before it blows!',
+  newBest:'New best!', best:n=>`Best: ${n}%`, plate:['Write it','before it blows!'],
+  shares:{
+    futa:w=>`I tried to write "${w}" on his omelette in ketchup. The cap came off.`,
+    hakushi:w=>`He asked for "${w}" in ketchup on his omelette. I wrote nothing.`,
+    bushaa:(w,n)=>`I was writing "${w}" on his omelette when the ketchup blew up. ${n}% neat.`,
+    jiken:(w,n)=>`I wrote "${w}" on his omelette in ketchup. Allegedly. ${n}% neat.`,
+    written:(w,n)=>`I wrote "${w}" on his omelette in ketchup. ${n}% neat.`,
+  },
+  named:t=>` [${t}]`,
+  shareSheet:'Share picture', save:'Save picture', post:'Post on X<small>also copies the picture</small>',
+  pasteNote:k=>`Picture copied. Press ${k} in the post to add your omelette`, savedNote:'Picture saved. Add it to your post.',
+  page:{
+    desc:'In Japan, omurice (an omelette over rice) often comes with a word written on it in ketchup. This scary regular wants one. Can you write it neatly before the bottle blows? A free mini game.',
+    aria:'A scary-looking regular waits at a diner with an omelette in front of him. Move the ketchup bottle to write the word he ordered.',
+    lead:'<span class="custom">In Japan, omelette rice can come<br>with a word on it. He wants one.</span><span>Trace it in ketchup!</span>', sub:'Can you finish before it blows?', go:"What'll it be?",
+    result:'Result', again:'Next plate', share:'Post on X', made:'Made by', voices:'Voice', steam:'Wishlist Ink &amp; Sleeves on Steam', steamLang:'english',
+  },
+  words:{neko:'CAT',inu:'DOG',kuma:'BEAR',suki:'LOVE',mochi:'MOCHI',uni:'UNI',mama:'MOM'},
+  letterW:{A:70,B:62,C:66,D:66,E:58,G:72,H:66,I:10,L:52,M:84,N:66,O:78,R:64,T:68,U:66,V:68},
+  letterSize:(n,sum,gaps)=>Math.min(94,((n===4?224:250)-gaps)/sum),
+  strokes:{
+    A:[[[2,97],[35,4],[35,4],[68,97]],[[14,64],[56,64]]],
+    B:[[[8,4],[8,96]],[[8,4],[42,8],[52,25],[42,43],[8,48],[8,48],[50,55],[60,73],[48,91],[8,96]]],
+    C:[[[62,20],[44,5],[22,12],[7,34],[6,64],[20,88],[43,96],[63,81]]],
+    D:[[[8,4],[8,96]],[[8,4],[40,12],[60,36],[60,64],[40,88],[8,96]]],
+    E:[[[56,4],[8,4],[8,4],[8,96],[8,96],[58,96]],[[8,49],[48,49]]],
+    G:[[[64,20],[45,5],[23,12],[7,34],[6,64],[20,88],[45,96],[66,80],[68,56],[68,56],[44,56]]],
+    H:[[[6,4],[6,96]],[[60,4],[60,96]],[[6,50],[60,50]]],
+    I:[[[5,4],[5,96]]],
+    L:[[[8,4],[8,96],[8,96],[50,96]]],
+    M:[[[6,97],[10,4],[10,4],[42,66],[42,66],[74,4],[74,4],[78,97]]],
+    N:[[[6,97],[6,4],[6,4],[60,96],[60,96],[60,4]]],
+    O:[[[39,4],[16,15],[5,50],[16,85],[39,96],[62,85],[73,50],[62,15],[39,4]]],
+    R:[[[8,97],[8,4],[8,4],[44,9],[55,28],[44,47],[8,53],[8,53],[60,97]]],
+    T:[[[2,5],[66,5]],[[34,5],[34,97]]],
+    U:[[[6,4],[6,62],[16,89],[33,96],[50,89],[60,62],[60,4]]],
+    V:[[[2,4],[34,96],[34,96],[66,4]]],
+  },
+  say:{
+    intro:'One omurice.', o_neko:'Write "CAT"|on it.', o_inu:'Write "DOG"|on it.', o_kuma:'Write "BEAR"|on it.', o_suki:'Write "LOVE"|on it.', o_mochi:'Write "MOCHI"|on it.', o_uni:'Write "UNI"|on it.', o_yume:'Write "DREAM"|on it.', o_mama:'Write "MOM"|on it.',
+    p_good0:"Oh,|you're good.", p_good1:"That's it,|keep going.", p_out0:"That's outside|the lines!", p_out1:'Hey, where|are you going?!', p_much0:"That's too much!", p_much1:'Stop,|stop!',
+    p_idle0:'...Well?', p_idle1:"...You're not|writing it?", p_shake0:"She's gonna|blow!", p_shake1:'Hey, the bottle|is shaking!',
+    kanpeki:"I can't eat this,|it's too good!", iiji:"Delicious!|Even the writing!", aji:"...It's got|character.", yomenai:'...What does|it say?', kakikake:"Where's|the rest of it?!", rakugaki:"That's not|even writing!",
+    jiken:"Hey!|Who got hurt?!", bushaa:"My eyes!|It's in my eyes!", hakushi:'Did I do|something wrong?', futa:'The cap!|The cap came off!',
+  },
+};
+/* ---------- the language: ?hl=<code>, or the browser's ---------- */
+const HL=((L)=>{const q=query.get('hl');if(L.includes(q))return q;for(const n of [...(navigator.languages||[]),navigator.language||'']){const p=String(n).toLowerCase().split(/[-_]/)[0];if(L.includes(p))return p;}return 'ja';})(Object.keys(TEXTS));
+const TX=TEXTS[HL], FOREIGN=HL!=='ja';
+// The card for our PC game under the result (utm_content=card; the start screen's line has utm_content=start).
+window.SteamCard?.({into:$('steam'),game:'omurice',lang:HL});
+const URL_PUBLIC='https://lys-games.github.io/mini-games/omurice/', URL_CARD=URL_PUBLIC+'card/'+(FOREIGN?HL+'/':'');
+const HASHTAG=TX.hashtag, T_ASK=TX.ask;
+const DISPLAY=FOREIGN?'X "Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'X "Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+const ROUND=FOREIGN?'800 X "M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'800 X "M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+// Dela Gothic One's space is very narrow: the other languages use a wider one with it.
+const SP=str=>FOREIGN?String(str).replace(/ /g,'\u2002'):str;
+if(FOREIGN) {
+  const p=TX.page;
+  document.documentElement.lang=HL;document.title=TX.title.join(' ');
+  document.querySelector('meta[name=description]').content=p.desc;cv.setAttribute('aria-label',p.aria);
+  $('title').querySelector('h1').innerHTML=`${TX.title[0]}<br><span>${TX.title[1]}</span>`;
+  $('home').querySelector('.lead').innerHTML=p.lead;$('home').querySelector('.sub').innerHTML=p.sub;$('go').textContent=p.go;
+  $('result').setAttribute('aria-label',p.result);$('again').textContent=p.again;$('share').textContent=p.share;$('save').textContent=TX.save;
+  for(const el of document.querySelectorAll('.credit'))el.innerHTML=`${p.made} <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a>${el.closest('#home')?` · <a class="steam" href="https://store.steampowered.com/app/5659460/?l=${p.steamLang}&amp;utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=omurice_${HL}&amp;utm_content=start" target="_blank" rel="noopener">${p.steam}</a>`:''}`;
+  for(const el of document.querySelectorAll('.voice-credit'))el.innerHTML=el.innerHTML.replace('音声',p.voices);
+}
+const INK='#2a2140', RED='#e8483d', GOLD='#ffc83a', CREAM='#fffdf6', GREY='#7b7390', GREEN='#2f9e56';
+const KET='#e3261b', KET_D='#931510', KET_L='#ff9a86', SKIN='#e9b189';
+
+/* ---------- tuning ---------- */
+const PLAY_S=8;              // the round: seconds until the bottle blows
+const SHAKE_S=6;             // from here the bottle shakes and spits while squeezed
+const JACKPOT=1/16;          // the cap comes off
+const CAP_S=1;               // seconds of squeezing before it does
+const FLOW=2500;             // ketchup, in square units per second: the line is thick when slow, thin when fast
+const W_MIN=5, W_MAX=16;     // line width
+const TIP=[6,16];            // the finger, in stage units from the nozzle: near enough that a finger on the dotted line writes on it
+const EGG={x:200,y:452,rx:172,ry:103};
+const CHAR=118, GAP=12;      // the guide's kana size and spacing
+const MANY=.25;              // this much of the egg under ketchup: 事件現場
+const EGG_AREA=Math.PI*EGG.rx*EGG.ry;
+
+/* kana:begin */
+// Each kana as strokes in a 100x100 box, in writing order: points of a smooth curve; a point given twice is a corner.
+const STROKES={
+  'ね':[[[29,10],[29,50],[28,92]],[[10,31],[26,29],[40,26],[40,26],[30,42],[8,72],[8,72],[30,50],[52,34],[70,30],[84,42],[87,62],[82,80],[68,90],[51,87],[47,74],[62,66],[80,73],[96,87]]],
+  'こ':[[[24,24],[46,25],[72,23]],[[20,60],[18,76],[32,85],[54,86],[80,82]]],
+  'い':[[[16,24],[16,50],[23,74],[32,80],[41,66]],[[72,29],[82,46],[87,68]]],
+  'ぬ':[[[18,22],[23,50],[36,76]],[[52,14],[46,46],[32,74],[16,80],[10,64],[22,42],[46,28],[70,32],[85,48],[86,68],[76,85],[59,89],[48,78],[60,67],[78,73],[95,88]]],
+  'く':[[[68,10],[50,30],[28,49],[28,49],[50,70],[70,91]]],
+  'ま':[[[16,26],[50,27],[84,24]],[[20,47],[50,48],[80,45]],[[51,9],[51,40],[51,74],[43,88],[24,89],[15,77],[28,65],[54,69],[84,86]]],
+  'す':[[[8,27],[50,26],[92,24]],[[56,8],[56,30],[55,56],[43,67],[27,61],[21,47],[29,34],[45,33],[57,48],[55,72],[33,91]]],
+  'き':[[[18,25],[50,24],[78,18]],[[16,44],[50,42],[84,36]],[[44,8],[56,34],[74,64],[74,64],[56,58],[40,57]],[[24,66],[24,80],[40,89],[70,89]]],
+  'も':[[[48,8],[42,40],[40,68],[52,88],[72,86],[82,70],[80,54]],[[18,32],[42,35],[68,31]],[[16,54],[40,57],[66,53]]],
+  'ち':[[[14,27],[48,27],[82,23]],[[44,8],[36,36],[25,63],[25,63],[44,50],[66,47],[80,58],[78,76],[60,88],[36,91]]],
+  'う':[[[34,11],[50,15],[66,21]],[[20,43],[44,36],[66,36],[76,50],[70,72],[54,86],[36,93]]],
+  'に':[[[21,14],[16,44],[18,72],[22,90]],[[46,28],[64,30],[86,26]],[[44,64],[46,78],[62,84],[88,81]]],
+  'ゆ':[[[17,20],[13,46],[16,72],[16,72],[24,46],[44,29],[68,29],[84,46],[78,66],[60,72],[42,64]],[[56,9],[60,36],[58,66],[38,92]]],
+  'め':[[[22,20],[28,48],[42,76]],[[62,12],[54,44],[36,74],[19,80],[12,64],[24,42],[50,30],[76,36],[88,54],[80,76],[56,90]]],
+  'マ':[[[12,22],[50,22],[88,20],[88,20],[74,42],[52,64]],[[34,48],[52,66],[68,86]]],
+};
+// A kana as polylines, a point about every 2 units.
+function kanaPaths(k) {
+  return STROKES[k].map(s=>{
+    const runs=[[]];
+    s.forEach((p,i)=>{runs[runs.length-1].push(p);if(i&&s[i-1][0]===p[0]&&s[i-1][1]===p[1]){runs[runs.length-1].pop();runs.push([p]);}});
+    const out=[];
+    for(const r of runs)for(let i=0;i<r.length-1;i++){
+      const a=r[i-1]||r[i],b=r[i],c=r[i+1],d=r[i+2]||c,n=Math.max(2,Math.ceil(Math.hypot(c[0]-b[0],c[1]-b[1])/2));
+      for(let j=out.length?1:0;j<=n;j++){const u=j/n,f=q=>.5*(2*b[q]+(c[q]-a[q])*u+(2*a[q]-5*b[q]+4*c[q]-d[q])*u*u+(3*b[q]-a[q]-3*c[q]+d[q])*u*u*u);out.push([f(0),f(1)]);}
+    }
+    return out;
+  });
+}
+/* kana:end */
+if(FOREIGN)Object.assign(STROKES,TX.strokes);   // letters may be wider or narrower than 100: TX.letterW
+
+/* ---------- words and lines ---------- */
+const WORDS=TX.words||{neko:'ねこ',inu:'いぬ',kuma:'くま',suki:'すき',mochi:'もち',uni:'うに',yume:'ゆめ',mama:'ママ'};
+// Every spoken line, all 熊田さん (VOICEVOX:剣崎雌雄), in his bubble. '|' is a line break. Kept as JSON so
+// tools/voices.py reads it.
+const SAY = [
+  {"id":"intro","text":"オムライス、|ひとつ"},
+  {"id":"o_neko","text":"『ねこ』って、|書いてくれ"},
+  {"id":"o_inu","text":"『いぬ』って、|書いてくれ"},
+  {"id":"o_kuma","text":"『くま』って、|書いてくれ"},
+  {"id":"o_suki","text":"『すき』って、|書いてくれ"},
+  {"id":"o_mochi","text":"『もち』って、|書いてくれ"},
+  {"id":"o_uni","text":"『うに』って、|書いてくれ"},
+  {"id":"o_yume","text":"『ゆめ』って、|書いてくれ"},
+  {"id":"o_mama","text":"『ママ』って、|書いてくれ"},
+  {"id":"p_good0","text":"おっ、|うまいな"},
+  {"id":"p_good1","text":"いいぞ、|その調子だ"},
+  {"id":"p_out0","text":"はみ出てる、|はみ出てる！"},
+  {"id":"p_out1","text":"おい、|どこ行くんだ！"},
+  {"id":"p_much0","text":"かけすぎだ！"},
+  {"id":"p_much1","text":"止めろ、|止めろ！"},
+  {"id":"p_idle0","text":"…まだか？"},
+  {"id":"p_idle1","text":"…書いて|くれないのか？"},
+  {"id":"p_shake0","text":"来るぞ、|来るぞ！"},
+  {"id":"p_shake1","text":"おい、ボトルが|ふるえてるぞ！"},
+  {"id":"kanpeki","text":"もったいなくて、|食えねえ！"},
+  {"id":"iiji","text":"うめえ！|字が、うめえ！"},
+  {"id":"aji","text":"…味のある|字だな"},
+  {"id":"yomenai","text":"…なんて|書いたんだ？"},
+  {"id":"kakikake","text":"続きは！？|続きはどこだ！"},
+  {"id":"rakugaki","text":"これ、|字じゃねえだろ！"},
+  {"id":"jiken","text":"おい！|誰がやられた！"},
+  {"id":"bushaa","text":"目に！|目に入った！"},
+  {"id":"hakushi","text":"俺、なんか|悪いことしたか？"},
+  {"id":"futa","text":"フタ！|フタ取れてるぞ！"}
+];
+if(FOREIGN)for(const l of SAY)l.text=TX.say[l.id];
+const LINE=Object.fromEntries(SAY.map(l=>[l.id,l]));
+// Card pages (card/e<k>.html) follow this order.
+const ENDINGS={
+  kanpeki:{title:TX.ends.kanpeki,good:true,mood:'cry'},
+  iiji:{title:TX.ends.iiji,good:true,mood:'glad'},
+  aji:{title:TX.ends.aji,good:true,mood:'soso'},
+  yomenai:{title:TX.ends.yomenai,mood:'puzzled'},
+  kakikake:{title:TX.ends.kakikake,mood:'panic'},
+  rakugaki:{title:TX.ends.rakugaki,mood:'angry'},
+  jiken:{title:TX.ends.jiken,mood:'panic'},
+  bushaa:{title:TX.ends.bushaa,mood:'blind'},
+  hakushi:{title:TX.ends.hakushi,mood:'sad'},
+  futa:{title:TX.ends.futa,mood:'panic'},
+};
+const CARD_ID=id=>'e'+(Object.keys(ENDINGS).indexOf(id)+1);
+
+/* ---------- layout ---------- */
+// Stage units: 400 wide, 680 tall. Each screen fits a band of the stage between the UI blocks.
+const PLATE=[584,680];   // the score plate alone, for a screen too short for the whole result (a small phone on its side)
+const VIEW={home:[62,566],play:[0,680],result:[34,680]};
+let scale=1, ox=0, oy=0, dpr=1;
+let state='home';
+const layoutGroup=()=>state==='home'?'home':state==='done'?'result':'play';
+function resize() {
+  const box=$('ui').getBoundingClientRect(), g=layoutGroup();
+  let top=box.top+4, bottom=box.bottom;
+  if(g==='home'){top=$('title').getBoundingClientRect().bottom+4;bottom=$('home').getBoundingClientRect().top-6;}
+  if(g==='result')bottom=$('result').getBoundingClientRect().top-8;
+  let [y0,y1]=VIEW[g];
+  if(g==='result'&&(bottom-top)/(y1-y0)<.2)[y0,y1]=PLATE;
+  const was=`${scale} ${ox} ${oy}`;
+  scale=Math.max(.2,Math.min((Math.min(innerWidth,520)-8)/400,(bottom-top)/(y1-y0)));
+  const extra=Math.max(0,(bottom-top)-(y1-y0)*scale);
+  ox=(innerWidth-400*scale)/2;oy=top-y0*scale+(g==='play'?extra/2:extra);
+  if(held&&was!==`${scale} ${ox} ${oy}`){liftPen();held=false;}   // the phone was turned: a finger still down starts a new line at its next move
+  dpr=Math.min(devicePixelRatio||1,3);
+  const w=Math.round(innerWidth*dpr), h=Math.round(innerHeight*dpr);
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
+}
+addEventListener('resize',resize);
+if(window.ResizeObserver)new ResizeObserver(resize).observe($('ui'));
+document.fonts?.ready.then(resize);
+// The web fonts come in pieces: ask for every character the canvas draws, or a rare one shows in another font.
+const loadFonts=()=>{
+  const all=(FOREIGN?JSON.stringify(TX):'')+'オムライスに書け！きれいさ0123456789%？ご注文の文字爆発する前に指でなぞって書けを離せ、ブシャアッドバァピ自己ベスト更新'+T_ASK+Object.values(ENDINGS).map(e=>e.title).join('')+Object.values(WORDS).join('')+SAY.map(l=>l.text).join('');
+  return Promise.all(['60px "Dela Gothic One"','800 30px "M PLUS Rounded 1c"',...(HL==='ko'?['60px KoDisplay']:[])].map(f=>document.fonts?.load(f,all))).catch(()=>{});
+};
+loadFonts();
+function setState(s) { state=s;show('title',s==='home');show('home',s==='home');show('result',s==='done');resize(); }
+
+/* ---------- audio ---------- */
+// Optional files: a missing or undecodable recording is skipped silently, and its text still shows.
+const AUDIO_NAMES=['k_confirmation_001',...SAY.map(l=>'v_'+l.id)];
+const BUILD=1;
+const rawAudio={}, buffers={}, decoded={};
+for(const name of AUDIO_NAMES) rawAudio[name]=fetch('sfx/'+name+'.mp3?v='+BUILD).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+let ac=null, master=null, noise=null;
+function initAudio() {
+  try {
+    if(ac){ac.resume().catch(()=>{});return;}
+    const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+    ac=new Ctx();master=ac.createGain();master.gain.value=query.has('mute')?0:.8;master.connect(ac.destination);   // ?mute=1: silent, for tests and recordings
+    for(const name of AUDIO_NAMES) decoded[name]=rawAudio[name].then(async b=>{if(b)try{buffers[name]=await ac.decodeAudioData(b);}catch(_){}});
+    const len=ac.sampleRate, d=(noise=ac.createBuffer(1,len,ac.sampleRate)).getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+    ac.resume().catch(()=>{});
+  } catch(_) {}
+}
+function play(name,volume=1,rate=1,delay=0) {
+  if(!ac||!buffers[name])return null;
+  const source=ac.createBufferSource(), gain=ac.createGain();source.buffer=buffers[name];source.playbackRate.value=rate;gain.gain.value=volume;
+  source.connect(gain);gain.connect(master);source.start(ac.currentTime+delay);return source;
+}
+function tone(type,f0,f1,s,vol=.2,delay=0) {
+  if(!ac)return;
+  try {
+    const t=ac.currentTime+delay, o=ac.createOscillator(), g=ac.createGain();
+    o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+s);
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+s);
+    o.connect(g);g.connect(master);o.start(t);o.stop(t+s+.02);
+  } catch(_) {}
+}
+function burst(f,s,vol,delay=0) {
+  if(!ac||!noise)return;
+  try {
+    const t=ac.currentTime+delay, n=ac.createBufferSource(), fl=ac.createBiquadFilter(), g=ac.createGain();
+    n.buffer=noise;fl.type='lowpass';fl.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+s);
+    n.connect(fl);fl.connect(g);g.connect(master);n.start(t);n.stop(t+s+.02);
+  } catch(_) {}
+}
+const sBeep=hi=>tone('square',hi?1320:880,hi?1320:880,hi?.25:.1,.07);
+const sSad=()=>{tone('sawtooth',233,220,.22,.1);tone('sawtooth',175,150,.4,.1,.2);};
+const sSpit=()=>{const f=rand(90,150);tone('sawtooth',f,f*.55,.11,.13);burst(1800,.09,.2);};
+const sBlast=()=>{tone('sawtooth',170,38,.6,.3);burst(3200,.55,.7);burst(700,.8,.6,.05);};
+const sTick=()=>tone('triangle',620,620,.04,.08);
+// The squeeze: a wet looping hiss, louder when the line is thick.
+let squeeze=null;
+function squeezeSound(w) {
+  if(!ac||!noise)return;
+  try {
+    if(!squeeze){
+      const n=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain(), o=ac.createOscillator(), og=ac.createGain();
+      n.buffer=noise;n.loop=true;f.type='bandpass';f.frequency.value=900;f.Q.value=1.6;g.gain.value=0;og.gain.value=350;o.frequency.value=17;
+      o.connect(og);og.connect(f.frequency);n.connect(f);f.connect(g);g.connect(master);n.start();o.start();squeeze=g;
+    }
+    squeeze.gain.setTargetAtTime(w>0?.05+.012*w:0,ac.currentTime,.03);
+  } catch(_) {}
+}
+
+/* ---------- voice ---------- */
+// One voice at a time: a line never cuts another, and during play no line starts that would run past the end.
+let T=0, voiceUntil=0, speaker=null, bub=null, generation=0, pops=[];
+const lastSaid={};
+const estimate=text=>clamp(.35+.12*text.replace('|','').length,.7,3);
+const durOf=id=>buffers['v_'+id]?.duration??estimate(LINE[id].text);
+function speak(id,o={}) {
+  const s=durOf(id);
+  speaker=play('v_'+id,1);
+  bub={text:LINE[id].text,until:o.hold?Infinity:T+Math.max(1.1,s+.35),t0:T};
+  voiceUntil=T+s+.08;
+  window.__said?.(id,s);
+  return s;
+}
+function stopVoices() { try{speaker?.stop();}catch(_){} speaker=null;voiceUntil=0;bub=null; }
+// A random line of a family, never the one said last.
+function pickId(prefix) {
+  const ids=SAY.filter(l=>l.id.startsWith(prefix)).map(l=>l.id), options=ids.filter(id=>id!==lastSaid[prefix]);
+  return lastSaid[prefix]=pick(options);
+}
+let said={};
+// One line of a family, once a round, only when nobody is talking and it fits before the end.
+function once(key) {
+  if(said[key]||T<voiceUntil+.25)return;
+  const id=pickId('p_'+key);
+  if(playT+durOf(id)>PLAY_S)return;
+  said[key]=true;speak(id);
+}
+
+/* ---------- ketchup ---------- */
+// What was squeezed out is painted once into three layers (dark edge, red, shine) that are stacked every frame, and
+// counted on a grid of 2-unit cells for the score.
+const KX=-20, KY=318, KW=440, KH=350, KS=3;
+const layers=[0,1,2].map(()=>{const c=document.createElement('canvas');c.width=KW*KS;c.height=KH*KS;const x=c.getContext('2d');x.lineCap='round';x.lineJoin='round';return {c,x};});
+const CW=KW/2, CH=KH/2;
+let grid=new Uint8Array(CW*CH), dots=[], area=0;     // dots: the line's centre points
+function clearKetchup() {
+  for(const l of layers){l.x.setTransform(1,0,0,1,0,0);l.x.clearRect(0,0,l.c.width,l.c.height);l.x.setTransform(KS,0,0,KS,-KX*KS,-KY*KS);}
+  grid.fill(0);dots=[];area=0;
+}
+function markDisc(x,y,r) {
+  const x0=Math.max(0,Math.floor((x-r-KX)/2)), x1=Math.min(CW-1,Math.ceil((x+r-KX)/2)), y0=Math.max(0,Math.floor((y-r-KY)/2)), y1=Math.min(CH-1,Math.ceil((y+r-KY)/2));
+  for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const dx=KX+i*2+1-x, dy=KY+j*2+1-y;if(dx*dx+dy*dy<=r*r&&!grid[j*CW+i]){grid[j*CW+i]=1;area+=4;}}
+}
+function disc(l,x,y,r,col) { const c=layers[l].x;c.fillStyle=col;c.beginPath();c.arc(x,y,Math.max(.1,r),0,Math.PI*2);c.fill(); }
+function shine(x,y,r) { const c=layers[2].x;c.fillStyle=KET_L;c.beginPath();c.ellipse(x-r*.34,y-r*.42,r*.3,r*.17,-.6,0,Math.PI*2);c.fill(); }
+function blob(x,y,r,gloss=true) { disc(0,x,y,r+2,KET_D);disc(1,x,y,r,KET);if(gloss)shine(x,y,r);markDisc(x,y,r); }
+function squirt(ax,ay,bx,by,w0,w1) {
+  const n=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)/2.5));
+  for(let i=1;i<=n;i++){
+    const k0=(i-1)/n, k=i/n, x0=lerp(ax,bx,k0), y0=lerp(ay,by,k0), x=lerp(ax,bx,k), y=lerp(ay,by,k), w=lerp(w0,w1,k);
+    [[0,w+4,KET_D,0,0],[1,w,KET,0,0],[2,w*.2,KET_L,-w*.12,-w*.2]].forEach(([l,lw,col,dx,dy])=>{const c=layers[l].x;c.strokeStyle=col;c.lineWidth=lw;c.beginPath();c.moveTo(x0+dx,y0+dy);c.lineTo(x+dx,y+dy);c.stroke();});
+    markDisc(x,y,w/2);dots.push([x,y]);
+  }
+}
+function dull(x,y,r) { const c=layers[2].x;c.save();c.globalCompositeOperation='destination-out';c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();c.restore(); }   // no shine left under a new blob
+function splat(x,y,r,n,spread) {
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2+rand(-.2,.2), d=r*rand(1.05,spread);const q=rand(.1,.3)*r;
+    if(i%2)squirtLine(x,y,x+Math.cos(a)*d*.8,y+Math.sin(a)*d*.62,q*1.3);
+    blob(x+Math.cos(a)*d,y+Math.sin(a)*d*.75,q);}
+  for(let i=0;i<7;i++){const a=i/7*Math.PI*2;blob(x+Math.cos(a)*r*.5,y+Math.sin(a)*r*.42,r*rand(.5,.66),false);}
+  blob(x,y,r*.8,false);dull(x,y,r*.95);shine(x,y-r*.1,r*.9);
+}
+function squirtLine(ax,ay,bx,by,w) {
+  for(const [l,lw,col] of [[0,w+4,KET_D],[1,w,KET]]){const c=layers[l].x;c.strokeStyle=col;c.lineWidth=lw;c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.stroke();}
+  const n=Math.ceil(Math.hypot(bx-ax,by-ay)/3);for(let i=0;i<=n;i++)markDisc(lerp(ax,bx,i/n),lerp(ay,by,i/n),w/2);
+}
+const drawKetchup=c=>{for(const l of layers)c.drawImage(l.c,KX,KY,KW,KH);};
+
+/* ---------- the guide and the score ---------- */
+let word='neko', guide=[], guidePts=[], guideLen=0, field=null;
+// The word's letters side by side on the egg: cuts are the x between two letters, letterOf the letter of each stroke.
+let cuts=[], letterOf=[];
+function setWord(w) {
+  word=w;
+  const ks=[...WORDS[w]], widths=ks.map(k=>(TX.letterW?.[k]??100)/100), sum=widths.reduce((a,b)=>a+b), gaps=(ks.length-1)*GAP;
+  const size=TX.letterSize?TX.letterSize(ks.length,sum,gaps):CHAR, total=sum*size+gaps;
+  let x0=EGG.x-total/2;guide=[];cuts=[];letterOf=[];
+  ks.forEach((k,i)=>{
+    for(const s of kanaPaths(k)){guide.push(s.map(([x,y])=>[x0+x*size/100,EGG.y-size/2+y*size/100]));letterOf.push(i);}
+    x0+=widths[i]*size+GAP;if(i<ks.length-1)cuts.push(x0-GAP/2);
+  });
+  guidePts=guide.flatMap((s,k)=>s.map(p=>[p[0],p[1],k]));
+  guideLen=guide.reduce((a,s)=>a+s.reduce((b,p,i)=>i?b+Math.hypot(p[0]-s[i-1][0],p[1]-s[i-1][1]):0,0),0);
+  field=new Float32Array(CW*CH);
+  for(let j=0;j<CH;j++)for(let i=0;i<CW;i++)field[j*CW+i]=guideDist(KX+i*2+1,KY+j*2+1);
+}
+function guideDist(x,y) { let m=1e9;for(const p of guidePts){const d=(p[0]-x)**2+(p[1]-y)**2;if(d<m)m=d;}return Math.sqrt(m); }
+// How neat it is. Each kana is first slid onto its guide (up to SLIDE units), because the guide is gone when the
+// omurice is judged: a well-formed kana written a little to the side is still neat. Then
+// cover: how much of the word is there. mess: ketchup outside the word, against what the word needs. off: how far the
+// line runs from the guide on average. missing: strokes that are not there (a wild line leaves none to miss).
+const SLIDE=16;
+function measure() {
+  const strokes=guide.map(()=>0);
+  if(!area)return {cover:0,mess:0,off:0,strokes,missing:strokes.length,score:0};
+  const letters=[...cuts.keys(),cuts.length], side=x=>{let i=0;while(i<cuts.length&&x>=cuts[i])i++;return i;}, kanaOf=k=>letterOf[k];
+  const near=(pts,x,y)=>{let m=1e9,b=null;for(const p of pts){const d=(p[0]-x)**2+(p[1]-y)**2;if(d<m){m=d;b=p;}}return [Math.sqrt(m),b];};
+  const mine=letters.map(k=>dots.filter((d,i)=>side(d[0])===k)), pts=letters.map(k=>guidePts.filter(p=>kanaOf(p[2])===k));
+  const slide=mine.map((ds,k)=>{
+    let sx=0,sy=0;if(ds.length<20)return [0,0];
+    for(let it=0;it<5;it++){let ax=0,ay=0,n=0;
+      for(let i=0;i<pts[k].length;i+=3){const p=pts[k][i],[d,b]=near(ds,p[0]-sx,p[1]-sy);if(d<26){ax+=p[0]-sx-b[0];ay+=p[1]-sy-b[1];n++;}}
+      if(n){sx+=ax/n;sy+=ay/n;}}
+    const l=Math.hypot(sx,sy), q=l>SLIDE?SLIDE/l:1;return [sx*q,sy*q];
+  });
+  let sum=0;const n=guide.map(()=>0);
+  for(const [x,y,k] of guidePts){const a=kanaOf(k),v=clamp(1-(near(mine[a],x-slide[a][0],y-slide[a][1])[0]-3)/13,0,1);sum+=v;strokes[k]+=v;n[k]++;}
+  strokes.forEach((v,k)=>strokes[k]=v/n[k]);
+  const cover=sum/guidePts.length;
+  let bad=0;for(let i=0;i<grid.length;i++)if(grid[i]){
+    const a=side(KX+(i%CW)*2+1), u=clamp((i%CW)+Math.round(slide[a][0]/2),0,CW-1), v=clamp(Math.floor(i/CW)+Math.round(slide[a][1]/2),0,CH-1);
+    bad+=4*clamp((field[v*CW+u]-7)/8,0,1);}
+  const mess=bad/(guideLen*10);
+  let off=0;for(const d of dots){const a=side(d[0]);off+=Math.min(20,near(pts[a],d[0]+slide[a][0],d[1]+slide[a][1])[0]);}off/=Math.max(1,dots.length);
+  const missing=off<5?strokes.filter(v=>v<.2).length:0, far=Math.max(...slide.map(v=>Math.hypot(v[0],v[1])));
+  const score=100*cover**1.3*Math.exp(-1.6*mess)*clamp(1-Math.max(0,off-.7)/16,.2,1)*.78**missing*(1-.008*far);
+  return {cover,mess,off,strokes,missing,score:clamp(Math.round(score),0,100)};
+}
+
+/* ---------- round ---------- */
+let hasStarted=false, timers=[], lastWord='';
+let playT=0, countN=0, squeezed=0, liftT=0, jackpot=false, capOff=false, blasted=false, mood='calm', nextSpit=0, checkT=0, live=null, everDown=false;
+let nib={x:334,y:560,w:0,on:false}, target={x:334,y:560}, faceHit=0, quake=0;
+let auto=null, res=null, best=null, isBest=false, shareFile=null, shareText='', picture=null;
+try{const b=parseFloat(localStorage.getItem('omurice.best'));if(isFinite(b))best=b;}catch(_){}
+const later=(s,fn)=>{const g=generation;timers.push({at:T+s,fn:()=>{if(g===generation)fn();}});};
+function reset() {
+  playT=0;squeezed=0;liftT=0;capOff=false;blasted=false;mood='calm';nextSpit=0;checkT=0;live=null;everDown=false;faceHit=0;quake=0;said={};pops=[];res=null;isBest=false;shareFile=null;
+  nib.on=false;nib.w=0;if(!held){nib.x=target.x=334;nib.y=target.y=560;}clearKetchup();
+}
+function start() {
+  initAudio();generation++;timers=[];stopVoices();reset();
+  jackpot=query.has('futa')||(!query.has('nofuta')&&Math.random()<JACKPOT);
+  const q=query.get('word');
+  setWord(WORDS[q]?q:pick(Object.keys(WORDS).filter(w=>w!==lastWord)));lastWord=word;
+  $('tip').style.display='none';$('save').style.display='none';
+  const first=!hasStarted;hasStarted=true;
+  const g=generation;
+  // He orders over the 3, 2, 1, so the word is known when play starts.
+  const count=()=>{
+    setState('count');countN=3;sBeep();speak('o_'+word);
+    later(.7,()=>{countN=2;sBeep();});later(1.4,()=>{countN=1;sBeep();});
+    later(2.1,()=>{countN=0;sBeep(true);setState('play');playT=0;});
+  };
+  setState('intro');
+  if(!first)return count();
+  // First tap of a visit: give the opening line a moment to decode, or it is silent.
+  Promise.race([decoded['v_intro']||Promise.resolve(),new Promise(r=>setTimeout(r,700))]).then(()=>{
+    if(g!==generation)return;
+    const a=speak('intro');later(a+.2,count);
+  });
+}
+function popText(text,x,y,s=.7,col=RED,size=24) { pops.push({text,x:clamp(x,60,340),y,t0:T,s,col,size}); }
+// The end of a line. A finger that is back on the egg before the next frame starts a new one, never joined to the last.
+function liftPen() { if(nib.on&&nib.w>13){dull(nib.x,nib.y,nib.w/2-1);shine(nib.x,nib.y,nib.w/2);}nib.on=false;nib.w=0; }
+// One step of the bottle: it follows the finger, and squeezes while the finger is down.
+function bottleStep(dt,squeezing) {
+  const k=1-Math.exp(-dt*32), px=nib.x, py=nib.y;
+  if(squeezing&&!nib.on){nib.x=target.x;nib.y=target.y;}
+  else{nib.x=lerp(nib.x,target.x,k);nib.y=lerp(nib.y,target.y,k);}
+  if(!squeezing)return liftPen();
+  const shaky=playT>SHAKE_S?Math.min(1,(playT-SHAKE_S)/(PLAY_S-SHAKE_S)):0;
+  if(!nib.on){nib.on=true;nib.w=8;nib.lx=nib.x;nib.ly=nib.y;blob(nib.x,nib.y,4,false);dots.push([nib.x,nib.y]);return;}
+  const d=Math.hypot(nib.x-px,nib.y-py), v=d/dt;
+  if(v>22){
+    const w=lerp(Math.min(nib.w,W_MAX+4),clamp(FLOW/v,W_MIN,W_MAX),1-Math.exp(-dt*14));
+    squirt(nib.lx,nib.ly,nib.x,nib.y,Math.min(nib.w,W_MAX+4),w);nib.w=w;nib.lx=nib.x;nib.ly=nib.y;
+  } else {   // held still: a growing puddle
+    const r=Math.sqrt((nib.w/2)**2+FLOW*dt/Math.PI*.8);nib.w=Math.min(110,2*r);blob(nib.x,nib.y,nib.w/2,false);
+  }
+  if(shaky&&T>=nextSpit){
+    nextSpit=T+lerp(.3,.11,shaky);
+    for(let i=0;i<2;i++){const a=rand(0,6.28), q=rand(16,28+20*shaky);blob(nib.x+Math.cos(a)*q,nib.y+Math.sin(a)*q*.8,rand(2.4,4+3*shaky));}
+    sSpit();if(Math.random()<.45)popText(pick(TX.spits),nib.x+rand(-60,60),nib.y-34,.5);
+  }
+}
+function popCap() {
+  capOff=true;squeezeSound(0);sBlast();quake=1;
+  splat(clamp(nib.x,130,270),clamp(nib.y,420,480),74,18,1.9);
+  for(let i=0;i<9;i++)blob(EGG.x+rand(-105,105),EGG.y+rand(-48,52),rand(22,40),i%3===0);
+  popText(TX.capOff,200,392,1.3,'#fff',52);
+}
+function blast() {
+  blasted=true;sBlast();quake=1;faceHit=1;
+  splat(clamp(nib.x,50,350),clamp(nib.y,380,540),30,16,2.5);
+  popText(TX.blast,200,372,1.3,'#fff',48);
+}
+const endOf=m=>{
+  if(capOff)return 'futa';
+  if(!area)return 'hakushi';
+  if(blasted)return 'bushaa';
+  if(area>MANY*EGG_AREA)return 'jiken';
+  if(m.missing&&m.mess<.4)return 'kakikake';
+  if(m.score>=92)return 'kanpeki';
+  if(m.score>=75)return 'iiji';
+  if(m.score>=38)return 'aji';
+  if(m.mess>.8||m.off>10)return 'rakugaki';
+  return 'yomenai';
+};
+function playStep(dt) {
+  const down=auto?auto.down:held;
+  if(down)everDown=landed=true;
+  bottleStep(dt,down);
+  squeezeSound(down?Math.min(20,nib.w):0);
+  if(down){squeezed+=dt;liftT=0;}else liftT+=dt;
+  if(jackpot&&squeezed>CAP_S){popCap();return finish();}
+  if(T>=checkT){checkT=T+.35;live=measure();}
+  // What he makes of it.
+  const m=live;
+  if(playT>SHAKE_S-.1&&area){mood='panic';once('shake');}
+  else if(area>.14*EGG_AREA&&m.mess>.6){mood='panic';once('much');}
+  else if(m.mess>.35){mood='panic';once('out');}
+  else if(!area){if(playT>2.4){mood='sad';once('idle');}}
+  else{mood='stare';if(m.cover>.38&&m.mess<.15)once('good');}
+  // Done early: every stroke is there and the bottle is up.
+  if(area&&liftT>.9&&m.cover>.8&&Math.min(...m.strokes)>.5)return finish();
+  if(playT>=PLAY_S){playT=PLAY_S;if(down)blast();finish();}
+}
+function finish() {
+  squeezeSound(0);nib.on=false;held=false;
+  const m=measure(), end=endOf(m), e=ENDINGS[end], score=end==='futa'?0:m.score;
+  res={end,score,word,cover:m.cover,mess:m.mess,off:m.off,area:area/EGG_AREA,t0:T,shown:0,from:Infinity,shownScore:0};
+  setState('reveal');
+  if(e.good&&(best===null||score>best)){isBest=best!==null;best=score;try{localStorage.setItem('omurice.best',String(best));}catch(_){}}
+  shareText=shareOf(res)+`${TX.named(e.title)}\n${T_ASK} ${HASHTAG}`;
+  $('share').href='https://x.com/intent/post?text='+encodeURIComponent(shareText)+'&url='+encodeURIComponent(URL_CARD+CARD_ID(end)+'.html');
+  // He looks at it while the number climbs, then he reacts.
+  const sudden=end==='futa'||end==='bushaa', wait=Math.max(sudden?.7:.35,voiceUntil-T+.1), climb=sudden||end==='hakushi'?.35:1.1;
+  mood=sudden?e.mood:'stare';if(!sudden)bub=null;
+  res.from=T+wait;res.climb=climb;
+  later(wait+climb+.15,()=>{
+    res.shown=T;mood=e.mood;quake=e.good||end==='hakushi'?0:.7;
+    if(e.good)play('k_confirmation_001',.5);else sSad();
+    speak(end,{hold:true});
+    later(Math.max(1.9,durOf(end)+.5),()=>{setState('done');picture=prepareShare(generation);});
+  });
+}
+const shareOf=r=>(TX.shares[r.end]||TX.shares.written)(WORDS[r.word],r.score);
+function update(dt) {
+  if(bub&&T>=bub.until)bub=null;
+  for(let i=timers.length-1;i>=0;i--)if(T>=timers[i].at){const [t]=timers.splice(i,1);t.fn();}
+  pops=pops.filter(p=>T-p.t0<p.s);quake=Math.max(0,quake-dt*1.6);
+  if(state==='home'){demoStep();return;}
+  if(state==='play'){playT+=dt;if(auto)autoStep();playStep(dt);}
+  else if(state==='count'||state==='intro')bottleStep(dt,false);
+  if(state==='reveal'&&res&&T>res.from&&!res.shown){const s=Math.round(res.score*easeOut((T-res.from)/res.climb));if(s!==res.shownScore){res.shownScore=s;sTick();}}
+  if(res&&res.shown)res.shownScore=res.score;
+}
+// The title screen: the bottle writes the word, over and over.
+let demoT=0, demoPlan=null, demoI=0;
+function demoStep() {
+  if(!demoPlan||T-demoT>demoPlan.end+1.6){setWord('neko');clearKetchup();demoPlan=human('neko',{speed:330,noise:2.6,seed:4});demoT=T;demoI=0;nib.on=false;}
+  const t=T-demoT;
+  while(demoI<demoPlan.length&&demoPlan[demoI].t<=t){const p=demoPlan[demoI++];target.x=p.x;target.y=p.y;const keep=playT;playT=0;bottleStep(1/60,p.down);playT=keep;}
+}
+
+/* ---------- away.js: slow phones and leaving the page, the same in every game (source: away/ in the repo, pasted in) ---------- */
+// steps(now): the seconds since the last frame, in pieces of 1/20 s at most, so a slow phone plays the same round as a
+// fast one. A frame more than a quarter of a second late is a pause, not play.
+let frameLast=0;
+function steps(now) {
+  const dt=frameLast?Math.max(0,Math.min(.25,(now-frameLast)/1000)):0, n=Math.ceil(dt/.05-1e-6)||1;frameLast=now;
+  return Array(n).fill(dt/n);
+}
+// away(release): on leaving the page the finger lets go (release) and the sound stops; no frame runs, so the round
+// waits. On coming back both go on from there. A phone that refuses the sound then gets it at the next touch.
+function away(release) {
+  const wake=()=>{if(ac&&!document.hidden)ac.resume().catch(()=>{});};
+  document.addEventListener('visibilitychange',()=>{
+    frameLast=0;
+    if(document.hidden){release();ac?.suspend().catch(()=>{});}else wake();
+  });
+  for(const type of ['pointerdown','touchend','keydown'])addEventListener(type,()=>{if(ac&&ac.state!=='running')wake();},true);
+}
+/* ---------- end of away.js ---------- */
+
+/* ---------- input ---------- */
+let pointerId=null, held=false, landed=false;   // held: a finger is down, also before play starts. landed: the bottle has seen it
+function aim(e) { target.x=clamp((e.clientX-ox)/scale-TIP[0],8,392);target.y=clamp((e.clientY-oy)/scale-TIP[1],336,650); }
+cv.addEventListener('pointerdown',e=>{
+  if(pointerId!==null||state==='home')return;
+  pointerId=e.pointerId;try{cv.setPointerCapture(e.pointerId);}catch(_){}
+  liftPen();aim(e);held=true;landed=false;   // a finger that lands during the countdown writes as soon as play starts
+});
+cv.addEventListener('pointermove',e=>{if(state==='home'||auto)return;if(e.pointerId===pointerId){aim(e);held=true;}else if(pointerId===null&&e.pointerType==='mouse')aim(e);});
+function up(e) {
+  if(e.pointerId!==pointerId)return;
+  if(e.type==='pointerup'&&state==='play'&&held&&!landed&&!auto){bottleStep(0,true);everDown=true;}   // a dot quicker than a frame
+  pointerId=null;held=false;
+}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+away(()=>{pointerId=null;held=false;});
+$('go').addEventListener('click',start);
+$('again').addEventListener('click',start);
+
+/* ---------- art ---------- */
+function txt(c,str,x,y,size,fill,o={}) {
+  c.save();c.translate(x,y);if(o.rot)c.rotate(o.rot);
+  const font=o.font||DISPLAY;if(font===DISPLAY)str=SP(str);c.font=font.replace('X',size+'px');c.textAlign=o.align||'center';c.textBaseline='middle';c.lineJoin='round';
+  if(o.maxW){const w=c.measureText(str).width;if(w>o.maxW){size*=o.maxW/w;c.font=font.replace('X',size+'px');}}
+  if(o.stroke!==null){c.lineWidth=size*(o.sw??.18);c.strokeStyle=o.stroke||INK;c.strokeText(str,0,0);}
+  c.fillStyle=fill;c.fillText(str,0,0);c.restore();
+}
+const plain=(c,str,x,y,size,fill,o={})=>txt(c,str,x,y,size,fill,{font:ROUND,stroke:null,...o});
+function rr(c,x,y,w,h,r) { c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath(); }
+function ell(c,x,y,rx,ry,fill,lw=3,stroke=INK) { c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,Math.PI*2);if(fill){c.fillStyle=fill;c.fill();}if(lw){c.lineWidth=lw;c.strokeStyle=stroke;c.stroke();} }
+const easeOut=k=>1-(1-clamp(k,0,1))**3;
+// A speech bubble: the rounded box and its tail are one closed path, filled and stroked once. The tail leaves the
+// left side and points to (px,py), or with down=true leaves the bottom.
+function bubble(c,x,y,w,h,px,py,lines,size,lw=3,down=false) {
+  const r=Math.min(size*.8,h/2), t=size*.46, ty=clamp(py,y+r+t+1,y+h-r-t-1), tx=clamp(px,x+r+t+1,x+w-r-t-1);
+  c.beginPath();
+  c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.arcTo(x+w,y,x+w,y+r,r);c.lineTo(x+w,y+h-r);c.arcTo(x+w,y+h,x+w-r,y+h,r);
+  if(down){c.lineTo(tx+t,y+h);c.lineTo(px,py);c.lineTo(tx-t,y+h);}
+  c.lineTo(x+r,y+h);c.arcTo(x,y+h,x,y+h-r,r);
+  if(!down){c.lineTo(x,ty+t);c.lineTo(px,py);c.lineTo(x,ty-t);}
+  c.lineTo(x,y+r);c.arcTo(x,y,x+r,y,r);c.closePath();
+  c.fillStyle='#fff';c.fill();c.lineJoin='round';c.lineWidth=lw;c.strokeStyle=INK;c.stroke();
+  lines.forEach((l,i)=>plain(c,l,x+w/2,y+h/2+(i-(lines.length-1)/2)*(size*1.25)+1,size,INK,{maxW:w-size}));
+}
+function drawBubble(c,text,k=1) {
+  const lines=text.split('|'), size=22;
+  c.font=ROUND.replace('X',size+'px');
+  const w=clamp(Math.max(...lines.map(l=>c.measureText(l).width))+28,96,194), h=lines.length*size*1.25+24;
+  c.save();c.translate(193,213);c.scale(k,k);c.translate(-193,-213);
+  bubble(c,202,136-h/2,w,h,193,213,lines,size,3,true);
+  c.restore();
+}
+// The diner: wall, window, menu board, then the gingham table. far: how far the fills reach past the stage.
+function drawPlace(c,rays,t) {
+  c.fillStyle='#ffd96b';c.fillRect(-2000,-600,4400,920);
+  if(rays){c.save();c.beginPath();c.rect(-2000,-600,4400,918);c.clip();c.translate(112,170);c.rotate(t*.25);c.fillStyle='#fff3b8';for(let i=0;i<14;i++){c.rotate(Math.PI/7);c.beginPath();c.moveTo(0,0);c.lineTo(2600,-290);c.lineTo(2600,290);c.closePath();c.fill();}c.restore();}
+  else{c.fillStyle='#ffd05a';for(let x=-1980;x<2400;x+=56)c.fillRect(x,-600,26,860);}
+  c.fillStyle='#c98a4b';c.fillRect(-2000,262,4400,58);c.fillStyle=INK;c.fillRect(-2000,260,4400,3);
+  drawTable(c,-2000,318,4400,FOREIGN?2600:1400);
+  c.fillStyle=INK;c.fillRect(-2000,316,4400,4);
+}
+function drawTable(c,x,y,w,h) {
+  c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
+  c.fillStyle='#f4fbf6';c.fillRect(x,y,w,h);c.fillStyle='rgba(74,170,140,.42)';
+  const x0=Math.floor(x/44)*44, y0=Math.floor(y/44)*44;
+  for(let i=x0;i<x+w;i+=44)c.fillRect(i,y,22,h);
+  for(let j=y0;j<y+h;j+=44)c.fillRect(x,j,w,22);
+  c.restore();
+}
+// The plate, the rice in its egg, parsley. The word goes on the egg.
+function eggPath(c,g=0) {
+  const {x,y,rx,ry}=EGG;c.beginPath();
+  for(let i=0;i<=72;i++){const a=i/72*Math.PI*2, ca=Math.cos(a), sa=Math.sin(a), e=2/2.35;
+    const px=x+Math.sign(ca)*Math.abs(ca)**e*(rx+g), py=y+Math.sign(sa)*Math.abs(sa)**e*(ry+g);i?c.lineTo(px,py):c.moveTo(px,py);}
+  c.closePath();
+}
+function drawPlate(c) {
+  c.fillStyle='rgba(42,33,64,.18)';c.beginPath();c.ellipse(200,470,196,126,0,0,Math.PI*2);c.fill();
+  ell(c,200,456,196,126,'#fff',4);ell(c,200,454,182,114,'#eef3f8',2,'#b9c6d6');
+  // Parsley and a tomato at the plate's edge.
+  for(const [dx,dy,r] of [[0,0,11],[11,-6,9],[13,6,9],[4,9,8]])ell(c,28+dx,520+dy,r,r,'#4bab4e',2.5);
+  ell(c,366,524,13,12,'#ff5a4a',2.5);ell(c,361,519,3.5,2.5,'#ffc2b8',0);
+  eggPath(c);c.fillStyle='#ffd23c';c.fill();
+  c.save();c.clip();
+  c.fillStyle='#ffbe22';c.beginPath();c.rect(0,300,400,300);c.ellipse(EGG.x,EGG.y-9,EGG.rx-2,EGG.ry-4,0,0,Math.PI*2);c.fill('evenodd');
+  c.fillStyle='#ffe27a';c.beginPath();c.ellipse(EGG.x-46,EGG.y-62,92,20,-.09,0,Math.PI*2);c.fill();
+  c.strokeStyle='rgba(214,140,20,.45)';c.lineWidth=2.5;c.lineCap='round';for(const [x,y,w] of [[62,494,30],[318,420,24],[300,520,34],[120,532,26]]){c.beginPath();c.arc(x,y,w,.2*Math.PI,.45*Math.PI);c.stroke();}
+  c.restore();
+  eggPath(c);c.lineJoin='round';c.lineWidth=4;c.strokeStyle=INK;c.stroke();
+}
+function drawGuide(c,a) {
+  if(a<=0)return;
+  c.save();c.globalAlpha=a;c.lineCap='round';c.lineJoin='round';
+  for(const [w,col,dash] of [[13,'#fff4b8',[]],[3,'#a8640c',[1,7]]]){c.lineWidth=w;c.strokeStyle=col;c.setLineDash(dash);for(const s of guide){c.beginPath();s.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();}}
+  c.setLineDash([]);c.restore();
+}
+// The bottle: its nozzle at (x,y), the body under the thumb. swell 0..1: about to blow.
+function drawBottle(c,x,y,swell,squeezing,t,cap=true) {
+  const j=swell?Math.sin(t*70)*2.4*swell:0;
+  c.save();c.translate(x+j,y+Math.cos(t*61)*swell*1.6);c.rotate(-.36);
+  c.lineJoin='round';c.lineWidth=3.5;c.strokeStyle=INK;
+  const s=(squeezing?-3:0)+swell*8, b=cap?28:20;
+  c.beginPath();c.moveTo(-15,b+9);c.bezierCurveTo(-26-s,b+20,-26-s,b+38,-23-s*.8,b+60);c.lineTo(-24,b+98);c.quadraticCurveTo(-24,b+106,-15,b+106);c.lineTo(15,b+106);c.quadraticCurveTo(24,b+106,24,b+98);c.lineTo(23+s*.8,b+60);c.bezierCurveTo(26+s,b+38,26+s,b+20,15,b+9);c.closePath();
+  c.fillStyle=swell>.05?'#ff4a35':'#ee3326';c.fill();c.stroke();
+  c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(-15-s*.6,b+30);c.lineTo(-15-s*.5,b+54);c.stroke();
+  c.save();c.translate(1,b+74);rr(c,-19,-15,38,30,6);c.fillStyle='#fff6d8';c.fill();c.lineWidth=2.5;c.strokeStyle=INK;c.stroke();ell(c,0,2,9,8,'#f0402f',2);c.fillStyle='#3f9b46';c.fillRect(-5,-9,10,4);c.restore();
+  if(cap){c.beginPath();c.moveTo(-3.5,1);c.lineTo(3.5,1);c.lineTo(11,b);c.lineTo(17,b);c.lineTo(17,b+10);c.lineTo(-17,b+10);c.lineTo(-17,b);c.lineTo(-11,b);c.closePath();c.fillStyle='#fff';c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();}
+  else{rr(c,-14,b-2,28,12,4);c.fillStyle=KET;c.fill();c.lineWidth=3;c.stroke();}
+  c.restore();
+}
+function drawCap(c,x,y,rot) { c.save();c.translate(x,y);c.rotate(rot);c.beginPath();c.moveTo(-3.5,-18);c.lineTo(3.5,-18);c.lineTo(11,8);c.lineTo(17,8);c.lineTo(17,18);c.lineTo(-17,18);c.lineTo(-17,8);c.lineTo(-11,8);c.closePath();c.fillStyle='#fff';c.fill();c.lineJoin='round';c.lineWidth=3;c.strokeStyle=INK;c.stroke();c.restore(); }
+// 熊田さん: a flat-top, a scar, a napkin tied round his neck, a spoon and a fork at the ready. m: his face. hit: ketchup
+// on him.
+function drawKuma(c,t,m,hit) {
+  const wild=m==='panic'||m==='angry'||m==='blind', cry=m==='cry';
+  const sh=wild?Math.sin(t*44)*2.4:cry?Math.sin(t*26)*1.6:0, X=112+sh, lean=m==='stare'?6:wild?-4:0, Y=172+lean;
+  c.lineJoin='round';c.lineCap='round';
+  // Black suit, loud shirt.
+  c.beginPath();c.moveTo(-8,322);c.lineTo(2,276);c.quadraticCurveTo(16,246,X-46,238);c.lineTo(X+46,238);c.quadraticCurveTo(208,246,222,276);c.lineTo(232,322);c.closePath();
+  c.fillStyle='#33304a';c.fill();c.lineWidth=4;c.strokeStyle=INK;c.stroke();
+  c.fillStyle='#b26be0';c.beginPath();c.moveTo(X-44,238);c.lineTo(X-24,322);c.lineTo(X+24,322);c.lineTo(X+44,238);c.closePath();c.fill();c.stroke();
+  // Neck and head.
+  rr(c,X-36,Y+44,72,42,12);c.fillStyle='#d99b72';c.fill();c.stroke();
+  const face=m==='angry'?'#ee8f72':m==='panic'?'#e3b79c':SKIN;
+  for(const s of [-1,1])ell(c,X+s*66,Y+6,11,16,face,4);
+  c.beginPath();c.moveTo(X-60,Y-50);c.lineTo(X+60,Y-50);c.quadraticCurveTo(X+68,Y+10,X+58,Y+44);c.quadraticCurveTo(X+44,Y+72,X,Y+73);c.quadraticCurveTo(X-44,Y+72,X-58,Y+44);c.quadraticCurveTo(X-68,Y+10,X-60,Y-50);c.closePath();
+  c.fillStyle=face;c.fill();c.lineWidth=4;c.stroke();
+  // Stubble shade, blush.
+  c.save();c.clip();c.fillStyle='rgba(70,60,90,.2)';c.beginPath();c.ellipse(X,Y+70,58,38,0,0,Math.PI*2);c.fill();
+  if(m==='glad'||cry||m==='calm'||m==='stare'||m==='soso'){c.fillStyle='rgba(255,90,90,.42)';for(const s of [-1,1]){c.beginPath();c.ellipse(X+s*42,Y+20,12,8,0,0,Math.PI*2);c.fill();}}
+  if(m==='panic'||m==='sad'){c.fillStyle='rgba(70,90,180,.26)';c.fillRect(X-70,Y-60,140,46);}
+  c.restore();
+  // Flat-top.
+  c.beginPath();c.moveTo(X-64,Y-22);c.lineTo(X-67,Y-88);c.quadraticCurveTo(X,Y-98,X+67,Y-88);c.lineTo(X+64,Y-22);c.lineTo(X+53,Y-24);c.lineTo(X+50,Y-46);c.lineTo(X-50,Y-46);c.lineTo(X-53,Y-24);c.closePath();c.fillStyle='#2b2738';c.fill();c.strokeStyle=INK;c.stroke();
+  c.strokeStyle='#5a5470';c.lineWidth=3;for(let i=-4;i<=4;i++){c.beginPath();c.moveTo(X+i*13,Y-86);c.lineTo(X+i*13,Y-74);c.stroke();}
+  // Scar.
+  c.strokeStyle='#a5502f';c.lineWidth=3.5;c.beginPath();c.moveTo(X+30,Y+14);c.lineTo(X+50,Y+38);for(const k of [.25,.55,.85]){const a=X+30+20*k,b=Y+14+24*k;c.moveTo(a-5,b+4);c.lineTo(a+5,b-4);}c.stroke();
+  // Brows and eyes.
+  const ey=Y-6;
+  for(const s of [-1,1]){
+    const x=X+s*25;c.strokeStyle='#2b2738';c.lineWidth=9;c.beginPath();
+    const up=m==='sad'||cry||m==='panic', hi=m==='puzzled'&&s>0?-9:0;
+    if(up){c.moveTo(x-s*13,ey-27);c.lineTo(x+s*14,ey-17);}else if(m==='glad'||m==='soso'){c.moveTo(x-s*13,ey-22);c.lineTo(x+s*14,ey-22);}else{c.moveTo(x-s*14,ey-14+hi);c.lineTo(x+s*15,ey-23+hi);}c.stroke();
+    c.strokeStyle=INK;c.lineWidth=4.5;c.beginPath();
+    if(cry||m==='glad'){c.arc(x,ey+5,10,1.12*Math.PI,1.88*Math.PI);c.stroke();}
+    else if(m==='blind'){c.moveTo(x-s*10,ey-7);c.lineTo(x+s*6,ey+1);c.lineTo(x-s*10,ey+9);c.stroke();}
+    else if(m==='panic'){ell(c,x,ey+1,13,13,'#fff',3.5);ell(c,x,ey+1,3.6,3.6,INK,0);}
+    else if(m==='stare'){ell(c,x,ey+2,12,10,'#fff',3.5);ell(c,x+3,ey+6,5.5,5.5,INK,0);ell(c,x+1,ey+4,1.8,1.8,'#fff',0);}
+    else if(m==='sad'){ell(c,x,ey+3,9,9,INK,0);ell(c,x-3,ey,3.4,3.4,'#fff',0);ell(c,x+3,ey+6,2,2,'#fff',0);}
+    else if(m==='soso'){c.moveTo(x-9,ey+1);c.lineTo(x+9,ey+1);c.stroke();ell(c,x,ey+5,4,4,INK,0);}
+    else{ell(c,x,ey+1,10,7.5,'#fff',3);ell(c,x-2,ey+1,3.8,3.8,INK,0);}
+  }
+  // Nose, mouth.
+  c.strokeStyle=INK;c.lineWidth=3.5;c.beginPath();c.moveTo(X-8,Y+18);c.quadraticCurveTo(X,Y+26,X+8,Y+18);c.stroke();
+  const my=Y+44;c.lineWidth=4;c.beginPath();
+  if(m==='panic'||m==='blind'||m==='angry'){const o=8+2*Math.sin(t*20);c.ellipse(X,my,21,o+6,0,0,Math.PI*2);c.fillStyle='#7a2430';c.fill();c.stroke();c.fillStyle='#fff';c.fillRect(X-12,my-o-3,24,6);}
+  else if(cry){c.moveTo(X-24,my-6);c.quadraticCurveTo(X,my-14,X+24,my-6);c.quadraticCurveTo(X+20,my+18,X,my+17);c.quadraticCurveTo(X-20,my+18,X-24,my-6);c.closePath();c.fillStyle='#7a2430';c.fill();c.stroke();ell(c,X,my+11,10,5,'#ff7d7d',0);}
+  else if(m==='glad'){c.arc(X,my-8,21,.04*Math.PI,.96*Math.PI);c.closePath();c.fillStyle='#7a2430';c.fill();c.stroke();}
+  else if(m==='sad'){c.moveTo(X-15,my+5);c.quadraticCurveTo(X-7,my-6,X,my+2);c.quadraticCurveTo(X+7,my-6,X+15,my+5);c.stroke();}
+  else if(m==='stare'){ell(c,X,my,6,5,'#7a2430',3.5);}
+  else if(m==='soso'){c.moveTo(X-14,my-1);c.quadraticCurveTo(X,my+8,X+14,my-3);c.stroke();}
+  else if(m==='puzzled'){c.moveTo(X-13,my+3);c.lineTo(X+12,my-3);c.stroke();}
+  else{c.moveTo(X-14,my);c.lineTo(X+14,my);c.stroke();}
+  // Napkin.
+  c.beginPath();c.moveTo(X-46,Y+72);c.quadraticCurveTo(X,Y+92,X+46,Y+72);c.lineTo(X+58,322);c.lineTo(X-58,322);c.closePath();c.fillStyle='#fff';c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
+  c.strokeStyle='#ffb3c4';c.lineWidth=3;c.beginPath();c.moveTo(X-44,Y+82);c.quadraticCurveTo(X,Y+101,X+44,Y+82);c.stroke();
+  // Tears.
+  if(cry){for(const s of [-1,1]){const x=X+s*28;c.beginPath();c.moveTo(x-7,ey+7);c.quadraticCurveTo(x+s*10-9,Y+30,x+s*14-10,322);c.lineTo(x+s*14+10,322);c.quadraticCurveTo(x+s*10+9,Y+30,x+7,ey+7);c.closePath();c.fillStyle='#8fd3ff';c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();
+    c.strokeStyle='#fff';c.lineWidth=3;c.setLineDash([16,20]);c.lineDashOffset=-t*170;c.beginPath();c.moveTo(x,ey+14);c.quadraticCurveTo(x+s*10,Y+30,x+s*14,320);c.stroke();c.setLineDash([]);}}
+  if(m==='sad'){const k=(t*.8)%1;ell(c,X-30,ey+18+k*46,5,7.5,'#8fd3ff',2.5);}
+  if(m==='panic'){ell(c,X+74,Y-34,6,10,'#8fd3ff',3);ell(c,X-76,Y-14,5,8,'#8fd3ff',3);}
+  if(m==='puzzled')txt(c,TX.huh,X+64,Y-86,40,'#fff',{rot:.2});
+  if(m==='angry'){c.save();c.translate(X+44,Y-52);for(const [lw,col] of [[8,'#fff'],[4,RED]]){c.lineWidth=lw;c.strokeStyle=col;for(let i=0;i<4;i++){c.rotate(Math.PI/2);c.beginPath();c.arc(10,10,7,Math.PI,1.5*Math.PI);c.stroke();}}c.restore();}
+  // Ketchup on his face and napkin.
+  if(hit){
+    const bl=[[-26,-10,20],[24,-4,17],[2,16,13],[-46,22,8],[46,26,9],[-8,-34,10],[14,92,15],[-22,112,11],[34,122,8],[-12,60,7]];
+    for(const [col,g] of [[KET_D,3],[KET,0]])for(const [x,y,r] of bl){ell(c,X+x,Y+y,r+g,r*.86+g,col,0);if(r>12){rr(c,X+x-4-g,Y+y,8+2*g,r+15+g,4);c.fillStyle=col;c.fill();}}
+    for(const [x,y,r] of bl)if(r>9)ell(c,X+x-r*.35,Y+y-r*.35,r*.26,r*.16,KET_L,0);
+  }
+  // Fists on the table with the spoon and the fork.
+  const lift=wild||cry||m==='glad'?Math.abs(Math.sin(t*9))*9:0;
+  for(const s of [-1,1]){
+    const x=X-sh+s*88, y=300-lift;c.save();c.translate(x,y);c.rotate(s*.1);
+    c.fillStyle='#dfe6ee';c.lineWidth=3;c.strokeStyle=INK;
+    if(s<0){rr(c,-4,-44,8,40,3);c.fill();c.stroke();ell(c,0,-54,11,16,'#dfe6ee',3);}
+    else{rr(c,-4,-36,8,34,3);c.fill();c.stroke();c.beginPath();c.moveTo(-11,-66);c.lineTo(-11,-44);c.quadraticCurveTo(-11,-34,0,-34);c.quadraticCurveTo(11,-34,11,-44);c.lineTo(11,-66);c.lineTo(6,-66);c.lineTo(6,-46);c.lineTo(2.5,-46);c.lineTo(2.5,-66);c.lineTo(-2.5,-66);c.lineTo(-2.5,-46);c.lineTo(-6,-46);c.lineTo(-6,-66);c.closePath();c.fill();c.stroke();}
+    rr(c,-18,-14,36,32,12);c.fillStyle=SKIN;c.fill();c.lineWidth=3.5;c.stroke();c.lineWidth=2.5;for(const k of [-6,2,10]){c.beginPath();c.moveTo(k,-12);c.lineTo(k,0);c.stroke();}
+    c.restore();
+  }
+}
+function drawHearts(c,t) {
+  for(let i=0;i<7;i++){const u=(t*.4+i*.143)%1, x=[206,30,236,8,262,40,216][i]+Math.sin(t*2+i)*8, y=300-u*230;c.save();c.globalAlpha=clamp((1-u)*3,0,1);c.translate(x,y);const s=.7+(i%3)*.25;c.scale(s,s);c.beginPath();c.moveTo(0,10);c.bezierCurveTo(-22,-6,-10,-20,0,-8);c.bezierCurveTo(10,-20,22,-6,0,10);c.closePath();c.fillStyle='#ff6f91';c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();c.restore();}
+}
+// The order slip.
+function drawSlip(c,x,y,k=1) {
+  c.save();c.translate(x,y);c.rotate(.05);c.scale(k,k);
+  rr(c,-52,-33,104,66,5);c.fillStyle='#fffaf0';c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();
+  plain(c,TX.slip,0,-19,13,GREY,{maxW:92});txt(c,WORDS[word],0,9,31,INK,{stroke:null,maxW:88});c.restore();
+}
+function drawTimer(c) {
+  const left=clamp(1-playT/PLAY_S,0,1), z=362*(1-SHAKE_S/PLAY_S), hot=playT>SHAKE_S;
+  rr(c,16,10,368,20,10);c.fillStyle='#fff';c.fill();
+  c.save();rr(c,19,13,362,14,7);c.clip();
+  c.fillStyle='#ffd3cb';c.fillRect(19,13,z,14);
+  c.fillStyle=hot?RED:GOLD;c.fillRect(19,13,362*left,14);if(!hot){c.fillStyle='#ff8a73';c.fillRect(19,13,Math.min(z,362*left),14);}
+  c.restore();
+  rr(c,16,10,368,20,10);c.lineWidth=3;c.strokeStyle=INK;c.stroke();
+  txt(c,TX.timer,19+z/2,42,20,hot?RED:INK,{font:ROUND,sw:.3,stroke:'#fff'});
+}
+function drawScene(c,t) {
+  const good=res&&res.shown&&ENDINGS[res.end].good, playing=state==='play'||state==='count'||state==='intro';
+  c.save();
+  if(quake>0)c.translate(Math.sin(t*61)*9*quake,Math.cos(t*53)*8*quake);
+  drawPlace(c,!!(good&&res.score>=75),t);
+  drawKuma(c,t,state==='home'?'stare':mood,faceHit);
+  if(good&&res.score>=75)drawHearts(c,t);
+  drawPlate(c);
+  // The guide fades once the word is served: the picture is only what was written.
+  if(state!=='reveal'&&state!=='done')drawGuide(c,1);
+  drawKetchup(c);
+  if(state==='play'&&!everDown&&!auto){const p=guide[0][0], k=.5+.5*Math.sin(t*8);ell(c,p[0],p[1],9+4*k,9+4*k,'rgba(232,72,61,.35)',3,RED);}
+  if(state!=='home')drawSlip(c,330,262);
+  if(playing||state==='home'){
+    const swell=state==='play'&&playT>SHAKE_S?clamp((playT-SHAKE_S)/(PLAY_S-SHAKE_S),.25,1):0;
+    if(state!=='home'||T-demoT<demoPlan?.end+.3)drawBottle(c,nib.x,nib.y,swell,nib.on,t);
+  }
+  if(capOff){const u=clamp((T-res?.t0||0)/.6,0,1);drawCap(c,lerp(nib.x,352,u),lerp(nib.y,360,u)-Math.sin(u*Math.PI)*120,u*9.9);}
+  c.restore();
+  if(bub&&state!=='home')drawBubble(c,bub.text,.7+.3*easeOut((T-bub.t0)/.12));
+  for(const p of pops){const u=(T-p.t0)/p.s;c.globalAlpha=clamp((1-u)*3,0,1);txt(c,p.text,p.x,p.y-u*22,p.size,p.col,p.col==='#fff'?{sw:.22,stroke:KET_D,rot:-.06}:{stroke:'#fff',sw:.3});c.globalAlpha=1;}
+  if(playing&&state!=='intro')drawTimer(c);
+  if(state==='count'&&countN)txt(c,String(countN),EGG.x,EGG.y,130,'#fff',{sw:.14});
+  if((state==='count'||(state==='play'&&!everDown&&playT<2.6))){
+    txt(c,TX.hintWrite,168,612,26,'#fff',{font:ROUND,sw:.3,maxW:312});txt(c,TX.hintLift,168,646,24,GOLD,{font:ROUND,sw:.3,maxW:312});
+  }
+  if(res&&(state==='reveal'||state==='done')&&T>res.from)drawScore(c);
+}
+function drawScore(c) {
+  const e=ENDINGS[res.end], k=easeOut((T-res.from)/.2), shown=res.shown>0;
+  c.save();c.translate(200,632);c.scale(.8+.2*k,.8+.2*k);c.globalAlpha=k;
+  rr(c,-192,-44,384,88,16);c.fillStyle=CREAM;c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
+  const col=e.good?GREEN:RED;
+  plain(c,TX.neat,-180,-22,15,INK,{align:'left'});
+  txt(c,shown||res.from<T?res.shownScore+'%':'',-180,13,46,shown?col:INK,{stroke:null,align:'left',maxW:150});
+  if(shown){
+    txt(c,e.title,84,isBest||best!==null?-10:0,34,col,{stroke:null,maxW:FOREIGN?190:206});
+    if(isBest)plain(c,TX.newBest,84,25,15,RED);else if(best!==null)plain(c,TX.best(best),84,25,14,GREY);
+  }
+  c.restore();
+}
+function frame(now) {
+  for(const dt of steps(now))if(!document.hidden&&dt>0&&!CARD_MODE){T+=dt;update(dt);}
+  ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*ox,dpr*oy);
+  drawScene(ctx,T);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- share picture ---------- */
+// 1200x675, the omurice first and largest: exactly the ketchup that is on it, his verdict and the number. 'card': the
+// link preview of an ending, on a sample omurice. 'thumb': the game's thumbnail.
+async function drawShareImage(what) {
+  await loadFonts();
+  const c=document.createElement('canvas');c.width=1200;c.height=675;
+  const x=c.getContext('2d'), thumb=what==='thumb', e=thumb?null:ENDINGS[res.end];
+  // The table fills the picture; the diner is a panel on the right with him in it.
+  x.save();x.scale(1.9,1.9);drawTable(x,0,0,632,356);x.restore();
+  x.save();x.translate(-2,-528);x.scale(1.99,1.99);drawPlate(x);if(thumb)drawGuide(x,1);drawKetchup(x);
+  if(thumb)drawBottle(x,nib.x,nib.y,0,true,0);x.restore();
+  x.save();rr(x,804,176,372,300,26);x.clip();x.translate(804+186-112*1.18,176+300-322*1.18+6);x.scale(1.18,1.18);
+  drawPlace(x,!!(e&&e.good&&(res.score>=75)),.3);drawKuma(x,.36,e?e.mood:'stare',faceHit);x.restore();
+  rr(x,804,176,372,300,26);x.lineWidth=6;x.strokeStyle=INK;x.stroke();
+  if(!thumb)drawSlip(x,92,606,1.4);
+  if(FOREIGN) {   // both halves side by side, shrunk together to the width left of the bubble
+    const wide=(i,size)=>{x.font=DISPLAY.replace('X',size+'px');return x.measureText(SP(TX.title[i])).width;};
+    const w0=wide(0,52), k=Math.min(1,654/(w0+20+wide(1,72)));
+    txt(x,TX.title[0],34,72,52*k,INK,{align:'left',stroke:'#fff',sw:.24});txt(x,TX.title[1],34+(w0+20)*k,71,72*k,RED,{align:'left',sw:.14});
+  } else {txt(x,TX.title[0],34,72,52,INK,{align:'left',stroke:'#fff',sw:.24});txt(x,TX.title[1],404,71,72,RED,{align:'left',sw:.14});}
+  const line=(e?LINE[res.end]:LINE.o_neko).text.split('|');
+  bubble(x,720,29,456,125,968,205,line,line.some(l=>l.length>8)?42:46,5,true);
+  // The score plate.
+  rr(x,804,489,372,156,24);x.fillStyle=CREAM;x.fill();x.lineWidth=5;x.strokeStyle=INK;x.stroke();
+  if(what==='result') {
+    plain(x,TX.neat,826,530,26,INK,{align:'left'});
+    txt(x,res.score+'%',1158,540,74,e.good?GREEN:RED,{align:'right',stroke:null});
+    txt(x,e.title,990,614,46,INK,{stroke:null,maxW:336});
+  } else if(e) {
+    txt(x,e.title,990,540,54,e.good?GREEN:RED,{stroke:null,maxW:336});txt(x,T_ASK,990,614,40,INK,{stroke:null,maxW:336});
+  } else {
+    txt(x,TX.plate[0],990,540,48,RED,{stroke:null,maxW:336});txt(x,TX.plate[1],990,608,48,RED,{stroke:null,maxW:336});
+  }
+  return new Promise(done=>c.toBlob(done,'image/png'));
+}
+async function prepareShare(g) {
+  try {
+    const blob=await drawShareImage('result');
+    if(g!==generation||!blob)return;
+    shareFile=new File([blob],'omurice.png',{type:'image/png'});
+    // Phones that can share files: the picture is the main way to post, so its button leads.
+    const sheet=canShareFile();
+    $('save').textContent=sheet?TX.shareSheet:TX.save;
+    $('save').className=sheet?'':'alt';
+    $('save').style.display=TOUCH?'inline-flex':'none';
+    resize();
+  } catch(err) { console.warn('share image',err); }
+}
+const canShareFile=()=>!!(TOUCH&&shareFile&&navigator.canShare&&navigator.share&&navigator.canShare({files:[shareFile]}));
+function download() {
+  const a=document.createElement('a'), url=URL.createObjectURL(shareFile);
+  a.href=url;a.download=shareFile.name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+function note(text) { const el=$('tip');el.textContent=text;el.style.display='block';resize(); }
+// On PC the picture goes to the clipboard first (⌘V / Ctrl+V into the post), falling back to a download;
+// X opens after the copy, while the page still has focus.
+if(!TOUCH)$('share').innerHTML=TX.post;
+$('share').addEventListener('click',async e=>{
+  if(TOUCH)return;
+  e.preventDefault();
+  if(!shareFile)await picture;   // still being drawn
+  const href=$('share').href, paste=/Mac/.test(navigator.platform)?'⌘V':'Ctrl+V';
+  if(shareFile)try {
+    await navigator.clipboard.write([new ClipboardItem({'image/png':shareFile})]);
+    note(TX.pasteNote(paste));
+  } catch(err) { console.warn('clipboard',err);download();note(TX.savedNote); }
+  window.open(href,'_blank','noopener');
+});
+$('save').addEventListener('click',e=>{
+  e.currentTarget.blur();
+  if(!shareFile)return;
+  if(!canShareFile())return download();
+  navigator.share({files:[shareFile],text:shareText,url:URL_PUBLIC+(FOREIGN?'?hl='+HL:'')}).catch(err=>{
+    if(err.name!=='AbortError'&&err.name!=='InvalidStateError'){console.warn('share',err);download();}   // the sheet was closed, or is still open from the last tap
+  });
+});
+function showPicture(blob) {
+  const i=new Image();i.id='preview';i.src=URL.createObjectURL(blob);
+  i.style.cssText='position:fixed;left:0;top:0;width:1200px;height:675px;z-index:99';document.body.append(i);
+}
+
+/* ---------- a hand, for the title, the cards and the tests ---------- */
+// A timed path of the nozzle over the word: [{t,x,y,down}], 60 a second. speed: units per second; noise: how far the
+// hand wanders; dx, dy: a constant miss; until: the last second it draws.
+function human(w,{speed=260,noise=3,gap=.28,wait=.3,dx=0,dy=0,seed=1,until=99,keep=1}={}) {
+  const prev=word;setWord(w);
+  let s=seed*9301+7;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647;};
+  const wob=[0,1].map(()=>[0,1,2].map(i=>[rnd()*6.28,[2.1,4.6,9.5][i]*(.8+.4*rnd()),[.75,.5,.25][i]])), w2=(k,t)=>noise*wob[k].reduce((a,[p,f,g])=>a+g*Math.sin(p+f*t),0)*1.3;
+  const plan=[];let t=wait, last=null;const D=1/60;
+  const put=(x,y,down)=>{plan.push({t,x:x+dx+w2(0,t),y:y+dy+w2(1,t),down:down&&t<until});t+=D;};
+  const n=Math.ceil(guide.length*keep);
+  for(const st of guide.slice(0,n)){
+    if(last){const m=Math.round(gap/D);for(let i=1;i<=m;i++)put(lerp(last[0],st[0][0],i/m),lerp(last[1],st[0][1],i/m),false);}
+    else put(st[0][0],st[0][1],false);
+    let i=0, acc=0;put(st[0][0],st[0][1],true);
+    while(i<st.length-1){acc+=speed*D;while(i<st.length-1){const d=Math.hypot(st[i+1][0]-st[i][0],st[i+1][1]-st[i][1]);if(acc<d)break;acc-=d;i++;}put(st[i][0],st[i][1],true);}
+    last=st[st.length-1];
+  }
+  t+=D;plan.push({t,x:last[0],y:last[1],down:false});plan.end=t;setWord(prev);return plan;
+}
+function scribble({speed=700,secs=7,wait=.3,seed=1,hold=true}={}) {
+  const plan=[];for(let t=wait;t<wait+secs;t+=1/60){const a=(t-wait)*speed/80;plan.push({t,x:200+120*Math.sin(a*.63+seed),y:452+62*Math.sin(a*1.37+seed*2),down:true});}
+  if(!hold)plan.push({t:wait+secs,x:200,y:452,down:false});plan.end=wait+secs;return plan;
+}
+function autoStep() {
+  const p=auto.plan;while(auto.i<p.length&&p[auto.i].t<=playT){const q=p[auto.i++];target.x=q.x;target.y=q.y;auto.down=q.down;}
+}
+const SAMPLE={
+  kanpeki:()=>human('neko',{speed:230,noise:.6}),
+  iiji:()=>human('neko',{speed:270,noise:4,seed:3}),
+  aji:()=>human('neko',{speed:340,noise:9,seed:5}),
+  yomenai:()=>human('neko',{speed:420,noise:13,seed:9}),
+  kakikake:()=>human('neko',{speed:240,noise:2,keep:.5}),
+  rakugaki:()=>scribble({speed:620,secs:3,hold:false}),
+  jiken:()=>scribble({speed:420,secs:6.9,hold:false}),
+  bushaa:()=>{const p=human('neko',{speed:150,noise:2});for(const q of p)if(q.t>6)q.down=true;p.push({...p[p.length-1],t:p.end+.02,down:true});return p;},
+  hakushi:()=>[],
+  futa:()=>human('neko',{speed:260,noise:2}),
+};
+// Plays a whole round at once, without sound or voices.
+function simulate(w,plan,futa=false) {
+  generation++;timers=[];held=false;reset();setWord(w);jackpot=futa;auto={plan,i:0,down:false};state='play';
+  while(state==='play'){playT+=1/60;T+=1/60;autoStep();playStep(1/60);}
+  stopVoices();timers=[];auto=null;pops=[];quake=0;return res;
+}
+if(CARD_MODE) {
+  show('home',false);show('title',false);
+  const what=query.get('card')||'thumb', id=ENDINGS[what]?what:query.get('end');
+  if(ENDINGS[id]){simulate('neko',SAMPLE[id](),id==='futa');mood=ENDINGS[res.end].mood;res.shown=T;console.log('sample',id,JSON.stringify(res));}
+  else{reset();setWord('neko');const p=human('neko',{speed:230,noise:1.5,keep:.99}).filter(q=>q.t<3.6);for(const q of p){target.x=q.x;target.y=q.y;bottleStep(1/60,q.down);}}
+  setTimeout(()=>drawShareImage(ENDINGS[what]?'result':ENDINGS[id]?'card':'thumb').then(showPicture),300);
+}
+
+/* ---------- boot ---------- */
+// ?card draws the thumbnail, ?card=card&end=<ending id> that ending's link preview, ?card=<ending id> a sample of its
+// result picture. ?word=<id> picks the word, ?futa forces the loose cap, ?nofuta rules it out, ?mute=1 silences all.
+if(!CARD_MODE)setState('home');else{state='card';resize();}
+requestAnimationFrame(frame);
+// Where the bubble's tail meets its box, in screen pixels (for the tail-joint check).
+window.__bubbleAt=()=>bub?{x:ox+222*scale,y:oy+176*scale}:null;
+// For tests and the promo recorder.
+window.__game={get state(){return state;},get res(){return res;},get playT(){return playT;},get live(){return live;},simulate,human,scribble,
+  play(plan){auto={plan,i:0,down:false};},
+  finger:(x,y)=>({x:ox+(x+TIP[0])*scale,y:oy+(y+TIP[1])*scale})};
+</script>
+</body>
+</html>
