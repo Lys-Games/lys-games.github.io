@@ -101,14 +101,28 @@ button:active,.btn:active{transform:translateY(calc(var(--u)*4));box-shadow:0 ca
 /* Korean (?hl=ko): the web font has no Hangul, so Hangul falls back to a heavy local system face. */
 @font-face{font-family:"KoDisplay";src:local("AppleSDGothicNeo-Heavy"),local("Apple SD Gothic Neo Heavy"),local("AppleSDGothicNeo-ExtraBold"),local("AppleSDGothicNeo-Bold"),local("Malgun Gothic Bold"),local("MalgunGothicBold"),local("NotoSansKR-Black"),local("Noto Sans KR Black"),local("NotoSansCJKkr-Black"),local("Noto Sans CJK KR Black"),local("NotoSansKR-Bold"),local("NotoSansCJKkr-Bold");unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7FF}
 html:lang(ko) body{font-family:"Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;word-break:keep-all}
+/* English (?hl=en): Dela Gothic One is wide and its space very narrow. */
+html:lang(en) body{word-spacing:.18em}
+html:lang(en) #result .label,html:lang(en) #rcom,html:lang(en) #rpain,html:lang(en) #rbest,html:lang(en) #tip,html:lang(en) .credit,html:lang(en) #share small{word-spacing:0;font-family:"Hiragino Sans","Helvetica Neue",Arial,system-ui,sans-serif}
+html:lang(en) #title .s{font-size:calc(var(--u)*44)}
+html:lang(en) #start .tag{font-size:calc(var(--u)*21)}
+html:lang(en) #start .sub{font-size:calc(var(--u)*16)}
+html:lang(en) #bubble{text-wrap:balance}
+html:lang(en) #big.go{font-size:calc(var(--u)*66)}
+html:lang(en) #telop{font-size:calc(var(--u)*22)}
+html:lang(en) #hint{font-size:calc(var(--u)*25)}
+html:lang(en) #rrank{font-size:calc(var(--u)*36)}
+html:lang(en) #result .btn,html:lang(en) #result button{font-size:calc(var(--u)*16);padding:.45em .8em}
 html:lang(ko) #result .label,html:lang(ko) #rcom,html:lang(ko) #rpain,html:lang(ko) #rbest,html:lang(ko) #tip{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif}
 /* On a phone X's toolbar can cover the bottom of the page: the buttons stay above it, only the credits may go under. The
    result's three buttons share one row, so the raised card leaves his face and bubble in view. */
 html.phone #start{bottom:max(calc(var(--u)*6 + env(safe-area-inset-bottom)),calc(16vh + env(safe-area-inset-bottom) - var(--u)*36))}
-html.phone #start .tag{font-size:calc(var(--u)*19.5)}
-html.phone #start .tag br{display:none}
+html.phone:not(:lang(en)) #start .tag{font-size:calc(var(--u)*19.5)}
+html.phone:not(:lang(en)) #start .tag br{display:none}
 html.phone #result{bottom:max(calc(var(--u)*8 + env(safe-area-inset-bottom)),calc(16vh + env(safe-area-inset-bottom) - var(--u)*46))}
 html.phone #result .btn,html.phone #result button{font-size:calc(var(--u)*15);padding:.65em .55em;margin:calc(var(--u)*8) calc(var(--u)*2.5) calc(var(--u)*6)}
+html.phone:lang(en) #result .btn,html.phone:lang(en) #result button{font-size:calc(var(--u)*12);padding:.95em .45em}
+html.phone:lang(en) #start .tag{font-size:calc(var(--u)*18)}
 </style>
 </head>
 <body>
@@ -147,11 +161,11 @@ html.phone #result .btn,html.phone #result button{font-size:calc(var(--u)*15);pa
 'use strict';
 if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=CanvasRenderingContext2D.prototype.rect;   // older browsers: square corners
 const $ = id => document.getElementById(id);
-// ?hl=ja or ?hl=ko picks the language; otherwise the first device language the game has (navigator.languages,
+// ?hl=ja, ?hl=ko or ?hl=en picks the language; otherwise the first device language the game has (navigator.languages,
 // then navigator.language), and Japanese when none matches.
-const HL=((L)=>{const q=new URLSearchParams(location.search).get('hl');if(L.includes(q))return q;for(const n of [...(navigator.languages||[]),navigator.language||'']){const p=String(n).toLowerCase().split(/[-_]/)[0];if(L.includes(p))return p;}return 'ja';})(['ja','ko']);
-const KO = HL === 'ko';
-const L = (ja, ko) => KO ? ko : ja;
+const HL=((L)=>{const q=new URLSearchParams(location.search).get('hl');if(L.includes(q))return q;for(const n of [...(navigator.languages||[]),navigator.language||'']){const p=String(n).toLowerCase().split(/[-_]/)[0];if(L.includes(p))return p;}return 'ja';})(['ja','ko','en']);
+const KO = HL === 'ko', EN = HL === 'en';
+const L = (ja, ko, en) => EN ? en : KO ? ko : ja;
 const cv = $('cv'), ctx = cv.getContext('2d'), ui = $('ui');
 const rand = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -183,6 +197,26 @@ if (KO) {
   for (const el of document.querySelectorAll('.credit')) el.innerHTML = el.innerHTML.replace('by <a', '제작 <a').replace('Ink &amp; Sleeves on Steam', '『Ink &amp; Sleeves』 Steam에서 찜하기').replace('utm_campaign=bandage', 'utm_campaign=bandage_ko').replace('音声', '음성');
 }
 
+if (EN) {
+  document.documentElement.lang = 'en'; document.title = 'Rip It Off!';
+  const meta = (sel, v) => document.querySelector(sel).setAttribute('content', v);
+  meta('meta[name=description]', "Rip the bandage off Mr. Woolley's hairy arm in one go. The faster you rip, the less it hurts. A free mini game by Lys Games.");
+  meta('meta[property="og:title"]', 'Rip It Off!');
+  meta('meta[property="og:description"]', "Rip off Mr. Woolley's bandage in one go. The faster you rip, the less it hurts.");
+  meta('meta[property="og:url"]', 'https://lys-games.github.io/mini-games/bandage/?hl=en');
+  $('title').innerHTML = '<span class="s">Rip It</span><span class="b">Off!</span>';
+  $('time').querySelector('small').textContent = 's';
+  document.querySelector('#gw .t').textContent = 'Pain';
+  $('hint').innerHTML = 'One quick rip! <b>▶▶</b><small>The faster, the less it hurts</small>';
+  document.querySelector('#start .tag').innerHTML = "Rip off Mr. Woolley's<br>bandage in one go!";
+  document.querySelector('#start .sub').textContent = 'Fast is painless. Slow is hell.';
+  $('go').textContent = 'Start';
+  document.querySelector('#result .label').textContent = 'Time to rip it off';
+  document.querySelector('#rpain span').textContent = 'Pain';
+  $('again').textContent = 'Play again'; $('share').textContent = 'Post on X'; $('save').textContent = 'Save picture';
+  for (const el of document.querySelectorAll('.credit')) el.innerHTML = el.innerHTML.replace('by <a', 'Made by <a').replace('Ink &amp; Sleeves on Steam', 'Wishlist Ink &amp; Sleeves on Steam').replace('?utm_source', '?l=english&amp;utm_source').replace('utm_campaign=bandage', 'utm_campaign=bandage_en').replace('音声', 'Voice');
+}
+
 /* ---------- tuning ---------- */
 const RANKS = [ // [under this many seconds, rank, verdict, his line]
   [0.02, '神の手', '痛みを感じるヒマもなかった', 'え？もう、終わった？'],
@@ -202,12 +236,22 @@ const RANKS_KO = [   // [rank, verdict, his line], same order as RANKS
   ['고문관', '길고 깊게 괴롭혔다', '일부러 그랬지?'],
   ['악마', '인정머리도 없냐', '이제… 장가는 다 틀렸어…'],
 ];
-if (KO) RANKS.forEach((q, i) => q.splice(1, 3, ...RANKS_KO[i]));
+const RANKS_EN = [
+  ['Magic Hands', 'He never felt a thing', 'Huh? Is it... over?'],
+  ['Pro Touch', 'Almost painless. Nice work!', 'It only stung a little'],
+  ['Not Bad', 'It hardly hurt', '...Oh. That was fine'],
+  ['Cold Feet', 'You hesitated, and he paid for it', "Owww... don't hesitate..."],
+  ['Slow Peeler', 'Slowly is the worst way to do it', 'You took the roots too...'],
+  ['Torturer', 'You dragged it out, and he felt it all', 'You did that on purpose, right?'],
+  ['Pure Evil', 'Do you even have a heart?', 'Now... no one will ever marry me...'],
+];
+if (KO || EN) RANKS.forEach((q, i) => q.splice(1, 3, ...(EN ? RANKS_EN : RANKS_KO)[i]));
 const SCREAMS_KO = ['아야!', '아야야야야야!', '아파 아파 아파 아파!', '으아아아아아악!', '엄마아아아!', '으아아아아아악!', '아파 아파 아파 아파!', '엄마아아아!'];
+const SCREAMS_EN = ['Ow!', 'Ow ow ow ow ow!', 'That hurts,\nthat hurts!', 'AAAAAAARGH!', 'MOMMYYYYY!', 'AAAAAAARGH!', 'That hurts,\nthat hurts!', 'MOMMYYYYY!'];
 const SCREAMS = [[0.4, 'v_ow1', 'いてっ！'], [1.2, 'v_ow2', 'いたたたたたっ！'], [2.6, 'v_ow3', '痛い痛い痛い痛いっ！'],
   [4.6, 'v_ow4', 'ぎゃあああああっ！'], [7, 'v_ow5', 'おかあさあああんっ！'], [9.4, 'v_ow4', 'ぎゃあああああっ！'],
   [11.4, 'v_ow3', '痛い痛い痛い痛いっ！'], [13.2, 'v_ow5', 'おかあさあああんっ！']];
-if (KO) SCREAMS.forEach((q, i) => q[2] = SCREAMS_KO[i]);
+if (KO || EN) SCREAMS.forEach((q, i) => q[2] = (EN ? SCREAMS_EN : SCREAMS_KO)[i]);
 const FAINT_AT = 15;          // seconds of peeling before he passes out
 const GAIN = 1.25;            // bandage peeled per unit of finger travel
 const TAU = 200;              // ms, how long a released flick keeps ripping
@@ -219,8 +263,8 @@ const fmt = s => (Math.floor(s * 100 + 1e-6) / 100).toFixed(2);
 const cardOf = s => s >= 10 ? 'max' : s >= 1 ? 's' + Math.floor(s + 1e-6) : s >= .2 ? 'd' + Math.floor(s * 10 + 1e-6) : 'c' + Math.floor(s * 100 + 1e-6);
 const rankOf = s => RANKS.findIndex(q => s < q[0]);
 const URL_PUBLIC = 'https://lys-games.github.io/mini-games/bandage/';
-const URL_SHARE = KO ? URL_PUBLIC + '?hl=ko' : URL_PUBLIC;   // phone share sheet link
-const CARD_DIR = KO ? 'card/ko/' : 'card/';
+const URL_SHARE = KO || EN ? URL_PUBLIC + '?hl=' + HL : URL_PUBLIC;   // phone share sheet link
+const CARD_DIR = KO || EN ? 'card/' + HL + '/' : 'card/';
 const QUOTE_POST = '';   // the game's launch post on X: result posts quote it once set
 const TOUCH = matchMedia('(pointer: coarse)').matches;
 document.documentElement.classList.toggle('phone', TOUCH);
@@ -356,7 +400,7 @@ function reset() {
   bubble(); telop(); big(); show('hint', false); show('result', false);
 }
 
-const GO_TEXT = L('はがせ！', '떼어내!');
+const GO_TEXT = L('はがせ！', '떼어내!', 'Rip it!');
 async function start(first) {
   const g = ++gen;
   reset(); state = 'intro';
@@ -366,19 +410,19 @@ async function start(first) {
   play('k_select_003', 0.7);
   if (first) {
     voice('f', 'v_title'); await wait(1350); if (!ok()) return;
-    telop(L('絆創膏、はがしますよ〜', '반창고, 뗄게요~')); await wait(900); if (!ok()) return;
+    telop(L('絆創膏、はがしますよ〜', '반창고, 뗄게요~', "Let's get that bandage off!")); await wait(900); if (!ok()) return;
     telop(); big('3'); voice('f', 'v_c3'); play('k_bong_001', 0.6); await wait(750); if (!ok()) return;
     big('2'); voice('f', 'v_c2'); play('k_bong_001', 0.6, 1.12); await wait(620); if (!ok()) return;
     // he bails before "1"
     mood = 'panic'; shake = 16; sndScratch(); big('2', 'drop'); voice('m', 'v_matte');
-    bubble(L('ちょ、ちょっと待って！\n怖いよ！', '잠, 잠깐만요!\n무서워요!'), true); pop(L('待って!!', '잠깐!!'), 200, headY - 120, 50, '#ffe14a');
+    bubble(L('ちょ、ちょっと待って！\n怖いよ！', '잠, 잠깐만요!\n무서워요!', "W-wait a second!\nI'm scared!"), true); pop(L('待って!!', '잠깐!!', 'WAIT!!'), 200, headY - 120, 50, '#ffe14a');
     await wait(2150); if (!ok()) return;
-    mood = 'plead'; big(); voice('m', 'v_gentle'); bubble(L('や、優しくお願いしますね…', '살, 살살 부탁해요…'));
+    mood = 'plead'; big(); voice('m', 'v_gentle'); bubble(L('や、優しくお願いしますね…', '살, 살살 부탁해요…', 'P-please be gentle...'));
     await wait(2450); if (!ok()) return;
-    bubble(); telop(L('優しく ＝ 一瞬で！', '살살 = 한 방에!')); play('k_maximize_003', 0.7); await wait(1000); if (!ok()) return;
+    bubble(); telop(L('優しく ＝ 一瞬で！', '살살 = 한 방에!', 'Gentle = one quick rip!')); play('k_maximize_003', 0.7); await wait(1000); if (!ok()) return;
   } else {
-    mood = 'plead'; bubble(L(['こ、今度こそ一瞬で…', 'ひとおもいに、お願いします…', 'ま、またやるの…？'], ['이, 이번엔 진짜 한 방에…', '단번에 부탁해요…', '또, 또 하는 거예요…?'])[Math.floor(rand(0, 3))]);
-    telop(L('もう一回、いきますよ〜', '한 번 더, 갑니다~')); await wait(rand(700, 1300)); if (!ok()) return;
+    mood = 'plead'; bubble(L(['こ、今度こそ一瞬で…', 'ひとおもいに、お願いします…', 'ま、またやるの…？'], ['이, 이번엔 진짜 한 방에…', '단번에 부탁해요…', '또, 또 하는 거예요…?'], ['F-fast this time, okay...?', 'Just get it over with...', 'A-again...?'])[Math.floor(rand(0, 3))]);
+    telop(L('もう一回、いきますよ〜', '한 번 더, 갑니다~', 'Here we go again!')); await wait(rand(700, 1300)); if (!ok()) return;
   }
   telop(); bubble(); mood = 'idle';
   big(GO_TEXT, 'go'); voice('f', 'v_go'); play('k_bong_001', 0.8, 1.5); shake = 8;
@@ -403,32 +447,33 @@ function finish(tEnd, fainted) {
   flyer = { x: tip.x, y: tip.y, vx: rand(260, 420), vy: -rand(620, 820), rot: 0, vr: rand(7, 12) };
   burst(fast ? 150 : r <= 3 ? 70 : 30, fast ? 1 : 0.5);
   if (fainted) {
-    mood = 'dead'; shake = 6; sndSad(); pop(L('ぽろっ…', '툭…'), 200, armY - 90, 40, '#fff');
+    mood = 'dead'; shake = 6; sndSad(); pop(L('ぽろっ…', '툭…', 'Plop...'), 200, armY - 90, 40, '#fff');
   } else if (fast) {
     mood = 'relief'; hue = r === 0 ? 1 : 0; shake = 30; freeze = 0.09; flash(0.85);
-    sndRip(true); play('k_impactPunch_heavy_000', 1); pop(L('ベリッ!!', '쫘악!!'), 200, armY - 110, 96, '#ffe14a', true);
+    sndRip(true); play('k_impactPunch_heavy_000', 1); pop(L('ベリッ!!', '쫘악!!', 'RRRIP!!'), 200, armY - 110, L(96, 96, 64), '#ffe14a', true);
     if (r === 0) { sndSparkle(); stars(40); }
   } else if (r <= 4) {
     mood = 'pain'; shake = 16; flash(0.4); sndRip(false); play('k_impactSoft_heavy_000', 0.9);
-    pop(L('ベリベリッ', '쫘아악'), 200, armY - 100, 58, '#fff', true);
+    pop(L('ベリベリッ', '쫘아악', 'Rrrrip!'), 200, armY - 100, L(58, 58, 50), '#fff', true);
     setTimeout(() => { if (g === gen) mood = 'wreck'; }, 500);
   } else {
     mood = r >= 5 ? 'dead' : 'wreck'; shake = 8; noiseHit(0.5, 1800, 300, 0.4, 1.5); sndSad();
-    pop(L('ぺり…', '스르륵…'), 200, armY - 90, 44, '#fff');
+    pop(L('ぺり…', '스르륵…', 'Peeeel...'), 200, armY - 90, 44, '#fff');
   }
 
   let newBest = false;
   if (!fainted && (best === null || secs < best)) { newBest = best !== null; best = secs; try { localStorage.setItem('bandage.best', String(secs)); } catch (e) {} }
 
   const pct = Math.round(pain * 100);
-  $('rtime').innerHTML = fmt(secs) + L('<small>秒</small>', '<small>초</small>');
+  $('rtime').innerHTML = fmt(secs) + L('<small>秒</small>', '<small>초</small>', '<small>s</small>');
   $('rrank').textContent = R[1]; $('rrank').className = 't';
   $('rrank').style.color = ['#f5a800', '#1f9d55', '#1f78e0', '#8a5cf6', '#e8662b', '#e8392b', '#8a1fa8'][r];
   $('rcom').textContent = R[2];
   $('rpct').textContent = pct + '%'; $('rpfill').style.width = '0';
-  $('rbest').innerHTML = best === null ? '' : (newBest ? L('<b>新記録！</b> ', '<b>신기록!</b> ') : '') + L('自己ベスト ' + fmt(best) + '秒', '최고 기록 ' + fmt(best) + '초');
-  const quote = fainted ? L('（気絶）', '(기절)') : R[3];
-  const text = KO ? `털보 씨: "${quote}"\n반창고를 ${fmt(secs)}초 만에 뗐다 [${R[1]}] 고통 ${pct}%\n여러분은 몇 초? #단숨에떼어내`
+  $('rbest').innerHTML = best === null ? '' : (newBest ? L('<b>新記録！</b> ', '<b>신기록!</b> ', '<b>New best!</b> ') : '') + L('自己ベスト ' + fmt(best) + '秒', '최고 기록 ' + fmt(best) + '초', 'Best: ' + fmt(best) + ' s');
+  const quote = fainted ? L('（気絶）', '(기절)', '(passed out)') : R[3];
+  const text = EN ? `Mr. Woolley: "${quote}"\nI ripped off his bandage in ${fmt(secs)} seconds. Pain: ${pct}% [${R[1]}]\nHow fast can you do it? #RipItOff`
+    : KO ? `털보 씨: "${quote}"\n반창고를 ${fmt(secs)}초 만에 뗐다 [${R[1]}] 고통 ${pct}%\n여러분은 몇 초? #단숨에떼어내`
     : `毛深井さん「${quote}」\n絆創膏を${fmt(secs)}秒ではがした【${R[1]}】苦しみ${pct}%\nあなたは何秒？ #一気にはがせ`;
   // X's post link can't carry a picture: the URL is a card page whose preview image shows this time step and rank
   $('share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(QUOTE_POST ? text + '\n' + URL_PUBLIC : text)
@@ -445,7 +490,7 @@ function finish(tEnd, fainted) {
     await wait(380); if (g !== gen) return;
     $('rrank').classList.add('in'); voice('f', 'v_r' + r); shake = Math.max(shake, 6);
     await wait(950); if (g !== gen) return;
-    bubble(fainted ? L('…（気絶）', '…(기절)') : R[3]); if (!fainted) voice('m', 'v_say' + r);
+    bubble(fainted ? L('…（気絶）', '…(기절)', '...(passed out)') : R[3]); if (!fainted) voice('m', 'v_say' + r);
     prepareShare(shot, g);
   })();
 }
@@ -454,7 +499,7 @@ function finish(tEnd, fainted) {
 // 1200x675: the live scene (his face and the arm panel) on the left, the result on the right.
 // card: the link preview for a time step (`label` replaces the exact time; null = the default og image).
 async function drawShareImage({ secs, r, pct, quote, card }) {
-  await document.fonts?.load(`60px ${FONT}`, L('一気にはがせ！秒台以上苦しみ%「」…？あなたは何でる速いほど、痛くない。0123456789.', '단숨에 떼어내! 초대 이상 고통 % “” …? 몇 초 만에 뗄 수 있어? 여러분은 빠를수록 안 아파요 0123456789.') + RANKS.map(q => q[1] + q[3]).join('')).catch(()=>{});
+  await document.fonts?.load(`60px ${FONT}`, L('一気にはがせ！秒台以上苦しみ%「」…？あなたは何でる速いほど、痛くない。0123456789.', '단숨에 떼어내! 초대 이상 고통 % “” …? 몇 초 만에 뗄 수 있어? 여러분은 빠를수록 안 아파요 0123456789.', 'Rip It Off! How fast can you rip it off? The faster, the less it hurts. Pain % “” 0123456789 to s or more') + RANKS.map(q => q[1] + q[3]).join('')).catch(()=>{});
   const c = document.createElement('canvas'); c.width = 1200; c.height = 675;
   const x = c.getContext('2d');
   x.fillStyle = '#ffe14a'; x.fillRect(0, 0, 1200, 675);
@@ -463,28 +508,31 @@ async function drawShareImage({ secs, r, pct, quote, card }) {
   const k = Math.max(FW / 400, FH / (y1 - y0)), sw = FW / k, sh = FH / k, sx = (400 - sw) / 2, sy = y0;   // trim the bottom, keep his hair
   x.drawImage(cv, (ox + sx * sc) * dpr, sy * sc * dpr, sw * sc * dpr, sh * sc * dpr, FX, FY, FW, FH);
   x.lineWidth = 8; x.strokeStyle = INK; x.strokeRect(FX, FY, FW, FH);
+  const wide = str => EN ? str.replace(/ /g, '\u2002') : str;   // the font's own space is too narrow
   const text = (str, tx, ty, size, fill, maxW = 560) => {
+    str = wide(str);
     x.font = `${size}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
     const tw = x.measureText(str).width; if (tw > maxW) { size *= maxW / tw; x.font = `${size}px ${FONT}`; }
     x.lineWidth = fill === '#fff' ? Math.min(size * .13, 10) : 5; x.strokeStyle = INK;   // red text: thin outline so it doesn't fill the gaps inside dense kanji
     x.strokeText(str, tx, ty + size * .06); x.strokeText(str, tx, ty); x.fillStyle = fill; x.fillText(str, tx, ty);
   };
   const stamp = (str, tx, ty, size) => {
+    str = wide(str);
     x.save(); x.translate(tx, ty); x.rotate(-.06); x.font = `${size}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle';
     const tw = x.measureText(str).width + size * .9, th = size * 1.35;
     x.beginPath(); x.roundRect(-tw / 2, -th / 2, tw, th, size * .25); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 9; x.strokeStyle = '#e8392b'; x.stroke();
     x.fillStyle = '#e8392b'; x.fillText(str, 0, size * .04); x.restore();
   };
-  text(L('一気にはがせ！', '단숨에 떼어내!'), 890, 105, 72, '#fff');
+  text(L('一気にはがせ！', '단숨에 떼어내!', 'Rip It Off!'), 890, 105, 72, '#fff');
   if (card === null) {   // the default preview
-    text(L('何秒で', '몇 초 만에'), 890, 245, 100, '#e8392b'); text(L('はがせる？', '뗄 수 있어?'), 890, 360, 100, '#e8392b');
-    text(L('速いほど、痛くない。', '빠를수록 안 아파.'), 890, 510, 46, '#fff');
+    text(L('何秒で', '몇 초 만에', 'How fast'), 890, 245, 100, '#e8392b'); text(L('はがせる？', '뗄 수 있어?', 'can you rip?'), 890, 360, 100, '#e8392b');
+    text(L('速いほど、痛くない。', '빠를수록 안 아파.', 'The faster, the less it hurts.'), 890, 510, 46, '#fff');
   } else {
-    text(card || L(`${fmt(secs)}秒`, `${fmt(secs)}초`), 890, card ? 235 : 220, 118, '#e8392b');
+    text(card || L(`${fmt(secs)}秒`, `${fmt(secs)}초`, `${fmt(secs)} s`), 890, card ? 235 : 220, 118, '#e8392b');
     stamp(RANKS[r][1], 890, card ? 360 : 340, 58);
-    text(L('「', '“') + quote + L('」', '”'), 890, card ? 455 : 430, 38, '#fff');
-    if (!card) text(L('苦しみ', '고통') + ` ${pct}%`, 890, 495, 42, '#fff');
-    text(L('あなたは何秒ではがせる？', '여러분은 몇 초 만에 뗄 수 있어요?'), 890, card ? 540 : 565, 40, '#fff');
+    text(L('「', '“', '“') + quote + L('」', '”', '”'), 890, card ? 455 : 430, 38, '#fff');
+    if (!card) text(L('苦しみ', '고통', 'Pain') + ` ${pct}%`, 890, 495, 42, '#fff');
+    text(L('あなたは何秒ではがせる？', '여러분은 몇 초 만에 뗄 수 있어요?', 'How fast can you rip it off?'), 890, card ? 540 : 565, 40, '#fff');
   }
   return new Promise(res => c.toBlob(res, 'image/png'));
 }
@@ -493,10 +541,10 @@ async function prepareShare(shot, g) {
   try {
     const blob = await drawShareImage(shot);
     if (g !== gen || !blob) return;
-    shareFile = new File([blob], 'ikki-ni-hagase.png', { type: 'image/png' });
+    shareFile = new File([blob], EN ? 'rip-it-off.png' : 'ikki-ni-hagase.png', { type: 'image/png' });
     // phones that can share files: the picture is the main way to post, so its button leads
     const sheet = canShareFile();
-    $('save').textContent = sheet ? L('画像でシェア', '이미지로 공유') : L('画像を保存', '이미지 저장');
+    $('save').textContent = sheet ? L('画像でシェア', '이미지로 공유', 'Share picture') : L('画像を保存', '이미지 저장', 'Save picture');
     $('save').className = sheet ? '' : 'alt';
     $('save').style.display = TOUCH ? 'inline-block' : 'none';   // PC: the X button copies it
   } catch (e) { console.warn('share image', e); }
@@ -510,15 +558,15 @@ function download() {
 function note(text) { const el = $('tip'); el.textContent = text; el.style.display = 'block'; }
 // On PC the picture goes to the clipboard first (⌘V / Ctrl+V into the post), falling back to a download;
 // X opens after the copy, while the page still has focus.
-if (!TOUCH) $('share').innerHTML = L('Xでポスト<small>画像もコピー</small>', 'X에 올리기<small>이미지도 복사</small>');
+if (!TOUCH) $('share').innerHTML = L('Xでポスト<small>画像もコピー</small>', 'X에 올리기<small>이미지도 복사</small>', 'Post on X<small>also copies the picture</small>');
 $('share').addEventListener('click', async e => {
   if (TOUCH || !shareFile) return;
   e.preventDefault();
   const href = $('share').href, paste = /Mac/.test(navigator.platform) ? '⌘V' : 'Ctrl+V';
   try {
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': shareFile })]);
-    note(L(`リンクに結果カードが付きます。スコア画像も付けるなら ${paste}`, `링크에 결과 카드가 붙어요. 점수 이미지도 넣으려면 ${paste}`));
-  } catch (err) { console.warn('clipboard', err); download(); note(L('画像を保存しました。投稿に添付してください', '이미지를 저장했어요. 게시물에 첨부해 주세요')); }
+    note(L(`リンクに結果カードが付きます。スコア画像も付けるなら ${paste}`, `링크에 결과 카드가 붙어요. 점수 이미지도 넣으려면 ${paste}`, `The link adds a preview card. Want your result picture in the post too? Paste it with ${paste}`));
+  } catch (err) { console.warn('clipboard', err); download(); note(L('画像を保存しました。投稿に添付してください', '이미지를 저장했어요. 게시물에 첨부해 주세요', 'Picture saved. Add it to your post.')); }
   window.open(href, '_blank', 'noopener');
 });
 $('save').addEventListener('click', e => {
@@ -869,7 +917,7 @@ function frame(now) {
         const s = SCREAMS[screamI++]; voice('m', s[1]); bubble(s[2], true); shake = Math.max(shake, 10 + screamI * 3);
       }
       if (el >= FAINT_AT) finish(now, true);
-    } else if (!nagged && now - goAt > 5000) { nagged = true; mood = 'plead'; bubble(L('は、早く…ひとおもいに…！', '어, 어서요… 단번에…!')); }
+    } else if (!nagged && now - goAt > 5000) { nagged = true; mood = 'plead'; bubble(L('は、早く…ひとおもいに…！', '어, 어서요… 단번에…!', 'H-hurry up... just do it...!')); }
   }
 
   // peel feedback: every bit of travel plucks hair
@@ -881,7 +929,7 @@ function frame(now) {
     while (pluckAcc > 8) { pluckAcc -= 8; if (n++ < 3) sndPluck(); }
     if (state === 'play') {
       popAcc += dpx;
-      if (popAcc > 26 && !quick) { popAcc = 0; pop(L(['プチ', 'ブチッ', 'ミチ…', 'ブチブチ', 'プチッ'], ['뽁', '뿌직', '찌익…', '뿌지직', '뽁!'])[Math.floor(rand(0, 5))], xf + rand(-20, 20), armY - rand(60, 100), rand(22, 32), '#fff'); shake = Math.max(shake, 5); }
+      if (popAcc > 26 && !quick) { popAcc = 0; pop(L(['プチ', 'ブチッ', 'ミチ…', 'ブチブチ', 'プチッ'], ['뽁', '뿌직', '찌익…', '뿌지직', '뽁!'], ['Pop', 'Snap', 'Rrip...', 'Crackle', 'Pluck'])[Math.floor(rand(0, 5))], xf + rand(-20, 20), armY - rand(60, 100), rand(22, 32), '#fff'); shake = Math.max(shake, 5); }
       if (pain > 0.2 && Math.random() < 0.5) tear(Math.random() < 0.5 ? -1 : 1);
     }
   }
@@ -916,9 +964,9 @@ function frame(now) {
 }
 
 const Q = new URLSearchParams(location.search), CQ = Q.get('card');
-const CARD = !Q.has('card') ? undefined : !CQ ? null : CQ === 'max' ? L('10秒以上', '10초 이상') : CQ[0] === 's' ? L(`${CQ.slice(1)}秒台`, `${CQ.slice(1)}초대`) : CQ[0] === 'd' ? L(`${(CQ.slice(1) / 10).toFixed(1)}秒台`, `${(CQ.slice(1) / 10).toFixed(1)}초대`) : L(`${(CQ.slice(1) / 100).toFixed(2)}秒`, `${(CQ.slice(1) / 100).toFixed(2)}초`);
+const CARD = !Q.has('card') ? undefined : !CQ ? null : CQ === 'max' ? L('10秒以上', '10초 이상', '10 s or more') : CQ[0] === 's' ? L(`${CQ.slice(1)}秒台`, `${CQ.slice(1)}초대`, `${CQ.slice(1)} to ${+CQ.slice(1) + 1} s`) : CQ[0] === 'd' ? L(`${(CQ.slice(1) / 10).toFixed(1)}秒台`, `${(CQ.slice(1) / 10).toFixed(1)}초대`, `${(CQ.slice(1) / 10).toFixed(1)} to ${((+CQ.slice(1) + 1) / 10).toFixed(1)} s`) : L(`${(CQ.slice(1) / 100).toFixed(2)}秒`, `${(CQ.slice(1) / 100).toFixed(2)}초`, `${(CQ.slice(1) / 100).toFixed(2)} s`);
 requestAnimationFrame(frame);
-if (CARD === undefined) { show('title', true); show('start', true); bubble(L('毛深井です…お手やわらかに…', '털보예요… 살살 부탁해요…')); }
+if (CARD === undefined) { show('title', true); show('start', true); bubble(L('毛深井です…お手やわらかに…', '털보예요… 살살 부탁해요…', "I'm Woolley... go easy on me...")); }
 else if (CARD === null) { mood = 'dead'; state = 'done'; p = pDrawn = 1; pain = painShown = 1; setTimeout(async () => showPicture(await drawShareImage({ card: null })), 1200); }
 else {   // play the ending for this card's time, then draw the preview
   const secs = CQ === 'max' ? 10 : { s: 1, d: .1, c: .01 }[CQ[0]] * CQ.slice(1);
