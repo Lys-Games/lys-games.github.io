@@ -1,0 +1,1044 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>まだ出ますわ！</title>
+<meta name="description" content="空っぽの歯みがき粉を、8秒間しぼるゲーム。倹約院ツヤ子は新品を買わない。チューブの下から上へ、親指でしぼり出せ。あなたは何回分しぼれる？無料ミニゲーム。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="まだ出ますわ！">
+<meta property="og:description" content="空っぽの歯みがき粉を、8秒でしぼり出せ。あなたは何回分しぼれる？">
+<meta property="og:url" content="https://lys-games.github.io/mini-games/hamigaki/">
+<meta property="og:image" content="https://lys-games.github.io/mini-games/hamigaki/thumb.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lys-games.github.io/mini-games/hamigaki/thumb.jpg">
+<meta name="theme-color" content="#f6d9e6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2a2140;--bg:#f6d9e6;--red:#d6336c;--blue:#3b82d6;--gold:#ffc83a;--cream:#fffdf6;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--toolbar:calc(16vh + var(--safe-bottom))}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-weight:400}
+html{font-synthesis:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink)}
+body{font-family:"M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif;font-size:16px;font-weight:700;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+.ui-box{position:fixed;top:var(--safe-top);bottom:var(--toolbar);left:50%;width:min(420px,100%);transform:translateX(-50%);pointer-events:none}
+[hidden]{display:none!important}
+.t{font-family:"Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif;font-weight:400;line-height:1.2;letter-spacing:.02em}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;flex-direction:column;min-height:44px;text-decoration:none;font:inherit;font-size:20px;font-weight:800;color:#fff;background:var(--red);border:3px solid var(--ink);border-radius:16px;padding:10px 14px;box-shadow:0 4px 0 var(--ink);cursor:pointer;pointer-events:auto;touch-action:manipulation}
+button:active,.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:focus-visible,.btn:focus-visible,a:focus-visible{outline:4px solid var(--blue);outline-offset:4px}
+.alt{background:var(--ink);color:#fff}
+#title{position:absolute;left:0;right:0;top:8px;text-align:center;transform:rotate(-2deg)}
+#title .eyebrow{font-family:"M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif;font-size:15px;font-weight:800;display:inline-block;color:var(--ink);background:var(--gold);border:3px solid var(--ink);border-radius:99px;padding:1px 12px}
+#title h1{font-size:clamp(30px,5.2dvh,42px);margin:6px 0 0;line-height:1.08;color:var(--ink);-webkit-text-stroke:.16em #fff;paint-order:stroke fill}
+#title h1 span{display:inline-block;white-space:nowrap;line-height:1;font-size:1.24em;color:var(--red);-webkit-text-stroke:.06em var(--ink);paint-order:stroke fill;text-shadow:0 .07em 0 var(--ink)}
+#home{position:absolute;left:10px;right:10px;bottom:0;text-align:center}
+#home-instructions{background:var(--cream);border:3px solid var(--ink);border-radius:16px;padding:7px 10px;margin:0 4px 10px;box-shadow:0 4px 0 var(--ink)}
+#home .lead{font-size:19px;font-weight:800;line-height:1.35;margin:0}
+#home .sub{font-size:14px;font-weight:800;line-height:1.5;margin:3px 0 0}
+#go{font-size:23px;min-width:250px;min-height:52px;padding:6px 16px}
+.credit{font-size:12px;font-weight:700;line-height:1.5;text-align:center;margin:8px 0 0;pointer-events:auto}
+.credit a{color:inherit}
+.credit .steam{display:inline-block}
+.voice-credit{font-size:10px;line-height:1.5;text-align:center;margin-top:3px}
+#home .voice-credit{position:absolute;top:100%;left:0;right:0;margin-top:8px}
+#result{position:absolute;left:8px;right:8px;bottom:0;text-align:center;pointer-events:auto;background:var(--cream);border:3px solid var(--ink);border-radius:18px;padding:8px 8px 6px;box-shadow:0 4px 0 var(--ink)}
+.actions{display:flex;justify-content:center;gap:6px}
+.actions .btn,.actions button{font-size:15px;white-space:nowrap;flex:1;padding:5px 3px;min-height:48px;border-radius:12px}
+.actions small{font-size:11px;font-weight:700;line-height:1.3}
+#save{display:none}
+#tip{display:none;margin:6px 0 0;padding:6px;font-size:13px;font-weight:800;line-height:1.4;background:var(--ink);color:#fff;border-radius:10px}
+#result .credit,#result .voice-credit{display:inline-block;margin:6px 4px 0;line-height:16px}
+#result .credit{font-size:10px}
+#steam{margin-top:6px}
+/* Korean (?hl=ko): the web fonts have no Hangul, so Hangul falls back to a heavy local system face. */
+@font-face{font-family:"KoDisplay";src:local("AppleSDGothicNeo-Heavy"),local("Apple SD Gothic Neo Heavy"),local("AppleSDGothicNeo-ExtraBold"),local("AppleSDGothicNeo-Bold"),local("Malgun Gothic Bold"),local("MalgunGothicBold"),local("NotoSansKR-Black"),local("Noto Sans KR Black"),local("NotoSansCJKkr-Black"),local("Noto Sans CJK KR Black"),local("NotoSansKR-Bold"),local("NotoSansCJKkr-Bold");unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7FF}
+html:lang(ko) body,html:lang(ko) #title .eyebrow{font-family:"M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;word-break:keep-all}
+html:lang(ko) .t{font-family:"Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;word-spacing:.18em}
+html:lang(ko) #title h1{font-size:min(42px,10.4vw,5.2dvh);white-space:nowrap}
+html:lang(ko) #title h1 span{margin-left:.2em}
+html:lang(ko) #home .lead{font-size:min(19px,5.2vw)}
+html:lang(ko) #title .eyebrow{word-spacing:0}
+html:lang(ko) #home .sub{text-wrap:balance}
+/* English (?hl=en): Dela Gothic One's space is very narrow, and the outline closes it up. */
+html:lang(en) .t{word-spacing:.18em}
+html:lang(en) #title .eyebrow{word-spacing:0}
+html:lang(en) #title h1{font-size:min(34px,8.6vw,4.4dvh);line-height:1.12;white-space:nowrap}
+html:lang(en) #title h1 span{display:block;font-size:1.16em}
+html:lang(en) #home .lead{font-size:min(18px,4.9vw);white-space:nowrap}
+html:lang(en) #home .sub{text-wrap:balance}
+@media(max-width:380px){html:lang(en) .actions .btn,html:lang(en) .actions button{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="歯ブラシを持って待つ倹約院ツヤ子と、空っぽの歯みがき粉。チューブを下から上へなぞってしぼる。"></canvas>
+<div id="ui" class="ui-box">
+  <header id="title" class="t"><span class="eyebrow">歯みがき粉、最後のひとしぼり</span><h1>まだ<span>出ますわ！</span></h1></header>
+  <section id="home"><div id="home-instructions"><p class="lead">8秒で、何回分しぼれる？</p><p class="sub">チューブの下から上へ、親指でしぼる<br>速すぎると、お顔に飛び散る</p></div><button id="go">しぼる！</button><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=hamigaki&amp;utm_content=start" target="_blank" rel="noopener">『Ink &amp; Sleeves』Steamウィッシュリスト登録受付中</a></div><div class="voice-credit">音声 VOICEVOX:波音リツ</div></section>
+  <section id="result" aria-label="結果" hidden><div class="actions"><button id="again">もう一回</button><a id="share" class="btn alt" target="_blank" rel="noopener">Xでポスト</a><button id="save" class="alt">画像を保存</button></div><p id="tip" role="status"></p><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a></div><div class="voice-credit">音声 VOICEVOX:波音リツ</div><div id="steam"></div></section>
+</div>
+<script src="steam-card.js?v=1"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), cv=$('cv'), ctx=cv.getContext('2d');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rand=(a,b)=>a+Math.random()*(b-a), lerp=(a,b,k)=>a+(b-a)*k;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const show=(id,on)=>{$(id).hidden=!on;};
+const query=new URLSearchParams(location.search), CARD_MODE=query.has('card');
+const TOUCH=matchMedia('(pointer: coarse)').matches;
+// The page in other languages (?hl=ko, ?hl=en, or the browser's language): the same game over the same Japanese voices.
+const HL=((L)=>{const q=query.get('hl');if(L.includes(q))return q;for(const n of [...(navigator.languages||[]),navigator.language||'']){const p=String(n).toLowerCase().split(/[-_]/)[0];if(L.includes(p))return p;}return 'ja';})(['ja','ko','en']);
+// Every string of the page, by language ('ja' also has the HTML and SAY). '|' is a line break in a bubble.
+const TEXTS={
+  ja:{
+    title:['まだ','出ますわ！'], hashtag:'#まだ出ますわ', ask:'あなたは、何回分しぼれる？',
+    ends:{kiwami:'倹約の極み',hasami:'ハサミ出動',mada:'まだ出る',akirame:'あきらめが早い',zero:'ゼロ回分',pack:'お顔パック',nagame:'見てるだけ',shinpin:'新品あった'},
+    pops:['ベチャッ','ビュッ','ブシュッ'], hint:['下から','上へ！'], unit:()=>'回分', hits:'発命中', got:n=>`しぼれたのは、${n}回分`,
+    lasts:n=>`朝晩みがいて、あと${TEXTS.ja.days(n)}もつ`, days:n=>n<2?'半日':Math.floor(n/2)+'日'+(n%2?'半':''), dry:'今夜の分も、出なかった',
+    newBest:'自己ベスト！', best:n=>`ベスト ${n}回分`, noBest:'まだ記録なし', brandNew:'新品',
+    card:'最後のひとしぼり', cardLines:['空っぽの歯みがき粉を、8秒でしぼり出せ！','速すぎると、お顔に飛び散る'],
+    shares:{
+      nagame:()=>'空っぽの歯みがき粉を、8秒間ただ見ていた。「新品を買えとおっしゃるの…？」',
+      zero:()=>'空っぽの歯みがき粉から、一回分も出せなかった。「今夜は、水だけですわ…」',
+      pack:r=>`空っぽの歯みがき粉を、お嬢様に${r.jets}発飛ばした。「お顔は磨きませんわ！」`,
+      shinpin:r=>`空っぽの歯みがき粉から${r.n}回分しぼり出したら、棚から新品が出てきた。「…見なかったことにいたしますわ」`,
+      count:r=>`空っぽの歯みがき粉から、${r.n}回分しぼり出した。あと${TEXTS.ja.days(r.n)}もつ。`,
+    },
+    named:t=>`【${t}】`,
+    shareSheet:'画像でシェア', save:'画像を保存', post:'Xでポスト<small>画像もコピー</small>',
+    pasteNote:k=>`リンクにカードが付きます。自分の結果の画像も付けるなら ${k}`, savedNote:'画像を保存しました。投稿に添付してください',
+  },
+  // She speaks like the noble young ladies of Korean web novels: ~답니다, ~네요, ~나요.
+  ko:{
+    title:['아직','나온답니다!'], hashtag:'#아직나온답니다', ask:'너라면 몇 회분 짤 수 있어?',
+    ends:{kiwami:'절약의 극치',hasami:'가위 출동',mada:'아직 나온다',akirame:'포기가 빠르네',zero:'0회분',pack:'치약 팩',nagame:'구경꾼',shinpin:'새 치약 발견'},
+    pops:['철퍽','찌익','푸슉'], hint:['아래에서','위로!'], unit:()=>'회분', hits:'발 명중', got:n=>`짜낸 건 ${n}회분`,
+    lasts:n=>n<2?'딱 한 번 더 닦을 수 있다':`아침저녁으로 써도 ${TEXTS.ko.days(n)}은 간다`, days:n=>Math.floor(n/2)+'일'+(n%2?' 반':''), dry:'오늘 밤에 쓸 것도 안 나왔다',
+    newBest:'최고 기록 경신!', best:n=>`최고 기록 ${n}회분`, noBest:'아직 기록 없음', brandNew:'새것',
+    card:'마지막까지 쭉!', cardLines:['다 쓴 치약을 8초 동안 짜낸다!','너무 빠르면 얼굴에 튄다'],
+    shares:{
+      nagame:()=>'다 쓴 치약을 8초 동안 보고만 있었다. “새 치약을 사라는 건가요…?”',
+      zero:()=>'다 쓴 치약에서 1회분도 못 짜냈다. “오늘 밤은 맹물 양치네요…”',
+      pack:r=>`다 쓴 치약을 짜다가 아가씨한테 ${r.jets}발이나 쐈다. “얼굴은 양치 안 한답니다!”`,
+      shinpin:r=>`다 쓴 치약에서 ${r.n}회분을 짜냈더니 선반에서 새 치약이 나왔다. “…못 본 걸로 하지요”`,
+      count:r=>`다 쓴 치약에서 ${r.n}회분을 더 짜냈다. ${r.n<2?'딱 한 번 더 닦을 수 있다':`앞으로 ${TEXTS.ko.days(r.n)}은 더 쓴다`}.`,
+    },
+    named:t=>` [${t}]`,
+    shareSheet:'이미지로 공유', save:'이미지 저장', post:'X에 올리기<small>이미지도 복사</small>',
+    pasteNote:k=>`링크에 카드가 표시돼요. 내 결과 이미지도 넣으려면 ${k}로 붙여 넣으세요`, savedNote:'이미지를 저장했어요. 게시물에 첨부해 주세요',
+    page:{
+      desc:'다 쓴 치약을 8초 동안 짜내는 게임. 절약이 몸에 밴 아가씨는 새 치약을 사지 않는다. 엄지로 튜브를 아래에서 위로 쭉 밀어 짜낸다. 너라면 몇 회분 짤 수 있어? 무료 미니게임.',
+      aria:'칫솔을 들고 기다리는 아가씨와 다 쓴 치약. 튜브를 아래에서 위로 밀어서 짠다.',
+      eyebrow:'다 쓴 치약, 마지막까지 쭉!', lead:'8초 동안 몇 회분이나 짤 수 있을까?', sub:'엄지로 튜브를 아래에서 위로 쭉 민다<br>너무 빠르면 얼굴에 튄다', go:'쭉 짜자!',
+      result:'결과', again:'한 번 더', share:'X에 올리기', made:'제작', voices:'음성', steam:'『Ink &amp; Sleeves』 Steam에서 찜하기', steamLang:'koreana',
+    },
+    say:{
+      b_intro:'새 치약 따윈|사지 않는답니다!', b_intro2:'아직|나온답니다!', b_go:'자, 그럼|시작할까요!', b_good0:'보세요,|나왔잖아요!', b_good1:'바로|그거예요!', b_good2:'나와요,|나와요!',
+      b_shine0:'치아가|눈부시네요!', b_shine1:'제게서|빛이 나네요!', b_jet0:'얼굴에!|얼굴에!', b_jet1:'아깝잖아요!', b_jet2:'천천히!|천천히!', b_wait0:'…안 짜시나요?', b_last0:'아직|더 나와요!', b_last1:'한 번만|더 짜요!',
+      kiwami:'이것이 바로|절약의 극치랍니다!', hasami:'자르면|더 나온답니다!', mada:'보세요, 아직|나오지요?', akirame:'벌써|포기하시나요?', zero:'오늘 밤은|맹물 양치네요…', pack:'얼굴은 양치|안 한답니다!', nagame:'새 치약을|사라는 건가요…?', shinpin:'…못 본 걸로|하지요',
+    },
+  },
+  en:{
+    title:["It's Not",'Empty, Darling!'], hashtag:'#ItsNotEmptyDarling', ask:'How many brushings can you get?',
+    ends:{kiwami:'Thrift Perfected',hasami:'Out Come the Scissors',mada:'Still Some Left',akirame:'Quitter',zero:'Zero Brushings',pack:'Toothpaste Facial',nagame:'Just Watching',shinpin:'Found a New One'},
+    pops:['Splat!','Squirt!','Splosh!'], hint:['From the','bottom up!'], unit:n=>n===1?'brushing':'brushings', hits:'direct hits', got:n=>`Only ${n} ${n===1?'brushing':'brushings'} came out`,
+    lasts:n=>`At two a day, that's ${TEXTS.en.days(n)}`, days:n=>n<2?'half a day':`${Math.floor(n/2)}${n%2?'½':''} more ${n===2?'day':'days'}`, dry:'Not even enough for tonight',
+    newBest:'New best!', best:n=>`Best: ${n}`, noBest:'No best yet', brandNew:'NEW',
+    card:'Down to the Last Drop', cardLines:['8 seconds to empty the toothpaste!','Too fast and she gets it in the face'],
+    shares:{
+      nagame:()=>'I stared at an empty tube of toothpaste for 8 seconds. "You\'d have me buy a new one...?"',
+      zero:()=>'I couldn\'t get a single brushing out of an empty tube of toothpaste. "Only water tonight, then..."',
+      pack:r=>`I squeezed an empty tube of toothpaste and hit a fine lady with ${r.jets} blobs. "One does not brush one's face!"`,
+      shinpin:r=>`I squeezed ${r.n} ${r.n===1?'brushing':'brushings'} out of an empty tube of toothpaste, and then a new one turned up on the shelf. "...I never saw that."`,
+      count:r=>`I squeezed ${r.n} more ${r.n===1?'brushing':'brushings'} out of an empty tube of toothpaste. That's ${TEXTS.en.days(r.n)}.`,
+    },
+    named:t=>` [${t}]`,
+    shareSheet:'Share picture', save:'Save picture', post:'Post on X<small>also copies the picture</small>',
+    pasteNote:k=>`The link adds a preview card. Want your result picture in the post too? Paste it with ${k}`, savedNote:'Picture saved. Add it to your post.',
+    page:{
+      desc:"The toothpaste is finished, but her ladyship won't buy a new one. Slide your thumb up the tube and squeeze out what's left. How many brushings can you get in 8 seconds? A free mini game.",
+      aria:'A lady waits with her toothbrush beside an empty tube of toothpaste. Slide up the tube from bottom to top to squeeze it.',
+      eyebrow:'The last of the toothpaste', lead:'How many brushings in 8 seconds?', sub:'Slide your thumb up the tube<br>Too fast and she gets it in the face', go:'Squeeze!',
+      result:'Result', again:'Play again', share:'Post on X', made:'Made by', voices:'Voice', steam:'Wishlist Ink &amp; Sleeves on Steam', steamLang:'english',
+    },
+    say:{
+      b_intro:'Buy a new one?|Certainly not!', b_intro2:"It's not|empty, darling!", b_go:'Now then,|let us begin!', b_good0:'See?|There it is!', b_good1:'Just like|that!', b_good2:'Still more!|Still more!',
+      b_shine0:'My teeth are|dazzling!', b_shine1:"Why, I'm|glowing!", b_jet0:'My face!|My face!', b_jet1:'What a|waste!', b_jet2:'Slowly!|Slowly!', b_wait0:'...Do squeeze,|darling.', b_last0:"There's|more yet!", b_last1:'One more|squeeze!',
+      kiwami:'Now that|is thrift!', hasami:'Cut it open,|there is more!', mada:'You see?|There was more!', akirame:'Giving up|already?', zero:'Only water|tonight, then...', pack:"One does not|brush one's face!", nagame:"You'd have me|buy a new one...?", shinpin:'...I never|saw that.',
+    },
+  },
+};
+const TX=TEXTS[HL], FOREIGN=HL!=='ja';
+// The card for our PC game under the result (utm_content=card; the start screen's line has utm_content=start).
+window.SteamCard?.({into:$('steam'),game:'hamigaki',lang:HL});
+const URL_PUBLIC='https://lys-games.github.io/mini-games/hamigaki/', URL_CARD=URL_PUBLIC+'card/'+(FOREIGN?HL+'/':'');
+const HASHTAG=TX.hashtag, T_ASK=TX.ask;
+const DISPLAY=FOREIGN?'X "Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'X "Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+const ROUND=FOREIGN?'800 X "M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'800 X "M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+// Dela Gothic One's space is very narrow: the other languages use a wider one with it.
+const SP=str=>FOREIGN?String(str).replace(/ /g,'\u2002'):String(str);
+if(FOREIGN) {
+  const p=TX.page;
+  document.documentElement.lang=HL;document.title=TX.title.join(' ');
+  document.querySelector('meta[name=description]').content=p.desc;cv.setAttribute('aria-label',p.aria);
+  $('title').querySelector('.eyebrow').textContent=p.eyebrow;$('title').querySelector('h1').innerHTML=`${TX.title[0]}<span>${TX.title[1]}</span>`;
+  $('home').querySelector('.lead').textContent=p.lead;$('home').querySelector('.sub').innerHTML=p.sub;$('go').textContent=p.go;
+  $('result').setAttribute('aria-label',p.result);$('again').textContent=p.again;$('share').textContent=p.share;$('save').textContent=TX.save;
+  for(const el of document.querySelectorAll('.credit'))el.innerHTML=`${p.made} <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a>${el.closest('#home')?` · <a class="steam" href="https://store.steampowered.com/app/5659460/?l=${p.steamLang}&amp;utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=hamigaki_${HL}&amp;utm_content=start" target="_blank" rel="noopener">${p.steam}</a>`:''}`;
+  for(const el of document.querySelectorAll('.voice-credit'))el.innerHTML=el.innerHTML.replace('音声',p.voices);
+}
+const INK='#2a2140', RED='#d6336c', GOLD='#ffc83a', CREAM='#fffdf6', GREY='#7b7390', SKIN='#ffdcc6', GREEN='#1f9a74', MINT='#7fe3c6', MINT2='#c9f7ea', HAIR='#ffd45e', HAIR2='#e8a92f', GOWN='#8a4fc0';
+
+/* ---------- tuning ---------- */
+const PLAY_S=8;              // the round
+const TOTAL=30;              // brushings left in the "empty" tube
+const CELLS=52, CELL=5;      // the tube's body, tail (cell 0) to neck, in stage units per cell
+const TAIL=650, NECK=TAIL-CELLS*CELL, TIP=348;   // stage y of the tail, the neck and the nozzle's opening
+const GRIP=[.13,.04];        // share of the paste under the thumb that a stroke takes along, slow and fast
+const GRIP_V=[500,1300];     // the stroke speeds (units/s) between which the grip falls
+const JET_V=[640,1500];      // reaching the neck faster than this, the paste jets out instead of coming out
+const ROLL=.055;             // a stroke that starts at the very tail rolls it up, this share of the way it goes
+const BULGE=9;               // length of the bulge ahead of the thumb, units per brushing
+const FLOW=13;               // brushings per second through the nozzle
+const PACK=8;                // this many jets: お顔パック
+const TIER={kiwami:25,hasami:20,mada:8};
+const JACKPOT=1/16;          // a brand new tube turns up
+
+// Every spoken line: 倹約院ツヤ子 (VOICEVOX:波音リツ), in her bubble. '|' is a line break. Kept as JSON so
+// tools/voices.py reads it.
+const SAY = [
+  {"id":"b_intro","text":"新品なんて|買いませんわ！","m":"proud"},
+  {"id":"b_intro2","text":"まだ|出ますわ！","m":"loud"},
+  {"id":"b_go","text":"さあ、|まいりますわよ！","m":"proud"},
+  {"id":"b_good0","text":"ほら、|出ましたわ！","m":"glad"},
+  {"id":"b_good1","text":"その調子|ですわ！","m":"glad"},
+  {"id":"b_good2","text":"出ますわ、|出ますわ！","m":"glad"},
+  {"id":"b_shine0","text":"歯が|まぶしいですわ！","m":"loud"},
+  {"id":"b_shine1","text":"わたくし、|光ってますわ！","m":"loud"},
+  {"id":"b_jet0","text":"お顔に！|お顔に！","m":"panic"},
+  {"id":"b_jet1","text":"もったいない|ですわ！","m":"panic"},
+  {"id":"b_jet2","text":"ゆっくり！|ゆっくり！","m":"panic"},
+  {"id":"b_wait0","text":"…しぼりませんの？","m":"low"},
+  {"id":"b_last0","text":"まだまだ|ですわ！","m":"loud"},
+  {"id":"b_last1","text":"もうひと|しぼり！","m":"loud"},
+  {"id":"kiwami","text":"これぞ、|倹約の極みですわ！","m":"loud"},
+  {"id":"hasami","text":"切れば、|まだ出ますわ！","m":"loud"},
+  {"id":"mada","text":"ほら、まだ|出ましたでしょう？","m":"proud"},
+  {"id":"akirame","text":"もう|おあきらめですの？","m":"low"},
+  {"id":"zero","text":"今夜は、|水だけですわ…","m":"low"},
+  {"id":"pack","text":"お顔は|磨きませんわ！","m":"panic"},
+  {"id":"nagame","text":"新品を買えと|おっしゃるの…？","m":"low"},
+  {"id":"shinpin","text":"…見なかったことに|いたしますわ","m":"low"}
+];
+if(FOREIGN)for(const l of SAY)l.text=TX.say[l.id];
+const LINE=Object.fromEntries(SAY.map(l=>[l.id,l]));
+// The endings. Card pages (card/e<k>.html) follow this order.
+const ENDINGS={
+  kiwami:{title:TX.ends.kiwami,good:true,mood:'glad'},
+  hasami:{title:TX.ends.hasami,good:true,mood:'fierce'},
+  mada:{title:TX.ends.mada,good:true,mood:'proud'},
+  akirame:{title:TX.ends.akirame,mood:'bored'},
+  zero:{title:TX.ends.zero,mood:'sad'},
+  pack:{title:TX.ends.pack,mood:'angry'},
+  nagame:{title:TX.ends.nagame,mood:'sad'},
+  shinpin:{title:TX.ends.shinpin,good:true,mood:'dodge'},
+};
+const CARD_ID=id=>'e'+(Object.keys(ENDINGS).indexOf(id)+1);
+
+/* ---------- layout ---------- */
+// Stage units: 400 wide, 680 tall. The home and result screens show her and the tube standing beside her; play shows
+// the tube laid out below her, within the thumb's reach.
+const PLATE=[412,574];   // the score plate alone, for a screen too short for the whole result (a small phone on its side)
+const VIEW={home:[46,424],play:[0,672],result:[34,574]};
+let scale=1, ox=0, oy=0, dpr=1;
+let state='home';
+const layoutGroup=()=>state==='home'?'home':state==='done'?'result':'play';
+function resize() {
+  const box=$('ui').getBoundingClientRect(), g=layoutGroup();
+  let top=box.top+4, bottom=box.bottom;
+  if(g==='home'){top=$('title').getBoundingClientRect().bottom+6;bottom=$('home').getBoundingClientRect().top-6;}
+  if(g==='result')bottom=$('result').getBoundingClientRect().top-8;
+  let [y0,y1]=VIEW[g];
+  if(g==='result'&&(bottom-top)/(y1-y0)<.2)[y0,y1]=PLATE;
+  scale=Math.max(.2,Math.min((Math.min(innerWidth,520)-8)/400,(bottom-top)/(y1-y0)));
+  const extra=Math.max(0,(bottom-top)-(y1-y0)*scale);
+  ox=(innerWidth-400*scale)/2;oy=top-y0*scale+(g==='result'?extra/2:extra);
+  dpr=Math.min(devicePixelRatio||1,3);
+  const w=Math.round(innerWidth*dpr), h=Math.round(innerHeight*dpr);
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
+}
+addEventListener('resize',resize);
+if(window.ResizeObserver)new ResizeObserver(resize).observe($('ui'));
+document.fonts?.ready.then(resize);
+// The web fonts come in pieces: ask for every character the canvas draws, or a rare one shows in another font first.
+const loadFonts=()=>{
+  const all=(FOREIGN?JSON.stringify(TX):'')+'まだ出ますわ！歯みがき粉、最後のひとしぼり新品0123456789回分発命中下から上へベチャッビュブシュ自己ベスト記録なし朝晩もつしぼれたのは半日あと今夜の分も出なかった速すぎると、お顔に飛び散る空っぽを8秒でしぼり出せ'+T_ASK+Object.values(ENDINGS).map(e=>e.title).join('')+SAY.map(l=>l.text).join('');
+  return Promise.all(['60px "Dela Gothic One"','800 30px "M PLUS Rounded 1c"',...(HL==='ko'?['60px KoDisplay']:[])].map(f=>document.fonts?.load(f,all))).catch(()=>{});
+};
+loadFonts();
+function setState(s) { state=s;show('title',s==='home');show('home',s==='home');show('result',s==='done');resize(); }
+
+/* ---------- audio ---------- */
+// Optional files: a missing or undecodable recording is skipped silently, and its text still shows.
+const AUDIO_NAMES=['k_confirmation_001',...SAY.map(l=>'v_'+l.id)];
+const BUILD=1;
+const rawAudio={}, buffers={}, decoded={};
+for(const name of AUDIO_NAMES) rawAudio[name]=fetch('sfx/'+name+'.mp3?v='+BUILD).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+let ac=null, master=null, noise=null;
+function initAudio() {
+  try {
+    if(ac){ac.resume().catch(()=>{});return;}
+    const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+    ac=new Ctx();master=ac.createGain();master.gain.value=query.has('mute')?0:.8;master.connect(ac.destination);   // ?mute=1: silent, for tests and recordings
+    for(const name of AUDIO_NAMES) decoded[name]=rawAudio[name].then(async b=>{if(b)try{buffers[name]=await ac.decodeAudioData(b);}catch(_){}});
+    const len=ac.sampleRate, d=(noise=ac.createBuffer(1,len,ac.sampleRate)).getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+    ac.resume().catch(()=>{});
+  } catch(_) {}
+}
+function play(name,volume=1,rate=1,delay=0) {
+  if(!ac||!buffers[name])return null;
+  const source=ac.createBufferSource(), gain=ac.createGain();source.buffer=buffers[name];source.playbackRate.value=rate;gain.gain.value=volume;
+  source.connect(gain);gain.connect(master);source.start(ac.currentTime+delay);return source;
+}
+function tone(type,f0,f1,s,vol=.2,delay=0) {
+  if(!ac)return;
+  try {
+    const t=ac.currentTime+delay, o=ac.createOscillator(), g=ac.createGain();
+    o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+s);
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+s);
+    o.connect(g);g.connect(master);o.start(t);o.stop(t+s+.02);
+  } catch(_) {}
+}
+function burst(f,s,vol,delay=0) {
+  if(!ac||!noise)return;
+  try {
+    const t=ac.currentTime+delay, n=ac.createBufferSource(), fl=ac.createBiquadFilter(), g=ac.createGain();
+    n.buffer=noise;fl.type='lowpass';fl.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+s);
+    n.connect(fl);fl.connect(g);g.connect(master);n.start(t);n.stop(t+s+.02);
+  } catch(_) {}
+}
+const sBeep=(hi)=>tone('square',hi?1320:880,hi?1320:880,hi?.25:.1,.07);
+const sSad=()=>{tone('sawtooth',233,220,.22,.1);tone('sawtooth',175,150,.4,.1,.2);};
+const sJet=()=>{burst(2600,.12,.3);tone('sawtooth',190,70,.14,.1);burst(700,.2,.35,.2);};
+const sPress=()=>tone('sine',210,120,.08,.12);
+// Each brushing lands on the next note up, so a good run climbs.
+const SCALE=[0,2,4,7,9];
+const sLand=n=>{const f=523*2**((SCALE[(n-1)%5]+12*Math.min(2,Math.floor((n-1)/5)))/12);tone('sine',f*.5,f*.9,.05,.16);tone('triangle',f,f,.2,.16,.04);};
+const sScrub=()=>burst(5200,.06,.09);
+const sFlash=()=>{for(let i=0;i<5;i++)tone('triangle',1047*2**(i*4/12),1047*2**(i*4/12),.3,.07,i*.05);};
+// The squeeze: a looping wet noise whose loudness follows the stroke and the paste it carries.
+let squishNode=null;
+function squishSound(k) {
+  if(!ac||!noise)return;
+  try {
+    if(!squishNode){
+      const n=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain();
+      n.buffer=noise;n.loop=true;n.playbackRate.value=.35;f.type='bandpass';f.Q.value=2.4;g.gain.value=0;n.connect(f);f.connect(g);g.connect(master);n.start();squishNode={n,f,g};
+    }
+    squishNode.g.gain.setTargetAtTime(.5*k,ac.currentTime,.03);
+    squishNode.f.frequency.setTargetAtTime(260+900*k+140*Math.sin(T*60),ac.currentTime,.02);
+  } catch(_) {}
+}
+
+function squishEnd() {   // fades out, and the loop stops
+  const q=squishNode;squishNode=null;
+  if(q)try{q.g.gain.setTargetAtTime(0,ac.currentTime,.03);q.n.stop(ac.currentTime+.3);}catch(_){}
+}
+
+/* ---------- voice ---------- */
+// One voice at a time: a line never cuts another, and during play no line starts that would run past the end.
+let T=0, voiceUntil=0, speaker=null, bub=null, generation=0;
+const lastSaid={};
+const estimate=text=>clamp(.35+.12*text.replace('|','').length,.7,3);
+const durOf=id=>buffers['v_'+id]?.duration??estimate(LINE[id].text);
+function speak(id,o={}) {
+  const l=LINE[id], s=durOf(id);
+  speaker=play('v_'+id,1);
+  bub={text:l.text,until:o.hold?Infinity:T+Math.max(1,s+.35),t0:T};
+  voiceUntil=T+s+.08;
+  window.__said?.(id,s);
+  return s;
+}
+function say(id) {
+  if(T<voiceUntil||state==='play'&&playT+durOf(id)>PLAY_S)return false;
+  speak(id);return true;
+}
+function stopVoices() { try{speaker?.stop();}catch(_){} speaker=null;voiceUntil=0;bub=null; }
+// A random line of a family, never the one said last.
+function pickId(prefix) {
+  const ids=SAY.filter(l=>l.id.startsWith(prefix)&&/\d$/.test(l.id)).map(l=>l.id), options=ids.length>1?ids.filter(id=>id!==lastSaid[prefix]):ids;
+  return pick(options);
+}
+
+/* ---------- the tube ---------- */
+// The paste is a column of cells, tail to neck. The thumb presses at one spot; moving toward the neck it takes along a
+// share of each cell it crosses (less when it goes fast) and pushes it ahead as a bulge. What reaches the neck comes
+// out of the nozzle, or jets out when the thumb arrives too fast. Moving back down does nothing. A stroke that
+// starts at the very tail also rolls it up a little, and the roll pushes all the paste under it along.
+let paste=[], roll=0, rolling=false, rollAcc=0, rollShown=0, thumb=null, carry=0, speed=0, out=0, blob=0, jetAcc=0, count=0, jets=0, touched=false;
+let hits=[];              // what the nozzle let go this step: 'land' or 'jet'
+function fillTube() {
+  const phase=Math.random()*6;
+  paste=Array.from({length:CELLS},(_,i)=>1+.3*Math.sin(i*.35+phase)+.25*Math.sin(i*.9+phase*2)+(i<8?.4:0));
+  const sum=paste.reduce((a,b)=>a+b,0);paste=paste.map(v=>v*TOTAL/sum);
+  roll=0;rollShown=0;rolling=false;rollAcc=0;thumb=null;carry=0;speed=0;out=0;blob=0;jetAcc=0;count=0;jets=0;touched=false;hits=[];
+}
+const cellOf=y=>clamp((TAIL-y)/CELL,roll,CELLS);
+function pressTube(y) {
+  rolling=TAIL-y<(roll+6)*CELL;
+  thumb=cellOf(y);speed=0;carry=0;touched=true;
+  // The press alone nudges a little of what is under it toward the neck.
+  for(let i=Math.floor(thumb)-3;i<=thumb+3;i++)if(paste[i]>0){const q=paste[i]*.12, to=i+7;paste[i]-=q;if(to<CELLS)paste[to]+=q;else out+=q;}
+}
+function settle() {   // the stroke is over: the bulge sinks back into the tube, part of it behind the thumb
+  if(carry>0){
+    const n=Math.max(4,Math.ceil(carry*BULGE/CELL)), at=Math.floor(thumb);
+    for(let k=-4;k<n;k++){const i=clamp(at+k,roll,CELLS-1);paste[i]+=carry/(n+4);}
+  }
+  carry=0;
+  // A cell holds only so much: the rest moves on toward the neck and out.
+  for(let i=roll;i<CELLS;i++){const over=paste[i]-TOTAL/CELLS*1.9;if(over>0){paste[i]-=over;if(i+1<CELLS)paste[i+1]+=over;else out+=over;}}
+}
+function releaseTube() { if(thumb===null)return;settle();thumb=null;speed=0; }
+function moveTube(y,dt) {
+  if(thumb===null)return;
+  const to=cellOf(y), d=to-thumb;
+  speed+=(Math.max(0,d)*CELL/dt-speed)*Math.min(1,dt/.05);
+  if(d<0){settle();thumb=to;rolling=TAIL-y<(roll+6)*CELL;return;}
+  if(d===0)return;
+  const grip=lerp(GRIP[0],GRIP[1],clamp((speed-GRIP_V[0])/(GRIP_V[1]-GRIP_V[0]),0,1));
+  for(let i=Math.floor(thumb);i<Math.min(CELLS,Math.floor(to));i++){const q=paste[i]*grip;paste[i]-=q;carry+=q;}
+  if(rolling){
+    rollAcc+=d*ROLL*grip/GRIP[0];
+    while(rollAcc>=1&&roll<Math.min(CELLS-12,Math.floor(to)-2)){rollAcc--;carry+=paste[roll];paste[roll]=0;roll++;}
+  }
+  thumb=to;
+  const room=(CELLS-thumb)*CELL/BULGE;
+  if(carry>room){
+    const q=carry-room, jet=q*clamp((speed-JET_V[0])/(JET_V[1]-JET_V[0]),0,.85);
+    carry=room;out+=q-jet;jetAcc+=jet;
+  }
+}
+function flowTube(dt) {
+  hits.length=0;
+  while(jetAcc>=.5){jetAcc-=.5;jets++;hits.push('jet');}
+  const q=Math.min(out,FLOW*dt);out-=q;blob+=q;
+  while(blob>=1){blob-=1;count++;hits.push('land');}
+  // The tail rolls up over what is empty and pushes the last of it along.
+  while(roll<CELLS-12&&paste[roll]<TOTAL/CELLS*.3&&(thumb===null||thumb>roll+1)){paste[roll+1]+=paste[roll];paste[roll]=0;roll++;}
+  rollShown+=(roll-rollShown)*Math.min(1,dt*12);
+}
+
+/* ---------- round ---------- */
+let hasStarted=false, timers=[];
+let playT=0, countN=0, jackpot=false, said={}, strokes=0;
+let flying=[], splats=[], pops=[], sparks=[], brushUntil=0, scrubAt=0, landT=-9, jetT=-9, shadeT=null, jetLine=-9, tubeK=0, wobble=0;
+let mood='calm', res=null;             // {end,n,jets,shown}
+let best=null, isBest=false, shareFile=null, shareText='', picture=null;
+try{const b=parseInt(localStorage.getItem('hamigaki.best'),10);if(isFinite(b))best=b;}catch(_){}
+const later=(s,fn)=>{const g=generation;timers.push({at:T+s,fn:()=>{if(g===generation)fn();}});};
+function reset() {
+  fillTube();playT=0;said={};strokes=0;flying=[];splats=[];pops=[];sparks=[];brushUntil=0;landT=jetT=jetLine=-9;shadeT=null;mood='calm';res=null;isBest=false;shareFile=null;
+}
+function start() {
+  initAudio();generation++;timers=[];stopVoices();reset();
+  jackpot=query.has('rare')?query.get('rare')==='1':Math.random()<JACKPOT;
+  $('tip').style.display='none';$('save').style.display='none';
+  const first=!hasStarted;hasStarted=true;
+  setState('intro');
+  const g=generation;
+  const go=()=>{
+    setState('count');countN=3;sBeep();speak('b_go');
+    later(.6,()=>{countN=2;sBeep();});later(1.2,()=>{countN=1;sBeep();});
+    later(1.8,()=>{countN=0;sBeep(true);setState('play');playT=0;if(held)pressDown();});
+  };
+  if(!first)return go();
+  // First tap of a visit: give the opening line a moment to decode, or it is silent. Then the talk, then 3, 2, 1.
+  Promise.race([Promise.all([decoded.v_b_intro,decoded.v_b_intro2]),new Promise(r=>setTimeout(r,700))]).then(()=>{
+    if(g!==generation)return;
+    mood='proud';
+    const a=speak('b_intro');
+    later(a+.12,()=>{const b=speak('b_intro2');mood='glad';later(b+.2,()=>{mood='calm';go();});});
+  });
+}
+function pressDown() { if(state!=='play'||thumb!==null)return;path=[];pathY=fingerY;pressTube(fingerY);strokes++;sPress(); }
+function pressUp() { releaseTube(); }
+// A line of a family, at most `max` times a round.
+const once=(key,max=1)=>{if((said[key]||0)<max){const id=pickId('b_'+key);if(say(id)){said[key]=(said[key]||0)+1;lastSaid['b_'+key]=id;return true;}}return false;};
+const MOUTH=[118,196];
+const TARGETS=[[150,128],[80,186],[118,112],[160,190],[86,136],[104,216],[134,146],[62,118],[176,206],[118,170],[96,292],[62,214],[148,296],[96,92],[52,306],[122,318],[172,152]];
+function onHits() {
+  for(const h of hits) {
+    if(h==='land'){
+      const n=count;
+      flying.push({t0:T,s:.3,x0:200,y0:TIP-8,x1:MOUTH[0]+18,y1:MOUTH[1],n});
+    } else {
+      sJet();jetT=T;
+      const i=jets<=10?jets-1:Math.floor(Math.random()*TARGETS.length), [x,y]=TARGETS[i];
+      flying.push({jet:true,t0:T,s:.2,x0:200,y0:TIP-8,x1:x+rand(-8,8),y1:y+rand(-8,8),r:rand(12,19),rot:rand(0,6)});
+    }
+  }
+}
+function arrive(f) {
+  if(f.jet){
+    splats.push({x:f.x1,y:f.y1,r:f.r,rot:f.rot,t0:T});
+    if(state==='play'){pops.push({text:pick(TX.pops),x:clamp(f.x1+30,70,330),y:f.y1+30,t0:T,s:.6,col:RED});}
+    return;
+  }
+  landT=T;brushUntil=T+.7;sLand(f.n);
+  for(let i=0;i<4;i++)sparks.push({x:MOUTH[0]+rand(-34,34),y:MOUTH[1]+rand(-26,16),t0:T+i*.04,s:.45,r:rand(6,12)});
+  if(f.n===10||f.n===20){sFlash();if(f.n===20)shadeT=T;}
+  if(state==='play'&&T-jetT>1){if(f.n>=10)once('shine');else if(f.n>=2)once('good',2);}
+}
+function playStep(dt) {
+  if(held&&thumb===null)pressDown();
+  followFinger(share,dt);flowTube(dt);onHits();
+  squishSound(thumb===null?0:clamp(speed/700,0,1)*clamp(.25+carry*.35,0,1));
+  mood=T-jetT<.8?'shock':T-landT<.9?'glad':thumb!==null?'calm':playT>2&&!touched?'bored':'calm';
+  // A jet is answered as soon as she can speak, once per burst.
+  if(T-jetT<1&&T-jetLine>1.8&&once('jet',3))jetLine=T;
+  if(playT>2.1&&!touched)once('wait');
+  if(playT>PLAY_S-2.6&&count>=2&&T-jetT>1)once('last');
+}
+const endOf=()=>{
+  if(!touched)return 'nagame';
+  if(jets>=PACK&&jets>count*.6)return 'pack';
+  if(count===0)return 'zero';
+  if(jackpot)return 'shinpin';
+  for(const k in TIER)if(count>=TIER[k])return k;
+  return 'akirame';
+};
+const lastsOf=n=>n?TX.lasts(n):TX.dry;
+const shareLine=r=>(TX.shares[r.end]||TX.shares.count)(r)+TX.named(ENDINGS[r.end].title);
+function finish() {
+  // What is already on its way out of the nozzle counts.
+  while(blob+out>=1){if(out>0){const q=Math.min(out,1-blob);out-=q;blob+=q;}blob-=1;count++;hits=['land'];onHits();}
+  releaseTube();squishEnd();
+  const end=endOf(), e=ENDINGS[end];
+  res={end,n:count,jets};
+  setState('reveal');held=false;
+  if(count>0&&(best===null||count>best)){isBest=best!==null;best=count;try{localStorage.setItem('hamigaki.best',String(best));}catch(_){}}
+  shareText=shareLine(res)+`\n${T_ASK} ${HASHTAG}`;
+  $('share').href='https://x.com/intent/post?text='+encodeURIComponent(shareText)+'&url='+encodeURIComponent(URL_CARD+CARD_ID(end)+'.html');
+  // Her verdict waits for whatever she is still saying.
+  const wait=Math.max(.75,voiceUntil-T+.15);
+  later(wait,()=>{
+    res.shown=T;mood=e.mood;if(end==='kiwami'&&shadeT===null)shadeT=T;
+    if(end==='kiwami')sFlash();else if(e.good)play('k_confirmation_001',.5);else sSad();
+    speak(end,{hold:true});
+  });
+  later(wait+2.4,()=>{setState('done');picture=prepareShare(generation);});
+}
+function update(dt) {
+  if(bub&&T>=bub.until)bub=null;
+  for(let i=timers.length-1;i>=0;i--)if(timers[i]&&T>=timers[i].at){const [t]=timers.splice(i,1);t.fn();}
+  for(const f of flying)if(T-f.t0>=f.s)arrive(f);
+  flying=flying.filter(f=>T-f.t0<f.s);
+  pops=pops.filter(p=>T-p.t0<p.s);sparks=sparks.filter(p=>T-p.t0<p.s);
+  const laid=state==='intro'||state==='count'||state==='play'||(state==='reveal'&&!res?.shown);
+  tubeK=clamp(tubeK+(laid?3.2:-3.2)*dt,0,1);
+  if(T<brushUntil&&T-scrubAt>.11){scrubAt=T;sScrub();}
+  if(state==='play') {
+    playT+=dt;
+    playStep(dt);
+    if(playT>=PLAY_S){playT=PLAY_S;finish();}
+  }
+}
+
+/* ---------- away.js: slow phones and leaving the page, the same in every game (source: away/ in the repo, pasted in) ---------- */
+// steps(now): the seconds since the last frame, in pieces of 1/20 s at most, so a slow phone plays the same round as a
+// fast one. A frame more than a quarter of a second late is a pause, not play.
+let frameLast=0;
+function steps(now) {
+  const dt=frameLast?Math.max(0,Math.min(.25,(now-frameLast)/1000)):0, n=Math.ceil(dt/.05-1e-6)||1;frameLast=now;
+  return Array(n).fill(dt/n);
+}
+// away(release): on leaving the page the finger lets go (release) and the sound stops; no frame runs, so the round
+// waits. On coming back both go on from there. A phone that refuses the sound then gets it at the next touch.
+function away(release) {
+  const wake=()=>{if(ac&&!document.hidden)ac.resume().catch(()=>{});};
+  document.addEventListener('visibilitychange',()=>{
+    frameLast=0;
+    if(document.hidden){release();ac?.suspend().catch(()=>{});}else wake();
+  });
+  for(const type of ['pointerdown','touchend','keydown'])addEventListener(type,()=>{if(ac&&ac.state!=='running')wake();},true);
+}
+/* ---------- end of away.js ---------- */
+
+/* ---------- input ---------- */
+let pointerId=null, held=false, fingerX=200, fingerY=650;   // held: a finger is down, also before play starts
+// path: where the finger turned since the last frame, and where it is now, so a rub quicker than a frame is not lost.
+// pathY: how far along it the thumb is. share: how much of the rest of it this step takes, when a slow frame has several.
+let path=[], pathY=650, share=1;
+function track(e) {
+  const c=e.getCoalescedEvents?.();
+  for(const q of c?.length?c:[e]) {
+    fingerX=(q.clientX-ox)/scale;fingerY=(q.clientY-oy)/scale;
+    const n=path.length, a=n>1?path[n-2]:pathY;
+    if(n&&(path[n-1]-a)*(fingerY-path[n-1])>=0)path[n-1]=fingerY;else path.push(fingerY);
+  }
+}
+function followFinger(k,dt) {
+  let len=0, y=pathY;for(const p of path){len+=Math.abs(p-y);y=p;}
+  if(!len){path=[];pathY=fingerY;return moveTube(fingerY,dt);}
+  let left=len*k;
+  while(path.length&&left>1e-6) {
+    const d=Math.abs(path[0]-pathY), go=Math.min(d,left);
+    if(d>go)pathY+=Math.sign(path[0]-pathY)*go;else pathY=path.shift();
+    if(go>0)moveTube(pathY,dt*go/(len*k));
+    left-=go;
+  }
+}
+cv.addEventListener('pointerdown',e=>{
+  if(pointerId!==null)return;
+  pointerId=e.pointerId;try{cv.setPointerCapture(e.pointerId);}catch(_){}
+  track(e);held=true;pressDown();
+});
+cv.addEventListener('pointermove',e=>{if(e.pointerId===pointerId)track(e);});
+function up(e) {
+  if(e.pointerId!==pointerId)return;
+  if(state==='play'&&thumb!==null){track(e);followFinger(1,clamp((performance.now()-frameLast)/1000,1/60,.25));}   // the last bit of a quick stroke, between two frames
+  pointerId=null;held=false;pressUp();
+}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+away(()=>{pointerId=null;held=false;pressUp();});
+$('go').addEventListener('click',start);
+$('again').addEventListener('click',start);
+
+/* ---------- art ---------- */
+function txt(c,str,x,y,size,fill,o={}) {
+  c.save();c.translate(x,y);if(o.rot)c.rotate(o.rot);
+  const font=o.font||DISPLAY;if(font===DISPLAY)str=SP(str);c.font=font.replace('X',size+'px');c.textAlign=o.align||'center';c.textBaseline='middle';c.lineJoin='round';
+  if(o.maxW){const w=c.measureText(str).width;if(w>o.maxW){size*=o.maxW/w;c.font=font.replace('X',size+'px');}}
+  if(o.stroke!==null){c.lineWidth=size*(o.sw??.18);c.strokeStyle=o.stroke||INK;c.strokeText(str,0,0);}
+  c.fillStyle=fill;c.fillText(str,0,0);c.restore();
+}
+const plain=(c,str,x,y,size,fill,o={})=>txt(c,str,x,y,size,fill,{font:ROUND,stroke:null,...o});
+function rr(c,x,y,w,h,r) { c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath(); }
+function ell(c,x,y,rx,ry,fill,lw=3,stroke=INK) { c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,Math.PI*2);if(fill){c.fillStyle=fill;c.fill();}if(lw){c.lineWidth=lw;c.strokeStyle=stroke;c.stroke();} }
+const easeInOut=k=>k*k*(3-2*k);
+const easeOut=k=>1-(1-clamp(k,0,1))**3;
+// A speech bubble: the rounded box and its tail are one closed path, filled and stroked once. The tail leaves the
+// left side at ty and points to (px,py).
+function bubble(c,x,y,w,h,px,py,lines,size) {
+  const r=Math.min(16,h/2), ty=clamp(py,y+r+9,y+h-r-9);
+  c.beginPath();
+  c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.arcTo(x+w,y,x+w,y+r,r);c.lineTo(x+w,y+h-r);c.arcTo(x+w,y+h,x+w-r,y+h,r);
+  c.lineTo(x+r,y+h);c.arcTo(x,y+h,x,y+h-r,r);
+  c.lineTo(x,ty+8);c.lineTo(px,py);c.lineTo(x,ty-8);
+  c.lineTo(x,y+r);c.arcTo(x,y,x+r,y,r);c.closePath();
+  c.fillStyle='#fff';c.fill();c.lineJoin='round';c.lineWidth=3;c.strokeStyle=INK;c.stroke();
+  lines.forEach((l,i)=>plain(c,l,x+w/2,y+h/2+(i-(lines.length-1)/2)*(size*1.25)+1,size,INK,{maxW:w-18}));
+}
+function drawBubble(c,text,k=1) {
+  const lines=text.split('|'), size=21;
+  c.font=ROUND.replace('X',size+'px');
+  const w=clamp(Math.max(...lines.map(l=>c.measureText(l).width))+30,110,192), h=lines.length*size*1.25+24;
+  c.save();c.translate(190,150);c.scale(k,k);c.translate(-190,-150);
+  bubble(c,394-w,112-h/2,w,h,Math.max(168,394-w-64),160,lines,size);
+  c.restore();
+}
+function star(c,x,y,r,fill,lw=2.5) {
+  c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4, q=i%2?r*.3:r;c.lineTo(x+Math.sin(a)*q,y-Math.cos(a)*q);}c.closePath();
+  c.fillStyle=fill;c.fill();if(lw){c.lineJoin='round';c.lineWidth=lw;c.strokeStyle=INK;c.stroke();}
+}
+const COUNTER=376;
+// A grand washroom, on a budget: a gold mirror mended with tape, a leaking ceiling and its bucket.
+function drawPlace(c,t) {
+  c.fillStyle='#f6d9e6';c.fillRect(-2000,-1500,4400,COUNTER+1500);
+  c.fillStyle='#f0c6d9';for(let x=-1940;x<2400;x+=60)c.fillRect(x,-1500,26,COUNTER+1500);
+  // The mirror.
+  c.beginPath();c.ellipse(118,176,132,164,0,0,Math.PI*2);c.fillStyle=GOLD;c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
+  c.beginPath();c.ellipse(118,176,116,148,0,0,Math.PI*2);c.fillStyle='#cfeaf5';c.fill();c.lineWidth=3;c.stroke();
+  c.save();c.clip();c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.moveTo(20,300);c.lineTo(150,20);c.lineTo(186,20);c.lineTo(56,300);c.closePath();c.fill();
+  c.strokeStyle='#7fa9ba';c.lineWidth=2.5;c.beginPath();c.moveTo(196,96);c.lineTo(180,116);c.lineTo(192,128);c.lineTo(172,150);c.stroke();c.restore();
+  c.save();c.translate(188,116);c.rotate(-.5);rr(c,-17,-6,34,12,2);c.fillStyle='#f3e6b8';c.fill();c.lineWidth=2;c.strokeStyle=INK;c.stroke();c.restore();
+  // The counter.
+  c.fillStyle='#fdf6f0';c.fillRect(-2000,COUNTER,4400,2000);
+  c.strokeStyle='#ead9d6';c.lineWidth=4;for(let x=-1900;x<2300;x+=150){c.beginPath();c.moveTo(x,COUNTER+14);c.quadraticCurveTo(x+60,COUNTER+90,x+20,COUNTER+170);c.quadraticCurveTo(x+70,COUNTER+260,x+30,COUNTER+420);c.stroke();}
+  c.fillStyle='#e6c25a';c.fillRect(-2000,COUNTER-3,4400,11);c.fillStyle=INK;c.fillRect(-2000,COUNTER-5,4400,3.5);c.fillRect(-2000,COUNTER+7,4400,3);
+}
+// One ringlet of her hair, hanging from (x,y).
+function ringlet(c,x,y,n,r,s,t) {
+  const at=[y];for(let i=1;i<n;i++)at.push(at[i-1]+r*(1-i*.1)*.95);
+  for(let i=n-1;i>=0;i--){
+    const k=1-i*.1, yy=at[i], xx=x+Math.sin(t*2.2+i*.6)*i*.9;
+    c.save();c.translate(xx,yy);c.rotate(s*.32);
+    ell(c,0,0,r*1.18*k,r*.74*k,HAIR,3);
+    c.strokeStyle=HAIR2;c.lineWidth=3;c.beginPath();c.ellipse(0,0,r*.72*k,r*.36*k,0,.15*Math.PI,.95*Math.PI);c.stroke();c.restore();
+  }
+}
+// 倹約院ツヤ子. o: mood, brushing, shine (how many brushings), shade (sunglasses 0..1), pack (paste mask), scissors.
+function drawLady(c,t,o) {
+  const m=o.mood, sh=m==='angry'?Math.sin(t*46)*2.2:m==='shock'?Math.sin(t*40)*1.6:0, bob=o.brushing?Math.sin(t*28)*1.6:Math.sin(t*2.2)*1.4;
+  const X=118+sh, Y=160+bob, R=52;
+  c.lineJoin='round';c.lineCap='round';
+  // Back hair and the ringlets behind.
+  ell(c,X,Y-6,R+15,R+13,HAIR,3.5);
+  // Gown, with a patch.
+  c.beginPath();c.moveTo(20,COUNTER);c.quadraticCurveTo(24,262,72,248);c.lineTo(X,240);c.lineTo(164,248);c.quadraticCurveTo(214,262,216,COUNTER);c.closePath();
+  c.fillStyle=GOWN;c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
+  c.save();c.translate(166,334);c.rotate(.12);rr(c,-17,-16,34,32,3);c.fillStyle='#ffd9a0';c.fill();c.strokeStyle=RED;c.lineWidth=2.5;c.beginPath();for(const d of [-7,5]){c.moveTo(d,-16);c.lineTo(d,16);c.moveTo(-17,d);c.lineTo(17,d);}c.stroke();
+  c.strokeStyle=INK;c.lineWidth=2.5;c.setLineDash([5,4]);rr(c,-17,-16,34,32,3);c.stroke();c.setLineDash([]);c.restore();
+  rr(c,X-15,Y+36,30,42,8);c.fillStyle=SKIN;c.fill();c.lineWidth=3;c.stroke();
+  // Ruffled collar and brooch.
+  for(let i=-3;i<=3;i++)ell(c,118+i*15,254-Math.abs(i)*2.5,11,12,'#fff',3);
+  ell(c,118,262,8,10,'#58c4f0',3);
+  for(const s of [-1,1])ringlet(c,X+s*(R+13),Y+20,6,21,s,t+s);
+  // Head.
+  ell(c,X,Y,R,R*1.02,m==='angry'?'#ffb3a3':SKIN,3.5);
+  c.globalAlpha=.5;ell(c,X-31,Y+17,10,6.5,'#ff7f9f',0);ell(c,X+31,Y+17,10,6.5,'#ff7f9f',0);c.globalAlpha=1;
+  // Fringe and tiara.
+  c.beginPath();c.moveTo(X-R-3,Y+2);c.quadraticCurveTo(X-R-6,Y-R-12,X,Y-R-10);c.quadraticCurveTo(X+R+6,Y-R-12,X+R+3,Y+2);
+  c.quadraticCurveTo(X+R-8,Y-14,X+24,Y-30);c.quadraticCurveTo(X+10,Y-14,X-14,Y-14);c.quadraticCurveTo(X-4,Y-22,X-2,Y-31);c.quadraticCurveTo(X-30,Y-14,X-R-3,Y+2);c.closePath();
+  c.fillStyle=HAIR;c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();
+  c.beginPath();c.moveTo(X-26,Y-R-4);c.lineTo(X-30,Y-R-24);c.lineTo(X-14,Y-R-14);c.lineTo(X,Y-R-34);c.lineTo(X+14,Y-R-14);c.lineTo(X+30,Y-R-24);c.lineTo(X+26,Y-R-4);c.quadraticCurveTo(X,Y-R-14,X-26,Y-R-4);c.closePath();
+  c.fillStyle='#fff3bf';c.fill();c.stroke();ell(c,X,Y-R-16,4.5,5.5,RED,2.5);
+  // Eyes.
+  const ey=Y+2;
+  for(const s of [-1,1]) {
+    const x=X+s*21;
+    c.strokeStyle=INK;c.lineWidth=4;c.beginPath();
+    if(m==='glad'){c.arc(x,ey+4,9,1.12*Math.PI,1.88*Math.PI);c.stroke();}
+    else if(m==='proud'){c.arc(x,ey-4,9,.12*Math.PI,.88*Math.PI);c.stroke();c.lineWidth=2.5;for(const d of [4,9]){c.beginPath();c.moveTo(x+s*d,ey+4-d*.3);c.lineTo(x+s*(d+4),ey+8-d*.3);c.stroke();}}
+    else if(m==='shock'||m==='angry'){ell(c,x,ey,10,12,'#fff',3);ell(c,x,ey+1,m==='angry'?4:3,m==='angry'?4:3,INK,0);}
+    else {
+      const dx=m==='dodge'?-4:0, lid=m==='bored'||m==='sad'||m==='dodge';
+      ell(c,x,ey,9,lid?9:12,'#fff',0);ell(c,x+dx,ey+(lid?2:0),6.5,lid?7:10,m==='fierce'?RED:'#4b57c9',0);ell(c,x+dx,ey+(lid?3:2),3.4,lid?4:5.5,INK,0);ell(c,x+dx-2.5,ey-3,2.6,3,'#fff',0);
+      c.lineWidth=4;c.strokeStyle=INK;c.beginPath();if(lid){c.moveTo(x-11,ey-5);c.lineTo(x+11,ey-5);}else c.arc(x,ey+1,12,1.1*Math.PI,1.9*Math.PI);c.stroke();
+      c.lineWidth=2.8;for(const d of [0,1]){c.beginPath();c.moveTo(x+s*(10-d*3),ey-5-d*4);c.lineTo(x+s*(17-d*4),ey-9-d*5);c.stroke();}
+    }
+    c.lineWidth=3.5;c.strokeStyle=HAIR2;c.beginPath();const w=m==='sad'||m==='shock'||m==='dodge', a=m==='angry'||m==='fierce';
+    c.moveTo(x-s*9,ey-19+(a?6:w?-5:0));c.quadraticCurveTo(x,ey-24,x+s*10,ey-19+(w?4:a?-5:0));c.stroke();
+  }
+  // Mouth. The brush works on a wide row of teeth.
+  const my=Y+30;c.strokeStyle=INK;c.lineWidth=3;
+  const teeth=(w,h)=>{rr(c,X-w/2,my-h/2,w,h,h*.45);c.fillStyle='#fff';c.fill();c.save();c.clip();c.lineWidth=1.6;c.strokeStyle='#b9c4d6';c.beginPath();c.moveTo(X-w/2,my);c.lineTo(X+w/2,my);for(let i=-3;i<=3;i++){c.moveTo(X+i*8,my-h);c.lineTo(X+i*8,my+h);}c.stroke();c.restore();c.lineWidth=3;c.strokeStyle=INK;rr(c,X-w/2,my-h/2,w,h,h*.45);c.stroke();};
+  if(o.brushing||m==='glad'||m==='fierce')teeth(o.brushing?48:44,18);
+  else if(m==='shock'||m==='angry'){c.beginPath();c.ellipse(X,my+2,m==='angry'?17:12,m==='angry'?12:13,0,0,Math.PI*2);c.fillStyle='#8a2440';c.fill();c.stroke();if(m==='angry'){c.fillStyle='#fff';c.fillRect(X-10,my-8,20,5);}}
+  else if(m==='proud'){c.beginPath();c.moveTo(X-15,my-5);c.quadraticCurveTo(X,my-1,X+15,my-5);c.quadraticCurveTo(X+10,my+13,X,my+13);c.quadraticCurveTo(X-10,my+13,X-15,my-5);c.closePath();c.fillStyle='#8a2440';c.fill();c.stroke();}
+  else if(m==='sad'){c.beginPath();c.moveTo(X-11,my+3);c.quadraticCurveTo(X-5,my-5,X,my+1);c.quadraticCurveTo(X+5,my-5,X+11,my+3);c.stroke();}
+  else if(m==='bored'){c.beginPath();c.moveTo(X-10,my+1);c.lineTo(X+10,my+1);c.stroke();}
+  else if(m==='dodge'){ell(c,X-3,my+1,5,5.5,'#8a2440',3);}
+  else{c.beginPath();c.arc(X,my-7,11,.18*Math.PI,.82*Math.PI);c.stroke();}
+  if(o.foam>2){const f=Math.min(1,o.foam/12);for(const [dx,dy,r] of [[-20,10,7],[-9,14,9],[4,15,9],[16,11,8],[24,4,6],[-27,3,6]])ell(c,X+dx,my+dy,r*(.45+.55*f),r*(.45+.55*f),'#fff',2.2);}
+  if(m==='sad'){const k=(t*1.1)%1;ell(c,X-31,ey+14+k*16,4,6,'#8fd3ff',2);}
+  if(m==='shock'||m==='dodge')ell(c,X+R-4,Y-22,5,8,'#8fd3ff',2.5);
+  if(m==='angry'){c.save();c.translate(X+34,Y-30);for(const [lw,col] of [[7,'#fff'],[3.5,RED]]){c.lineWidth=lw;c.strokeStyle=col;for(let i=0;i<4;i++){c.rotate(Math.PI/2);c.beginPath();c.arc(8,8,5.5,Math.PI,1.5*Math.PI);c.stroke();}}c.restore();}
+  // The paste mask: everything but the eyes and the mouth.
+  if(o.pack){
+    c.save();c.beginPath();c.ellipse(X,Y+6,R-3,R-5,0,0,Math.PI*2);c.ellipse(X-21,ey,14,15,0,0,Math.PI*2,true);c.ellipse(X+21,ey,14,15,0,0,Math.PI*2,true);c.ellipse(X,my+2,21,16,0,0,Math.PI*2,true);
+    c.fillStyle=MINT2;c.fill('evenodd');c.lineWidth=2.5;c.strokeStyle=INK;c.stroke();c.restore();
+  }
+  // Sunglasses, against her own teeth.
+  if(o.shade>0){
+    const y=lerp(-90,ey,o.shade);c.lineWidth=3;c.strokeStyle=INK;
+    for(const s of [-1,1]){c.beginPath();c.moveTo(X+s*3,y-9);c.lineTo(X+s*43,y-13);c.quadraticCurveTo(X+s*42,y+15,X+s*22,y+15);c.quadraticCurveTo(X+s*6,y+13,X+s*3,y-9);c.closePath();c.fillStyle='#231a38';c.fill();c.stroke();c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=4;c.beginPath();c.moveTo(X+s*22-8,y+6);c.lineTo(X+s*22+3,y-6);c.stroke();c.strokeStyle=INK;c.lineWidth=3;}
+    c.lineWidth=5;c.beginPath();c.moveTo(X-6,y-9);c.lineTo(X+6,y-9);c.stroke();
+  }
+  // Her arm and the toothbrush: at her teeth while there is paste, else held up and waiting.
+  const work=o.brushing?Math.sin(t*34)*9:0, hx=o.brushing?X+74+work:178, hy=o.brushing?my+22:292+Math.sin(t*2.2)*2;
+  if(o.scissors)drawScissors(c,186,268,t);
+  const arm=new Path2D(`M200 352Q${(200+hx)/2+24} ${(352+hy)/2+16} ${hx} ${hy+6}`);
+  for(const [lw,col] of [[36,INK],[29,GOWN]]){c.lineWidth=lw;c.strokeStyle=col;c.stroke(arm);}
+  if(!o.scissors){
+    c.save();c.translate(hx,hy);c.rotate(o.brushing?.3:-.62);
+    rr(c,-78,-5,104,10,5);c.fillStyle='#58c4f0';c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();
+    rr(c,-78,-17,30,13,3);c.fillStyle='#fff';c.fill();c.lineWidth=2.5;c.stroke();c.lineWidth=1.6;c.beginPath();for(const d of [-71,-64,-57]){c.moveTo(d,-16);c.lineTo(d,-5);}c.stroke();
+    if(o.brushing)ell(c,-63,-19,13,6,MINT,2.5);
+    c.restore();
+  }
+  ell(c,hx,hy+3,14,13,SKIN,3);c.lineWidth=2.5;c.strokeStyle=INK;for(const d of [-4,3]){c.beginPath();c.moveTo(hx-11,hy+d+2);c.lineTo(hx-1,hy+d+3);c.stroke();}
+}
+function drawScissors(c,x,y,t) {
+  const a=.2+.16*Math.abs(Math.sin(t*5));
+  c.save();c.translate(x,y);c.rotate(.42);
+  for(const s of [-1,1]){
+    c.save();c.rotate(s*a);
+    c.beginPath();c.moveTo(-s*7,6);c.lineTo(-s*5,-96);c.quadraticCurveTo(s*9,-60,s*7,6);c.closePath();c.fillStyle='#e9eef5';c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();
+    c.lineWidth=11;c.beginPath();c.ellipse(s*11,28,12,17,0,0,Math.PI*2);c.stroke();c.lineWidth=5.5;c.strokeStyle=GOLD;c.stroke();c.restore();
+  }
+  ell(c,0,0,4.5,4.5,GOLD,2.5);c.restore();
+}
+// Rays from her teeth, growing with every brushing.
+function drawShine(c,t,n) {
+  if(n<5)return;
+  const k=clamp((n-4)/20,0,1), x=MOUTH[0], y=MOUTH[1]-6;
+  c.save();c.beginPath();c.rect(-2000,-1500,4400,COUNTER+1500-5);c.clip();c.globalAlpha=.3+.45*k;
+  for(let i=0;i<12;i++){
+    const a=i*Math.PI/6+t*.5, L=lerp(70,n>=18?900:240,k)*(i%2?.7:1), w=.05+.07*k;
+    const g=c.createRadialGradient(x,y,20,x,y,L);g.addColorStop(0,'#fff');g.addColorStop(.5,'#fff8c4');g.addColorStop(1,'rgba(255,240,150,0)');
+    c.fillStyle=g;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a-w)*L,y+Math.sin(a-w)*L);c.lineTo(x+Math.cos(a+w)*L,y+Math.sin(a+w)*L);c.closePath();c.fill();
+  }
+  c.restore();
+}
+function splat(c,x,y,r,rot) {
+  const lobes=[[0,0,r*.72]];for(let i=0;i<6;i++){const a=rot+i*Math.PI/3, q=.42+.2*Math.abs(Math.sin(i*2.3+rot));lobes.push([Math.cos(a)*r*q,Math.sin(a)*r*q*.85,r*.46]);}
+  lobes.push([r*.1,r*1.05,r*.24],[r*.1,r*.8,r*.2]);   // a drip
+  for(const [g,col] of [[2.8,INK],[0,MINT]]){c.fillStyle=col;c.beginPath();for(const [a,b,q] of lobes){c.moveTo(x+a+q+g,y+b);c.arc(x+a,y+b,q+g,0,Math.PI*2);}c.fill();}
+  ell(c,x-r*.25,y-r*.3,r*.32,r*.2,MINT2,0);
+}
+// The tube, drawn in play coordinates (nozzle up at x 200). The see-through body shows where paste is left.
+const FULL=TOTAL/CELLS;
+function drawTube(c,t) {
+  const tail=TAIL-rollShown*CELL, press=thumb!==null&&state==='play', ty=press?TAIL-thumb*CELL:null;
+  const amt=paste.map(v=>v);
+  if(press&&carry>0){const n=Math.max(3,Math.ceil(carry*BULGE/CELL)), at=Math.floor(thumb);for(let k=0;k<n;k++){const i=Math.min(CELLS-1,at+k);amt[i]+=carry/n*(.6+.8*Math.sin(Math.PI*(k+.5)/n));}}
+  const soft=amt.map((v,i)=>((amt[i-1]??v)+v*2+(amt[i+1]??v))/4);
+  const at=y=>{const f=clamp((TAIL-y)/CELL-.5,0,CELLS-1), i=Math.floor(f);return lerp(soft[i],soft[Math.min(CELLS-1,i+1)],f-i);};
+  const lean=press?clamp((fingerX-200)*.05,-7,7):0;
+  const cx=y=>200+lean*Math.sin(Math.PI*clamp((tail-y)/(tail-NECK),0,1));
+  const wide=y=>lerp(40,53,(y-NECK)/(TAIL-NECK))+Math.min(16,at(y)/FULL*5)+(press?4*Math.exp(-(((y-ty)/16)**2)):0)-(at(y)<FULL*.45?1.6*Math.abs(Math.sin(y*.21)):0);
+  c.lineJoin='round';c.lineCap='round';
+  c.globalAlpha=.16;ell(c,206,(tail+NECK)/2+18,62,(tail-NECK)/2+14,INK,0);c.globalAlpha=1;
+  // Body.
+  const side=(f,s)=>{for(let k=0;k<=30;k++){const y=s>0?lerp(NECK,tail,k/30):lerp(tail,NECK,k/30);c.lineTo(cx(y)+s*f(y),y);}};
+  c.beginPath();c.moveTo(188,NECK-18);c.lineTo(212,NECK-18);side(wide,1);side(wide,-1);c.closePath();
+  c.fillStyle='#fff';c.fill();
+  c.save();c.clip();
+  c.fillStyle='#ffe3ee';c.fillRect(100,NECK-30,200,TAIL);
+  // Creases where it is empty.
+  c.strokeStyle='#e7a9c3';c.lineWidth=2.5;for(let i=2;i<CELLS;i+=4){const y=TAIL-i*CELL;if(y>tail-6||soft[i]>FULL*.8)continue;const w=wide(y);c.globalAlpha=clamp(1.2-soft[i]/FULL,0,1);c.beginPath();c.moveTo(cx(y)-w,y);c.lineTo(cx(y)-w*.35,y+(i%8<4?7:-6));c.moveTo(cx(y)+w,y+4);c.lineTo(cx(y)+w*.3,y+(i%8<4?-5:8));c.stroke();}
+  c.globalAlpha=1;
+  // The paste.
+  const wet=y=>wide(y)*.84*Math.min(1,(at(y)/FULL*.3)**.65);
+  c.beginPath();c.moveTo(200,NECK-14);side(wet,1);side(wet,-1);c.closePath();c.fillStyle=MINT;c.fill();c.lineWidth=2.5;c.strokeStyle='#2f9f86';c.stroke();
+  c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=5;c.beginPath();let pen=false;for(let y=NECK+8;y<tail-8;y+=5){const w=wet(y);if(w<16){pen=false;continue;}pen?c.lineTo(cx(y)-w*.55,y):c.moveTo(cx(y)-w*.55,y);pen=true;}c.stroke();
+  if(press){const g=c.createRadialGradient(cx(ty),ty,4,cx(ty),ty,44);g.addColorStop(0,'rgba(138,36,64,.45)');g.addColorStop(1,'rgba(138,36,64,0)');c.fillStyle=g;c.fillRect(100,ty-50,200,100);}
+  c.restore();
+  c.beginPath();c.moveTo(188,NECK-18);c.lineTo(212,NECK-18);side(wide,1);side(wide,-1);c.closePath();c.lineWidth=4;c.strokeStyle=INK;c.stroke();
+  // The band with its name, near the neck.
+  // The nozzle.
+  rr(c,186,TIP,28,NECK-TIP-14,4);c.fillStyle=RED;c.fill();c.lineWidth=3.5;c.stroke();
+  c.lineWidth=2;for(const d of [9,16])if(TIP+d<NECK-18){c.beginPath();c.moveTo(188,TIP+d);c.lineTo(212,TIP+d);c.stroke();}
+  // The rolled tail.
+  const rh=7+rollShown*.42, rw=59;
+  if(rollShown<.4){rr(c,200-rw,tail-5,rw*2,14,3);c.fillStyle=RED;c.fill();c.lineWidth=3.5;c.stroke();c.lineWidth=2;c.beginPath();for(let x=-50;x<=50;x+=10){c.moveTo(200+x,tail-3);c.lineTo(200+x,tail+7);}c.stroke();}
+  else{
+    rr(c,200-rw,tail-rh,rw*2,rh*2,rh);c.fillStyle='#ffc4d8';c.fill();c.lineWidth=3.5;c.stroke();
+    c.lineWidth=2.5;c.strokeStyle='#d98aa8';c.beginPath();c.moveTo(200-rw+rh+4,tail-rh*.3);c.lineTo(200+rw-rh-4,tail-rh*.3);c.stroke();c.strokeStyle=INK;
+    for(const s of [-1,1]){const x=200+s*(rw-1);ell(c,x,tail,rh*.62,rh,'#fff',3);c.lineWidth=2;c.beginPath();for(let a=0;a<11;a+=.4){const q=1-a/12;c.lineTo(x+Math.cos(a)*rh*.5*q,tail+Math.sin(a)*rh*.82*q);}c.stroke();}
+  }
+  // What is coming out.
+  if(blob>.04||out>0){const r=4+9*Math.sqrt(Math.min(1,blob));ell(c,200,TIP-r*.7,r*1.1,r,MINT,3);ell(c,200-r*.3,TIP-r,r*.35,r*.25,MINT2,0);}
+}
+// Play lays the tube out under the thumb (k 1); elsewhere it stands beside her (k 0).
+const POSE={x:306,y:292,s:.5,r:.1}, HOME={x:308,y:262,s:.74,r:.06};
+// The title screen shows the gesture: a thumb strokes the tube, and a brushing pops out.
+function drawDemo(c,t) {
+  const u=(t%1.7)/1.7, y=lerp(618,400,easeInOut(clamp(u/.6,0,1))), a=clamp(Math.min(u/.08,(.72-u)/.1),0,1);
+  blob=clamp((u-.4)/.25,0,1)*(u<.72?1:0);
+  c.save();c.translate(HOME.x,HOME.y);c.rotate(HOME.r);c.scale(HOME.s,HOME.s);c.translate(-200,-500);
+  if(u>.66&&u<.98){const k=(u-.66)/.32;c.globalAlpha=1-k;star(c,200,TIP-26-k*34,34,GOLD,4);c.globalAlpha=1;}
+  c.globalAlpha=a;c.translate(212,y);c.rotate(-.5);
+  rr(c,-27,-34,54,190,27);c.fillStyle=SKIN;c.fill();c.lineWidth=5;c.strokeStyle=INK;c.stroke();rr(c,-17,-26,34,38,15);c.fillStyle='#ffb9c8';c.fill();c.lineWidth=3.5;c.stroke();
+  c.restore();
+}
+function placeTube(c,t,k,p=POSE) {
+  const e=k*k*(3-2*k), mid=500;
+  c.save();c.translate(lerp(p.x,200,e),lerp(p.y,mid,e)+rollShown*CELL*p.s*(1-e));c.rotate(lerp(p.r,0,e));const s=lerp(p.s,1,e);c.scale(s,s);c.translate(-200,-mid);
+  drawTube(c,t);c.restore();
+}
+function drawNewTube(c,x,y,t) {
+  c.save();c.translate(x,y);c.rotate(-.05);
+  rr(c,-24,-74,48,148,4);c.fillStyle='#fff';c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();c.fillStyle=RED;c.fillRect(-22,-72,44,30);c.fillRect(-22,54,44,18);
+  if(HL==='en')txt(c,TX.brandNew,0,4,24,INK,{stroke:null,maxW:42});else [...TX.brandNew].forEach((ch,i)=>txt(c,ch,0,-14+i*34,28,INK,{stroke:null}));c.restore();
+  for(let i=0;i<3;i++){const k=(t*.9+i/3)%1;star(c,x+[-30,30,24][i],y+[-60,-34,58][i],11*Math.sin(k*Math.PI),GOLD);}
+}
+function drawScene(c,t) {
+  const done=res&&res.shown, n=res?res.n:flying.reduce((a,f)=>f.jet?a:Math.min(a,f.n-1),count);
+  drawPlace(c,t);
+  const shine=n+(done&&res.end==='kiwami'?6:0);
+  drawShine(c,t,done&&!ENDINGS[res.end].good?0:shine);
+  const brushing=(T<brushUntil&&T-jetT>.5)||(done&&(res.end==='kiwami'||res.end==='mada'));
+  const m=state==='home'?'calm':mood;
+  drawLady(c,t,{mood:m,brushing,foam:done&&!ENDINGS[res.end].good?0:n,shade:shadeT===null||(done&&res.end!=='kiwami')?0:easeOut((T-shadeT)/.35),pack:done&&res.end==='pack',scissors:done&&res.end==='hasami'});
+  for(const s of splats){const k=.5+.5*easeOut((T-s.t0)/.1);splat(c,s.x,s.y,s.r*k,s.rot);}
+  if(done&&res.end==='shinpin')drawNewTube(c,358,292,t);
+  if(done&&res.end==='shinpin')placeTube(c,t,tubeK,{...POSE,x:272});else placeTube(c,t,tubeK,!res?HOME:POSE);
+  if(state==='home')drawDemo(c,t);
+  for(const s of sparks){const u=(T-s.t0)/s.s;if(u>0)star(c,s.x,s.y,s.r*Math.sin(u*Math.PI),'#fff',Math.min(2,s.r*Math.sin(u*Math.PI)*.16));}
+  if(n>=5&&(state==='play'||done&&ENDINGS[res.end].good)){const u=(t*1.3)%1;star(c,MOUTH[0]-15,MOUTH[1]-9,(9+Math.min(9,n*.6))*Math.sin(u*Math.PI),'#fff',2.5);}
+  if(bub)drawBubble(c,bub.text,.7+.3*easeOut((T-bub.t0)/.12));
+  for(const f of flying){
+    const u=clamp((T-f.t0)/f.s,0,1), x=lerp(f.x0,f.x1,u), y=lerp(f.y0,f.y1,u)-(f.jet?0:Math.sin(u*Math.PI)*46);
+    if(f.jet){c.save();c.lineCap='round';c.strokeStyle=INK;c.lineWidth=17;const u0=Math.max(0,u-.3);c.beginPath();c.moveTo(lerp(f.x0,f.x1,u0),lerp(f.y0,f.y1,u0));c.lineTo(x,y);c.stroke();c.strokeStyle=MINT;c.lineWidth=11;c.stroke();c.restore();}
+    else{ell(c,x,y,13,11,MINT,3);ell(c,x-4,y-4,4,3,MINT2,0);}
+  }
+  for(const p of pops){const u=(T-p.t0)/p.s;c.globalAlpha=clamp((1-u)*3,0,1);txt(c,p.text,p.x,p.y-u*18,24,p.col,{stroke:'#fff',sw:.3,rot:-.08});c.globalAlpha=1;}
+  if(state==='play'||state==='count'||state==='reveal'&&!done) {
+    const left=Math.max(0,PLAY_S-playT);
+    rr(c,16,10,368,16,8);c.fillStyle='#fff';c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();
+    if(left>0){rr(c,19,13,Math.max(10,362*left/PLAY_S),10,5);c.fillStyle=left<2?RED:GOLD;c.fill();}
+    // The count, clear of a right thumb.
+    const k=1+.35*(1-easeOut((T-landT)/.22));
+    txt(c,String(n),70,470,62*k,n?GREEN:INK,{stroke:'#fff',sw:.2});
+    plain(c,TX.unit(n),70,518,HL==='en'?19:22,INK,{stroke:'#fff',sw:.3});
+  }
+  if(state==='count'&&countN)txt(c,String(countN),200,530,150,'#fff',{sw:.12});
+  if((state==='count'||state==='play')&&(count?strokes<2&&playT<3:playT<6)){
+    const u=(t*1.1)%1, y=lerp(628,440,u);
+    c.save();c.globalAlpha=Math.min(1,3*Math.sin(u*Math.PI));c.translate(330,y);c.beginPath();c.moveTo(0,-30);c.lineTo(28,2);c.lineTo(12,2);c.lineTo(12,34);c.lineTo(-12,34);c.lineTo(-12,2);c.lineTo(-28,2);c.closePath();c.fillStyle=GOLD;c.fill();c.lineJoin='round';c.lineWidth=4;c.strokeStyle=INK;c.stroke();c.restore();
+    txt(c,TX.hint[0],72,576,27,'#fff',{font:ROUND,sw:.3,maxW:130});txt(c,TX.hint[1],72,610,27,'#fff',{font:ROUND,sw:.3,maxW:130});
+  }
+  if(done) {
+    const e=ENDINGS[res.end], k=easeOut((T-res.shown-.35)/.3);
+    if(k>0){
+      c.save();c.translate(200,494);c.scale(.6+.4*k,.6+.4*k);c.globalAlpha=k;
+      rr(c,-188,-76,376,152,18);c.fillStyle=CREAM;c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
+      txt(c,e.title,0,-52,25,e.good?GREEN:RED,{stroke:null,maxW:350});
+      drawScore(c,0,2,1);
+      plain(c,isBest?TX.newBest:best!==null?TX.best(best):TX.noBest,0,59,14,isBest?RED:GREY);
+      c.restore();
+    }
+  }
+}
+// The round's number, big, and how long it lasts.
+function drawScore(c,x,y,k) {
+  const jet=res.end==='pack', num=String(jet?res.jets:res.n), unit=jet?TX.hits:TX.unit(res.n);
+  c.font=DISPLAY.replace('X',58*k+'px');const w1=c.measureText(num).width;c.font=ROUND.replace('X',24*k+'px');const w2=c.measureText(unit).width;
+  const x0=x-(w1+w2+6*k)/2;
+  txt(c,num,x0,y-4*k,58*k,jet?RED:INK,{stroke:null,align:'left'});plain(c,unit,x0+w1+6*k,y+8*k,24*k,INK,{align:'left'});
+  plain(c,jet?TX.got(res.n):lastsOf(res.n),x,y+34*k,16*k,INK);
+}
+function frame(now) {
+  const all=steps(now);
+  all.forEach((dt,i)=>{if(!document.hidden&&dt>0){T+=dt;share=1/(all.length-i);update(dt);}});
+  ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*ox,dpr*oy);
+  drawScene(ctx,T);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- share picture ---------- */
+// 1200x675. 'result': the round's ending and numbers. 'card': the link preview of an ending (cardEnd) or, with none,
+// of the game. 'thumb': the game's thumbnail.
+const SAMPLE={kiwami:[26,0],hasami:[22,1],mada:[13,1],akirame:[4,0],zero:[0,2],pack:[6,14],nagame:[0,0],shinpin:[15,0]};
+async function drawShareImage(what,cardEnd) {
+  await loadFonts();
+  const c=document.createElement('canvas');c.width=1200;c.height=675;
+  const x=c.getContext('2d'), result=what==='result', id=result?res.end:cardEnd, e=id?ENDINGS[id]:null;
+  x.fillStyle='#f6d9e6';x.fillRect(0,0,1200,675);
+  x.fillStyle='#f0c6d9';for(let j=0;j<1200;j+=64)x.fillRect(j,0,28,675);
+  const n=result?res.n:id?SAMPLE[id][0]:7;
+  const keep=[paste,roll,rollShown,blob,out];
+  if(!result){fillTube();const left=1-n/TOTAL;paste=paste.map(v=>v*left);const r=Math.round(CELLS*.7*n/TOTAL);roll=r;rollShown=r;}
+  // Her and the tube, on the left, in a frame.
+  x.save();rr(x,36,36,444,603,28);x.clip();x.translate(36,-14);x.scale(1.44,1.44);
+  drawPlace(x,.4);drawShine(x,.4,e&&!e.good?0:n);
+  drawLady(x,.4,{mood:e?e.mood:'proud',brushing:id==='kiwami'||id==='mada',foam:e&&!e.good?0:n,shade:id==='kiwami'?1:0,pack:id==='pack',scissors:id==='hasami'});
+  if(id==='pack')for(const [i,p] of TARGETS.slice(0,10).entries())if(i!==1&&i!==5&&i!==9)splat(x,p[0],p[1],13+i%3*3,i);
+  if(id==='shinpin')drawNewTube(x,278,300,.4);
+  placeTube(x,.4,0,{x:id==='shinpin'?216:262,y:322,s:.4,r:.08});
+  x.restore();
+  [paste,roll,rollShown,blob,out]=keep;
+  rr(x,36,36,444,603,28);x.lineWidth=6;x.strokeStyle=INK;x.stroke();
+  if(FOREIGN) {   // both halves side by side, shrunk together to the plate's width
+    const wide=(i,size)=>{x.font=DISPLAY.replace('X',size+'px');return x.measureText(SP(TX.title[i])).width;};
+    const w0=wide(0,60), k=Math.min(1,646/(w0+24+wide(1,84)));
+    txt(x,TX.title[0],506,78,60*k,INK,{align:'left',stroke:'#fff',sw:.22});txt(x,TX.title[1],506+(w0+24)*k,74,84*k,RED,{align:'left',sw:.12});
+  } else {txt(x,TX.title[0],506,78,60,INK,{align:'left',stroke:'#fff',sw:.22});txt(x,TX.title[1],638,74,84,RED,{align:'left',sw:.12,maxW:520});}
+  // What she says: the box and its tail are one path.
+  const line=(e?LINE[id].text:LINE.b_intro.text).split('|');
+  const bx=540,by=138,bw=624,bh=132,r=30;
+  x.beginPath();
+  x.moveTo(bx+r,by);x.lineTo(bx+bw-r,by);x.arcTo(bx+bw,by,bx+bw,by+r,r);x.lineTo(bx+bw,by+bh-r);x.arcTo(bx+bw,by+bh,bx+bw-r,by+bh,r);
+  x.lineTo(bx+r,by+bh);x.arcTo(bx,by+bh,bx,by+bh-r,r);x.lineTo(bx,by+92);x.lineTo(bx-68,by+84);x.lineTo(bx,by+54);x.lineTo(bx,by+r);x.arcTo(bx,by,bx+r,by,r);x.closePath();
+  x.fillStyle='#fff';x.fill();x.lineJoin='round';x.lineWidth=5;x.strokeStyle=INK;x.stroke();
+  line.forEach((l,i)=>txt(x,l,bx+bw/2,by+bh/2+(i-(line.length-1)/2)*50+2,line.length>1?42:48,INK,{font:ROUND,stroke:null,maxW:580}));
+  // The score plate.
+  rr(x,512,292,652,264,24);x.fillStyle=CREAM;x.fill();x.lineWidth=5;x.strokeStyle=INK;x.stroke();
+  if(result){txt(x,e.title,838,340,54,e.good?GREEN:RED,{stroke:null,maxW:610});drawScore(x,838,456,1.75);}
+  else{
+    txt(x,e?e.title:TX.card,838,366,e?72:62,e&&!e.good?RED:GREEN,{stroke:null,maxW:600});
+    plain(x,TX.cardLines[0],838,452,34,INK,{maxW:610});plain(x,TX.cardLines[1],838,504,34,INK,{maxW:610});
+  }
+  txt(x,T_ASK,838,608,48,'#fff',{font:ROUND,sw:.26,maxW:640});
+  return new Promise(done=>c.toBlob(done,'image/png'));
+}
+async function prepareShare(g) {
+  try {
+    const blob=await drawShareImage('result');
+    if(g!==generation||!blob)return;
+    shareFile=new File([blob],'mada-demasuwa.png',{type:'image/png'});
+    // Phones that can share files: the picture is the main way to post, so its button leads.
+    const sheet=canShareFile();
+    $('save').textContent=sheet?TX.shareSheet:TX.save;
+    $('save').className=sheet?'':'alt';
+    $('save').style.display=TOUCH?'inline-flex':'none';
+    resize();
+  } catch(err) { console.warn('share image',err); }
+}
+const canShareFile=()=>!!(TOUCH&&shareFile&&navigator.canShare&&navigator.share&&navigator.canShare({files:[shareFile]}));
+function download() {
+  const a=document.createElement('a'), url=URL.createObjectURL(shareFile);
+  a.href=url;a.download=shareFile.name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+function note(text) { const el=$('tip');el.textContent=text;el.style.display='block';resize(); }
+// On PC the picture goes to the clipboard first (⌘V / Ctrl+V into the post), falling back to a download;
+// X opens after the copy, while the page still has focus.
+if(!TOUCH)$('share').innerHTML=TX.post;
+$('share').addEventListener('click',async e=>{
+  if(TOUCH)return;
+  e.preventDefault();
+  if(!shareFile)await picture;   // still being drawn
+  const href=$('share').href, paste=/Mac/.test(navigator.platform)?'⌘V':'Ctrl+V';
+  if(shareFile)try {
+    await navigator.clipboard.write([new ClipboardItem({'image/png':shareFile})]);
+    note(TX.pasteNote(paste));
+  } catch(err) { console.warn('clipboard',err);download();note(TX.savedNote); }
+  window.open(href,'_blank','noopener');
+});
+$('save').addEventListener('click',e=>{
+  e.currentTarget.blur();
+  if(!shareFile)return;
+  if(!canShareFile())return download();
+  navigator.share({files:[shareFile],text:shareText,url:URL_PUBLIC+(FOREIGN?'?hl='+HL:'')}).catch(err=>{
+    if(err.name!=='AbortError'&&err.name!=='InvalidStateError'){console.warn('share',err);download();}   // the sheet was closed, or is still open from the last tap
+  });
+});
+function showPicture(blob) {
+  const i=new Image();i.id='preview';i.src=URL.createObjectURL(blob);
+  i.style.cssText='position:fixed;left:0;top:0;width:1200px;height:675px;z-index:99';document.body.append(i);
+}
+
+/* ---------- boot ---------- */
+// ?card draws the thumbnail, ?card=card the link preview (&end=<ending id>: that ending's card), ?card=<ending id> a
+// sample of that ending's result picture. ?rare=1 / 0 forces or bars the new tube, ?mute=1 silences everything.
+reset();
+setState('home');
+requestAnimationFrame(frame);
+// Shows an ending's result screen at once.
+function stage(id) {
+  generation++;timers=[];stopVoices();reset();show('home',false);show('title',false);
+  [count,jets]=SAMPLE[id];touched=id!=='nagame';const left=1-(count+jets/2)/TOTAL;paste=paste.map(v=>v*left);roll=rollShown=Math.round(CELLS*.7*(1-left));
+  if(jets)for(let i=0;i<jets;i++){const [x,y]=TARGETS[i%TARGETS.length];splats.push({x,y,r:15,rot:i,t0:-9});}
+  res={end:id,n:count,jets,shown:T};mood=ENDINGS[id].mood;shadeT=id==='kiwami'?T:null;tubeK=0;speak(id,{hold:true});setState('done');picture=prepareShare(generation);
+}
+if(CARD_MODE) {
+  show('home',false);show('title',false);
+  const what=query.get('card')||'thumb';
+  if(ENDINGS[what])stage(what);
+  const cardEnd=what==='card'&&ENDINGS[query.get('end')]?query.get('end'):null;
+  setTimeout(()=>drawShareImage(ENDINGS[what]?'result':what==='card'?'card':'thumb',cardEnd).then(showPicture),300);
+}
+// Where the bubble's tail meets its box, in screen pixels (for the tail-joint check).
+window.__bubbleAt=()=>{if(!bub)return null;ctx.font=ROUND.replace('X','21px');const w=clamp(Math.max(...bub.text.split('|').map(l=>ctx.measureText(l).width))+30,110,192);return {x:ox+(394-w)*scale,y:oy+130*scale};};
+// Plays a round of strokes on the tube alone, for tools/difficulty.cjs. finger(t) gives the thumb's stage y, or null.
+function simulate(finger) {
+  const keep=held;fillTube();let t=0;
+  for(;t<PLAY_S;t+=1/60){const y=finger(t);if(y===null)releaseTube();else{if(thumb===null)pressTube(y);moveTube(y,1/60);}flowTube(1/60);}
+  count+=Math.floor(blob+out);held=keep;return {n:count,jets,end:(jackpot=false,endOf())};
+}
+// For tests and the promo recorder.
+window.__game={get state(){return state;},get res(){return res;},get playT(){return playT;},get count(){return count;},get jets(){return jets;},get roll(){return roll;},get share(){return shareText;},simulate,stage,toScreen:(x,y)=>({x:ox+x*scale,y:oy+y*scale}),TAIL,NECK};
+</script>
+</body>
+</html>
