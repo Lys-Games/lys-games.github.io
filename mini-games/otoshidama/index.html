@@ -1,0 +1,1024 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>お年玉 いくら入れる？</title>
+<meta name="description" content="甥っ子のポチ袋に、5秒でお年玉をつめるゲーム。一万円札でも、1円玉でも、レシートでも。Lys Gamesの無料ミニゲーム。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="お年玉 いくら入れる？">
+<meta property="og:description" content="甥っ子のポチ袋に、5秒でお年玉をつめろ。一万円札でも、1円玉でも、レシートでも。">
+<meta property="og:url" content="https://lys-games.github.io/mini-games/otoshidama/">
+<meta property="og:image" content="https://lys-games.github.io/mini-games/otoshidama/thumb.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111;--yellow:#ffe14a;--red:#e8392b;--u:1px;--safe-top:0px;--toolbar:16vh;--rounded:"M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#ffd08a;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{font-family:"Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif;color:#fff}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
+/* The stage ends above X's in-app browser toolbar: nothing to tap sits in the bottom 16vh + safe area. */
+#ui{position:fixed;top:calc(var(--safe-top) + env(safe-area-inset-top));bottom:calc(var(--toolbar) + env(safe-area-inset-bottom));pointer-events:none;will-change:transform}
+.t{-webkit-text-stroke:.13em var(--ink);paint-order:stroke fill;text-shadow:0 .07em 0 var(--ink);line-height:1.2;letter-spacing:.02em}
+.abs{position:absolute;left:0;right:0;text-align:center;display:none}
+
+#title{top:calc(var(--u)*4);transform:rotate(-3deg)}
+#title .b{display:block;font-size:calc(var(--u)*62);color:var(--yellow);line-height:1.05}
+#title .s{display:block;font-size:calc(var(--u)*33);color:#fff}
+#start{bottom:calc(var(--u)*4);left:50%;right:auto;width:max(calc(var(--u)*400),min(420px,96vw));transform:translateX(-50%);pointer-events:auto}
+#start .tag,#start .sub{font-family:var(--rounded);font-weight:800;line-height:1.3;color:var(--ink)}
+#start .tag{font-size:calc(var(--u)*25);white-space:nowrap}
+#start .sub{font-size:calc(var(--u)*17);margin-top:calc(var(--u)*3)}
+.credit{font:700 max(10px,calc(var(--u)*11))/1.5 system-ui,sans-serif;color:var(--ink);margin-top:calc(var(--u)*2)}
+.credit span,.credit a{white-space:nowrap}
+.credit a{color:var(--ink)}
+.credit .steam{display:inline-block}
+
+button,.btn{display:inline-block;text-decoration:none;font:800 1em/1.2 var(--rounded);font-size:calc(var(--u)*24);color:#fff;background:var(--red);border:calc(var(--u)*4) solid var(--ink);border-radius:999px;padding:.3em 1.3em;box-shadow:0 calc(var(--u)*5) 0 var(--ink);cursor:pointer;margin:calc(var(--u)*7) calc(var(--u)*4);white-space:nowrap}
+button:active,.btn:active{transform:translateY(calc(var(--u)*4));box-shadow:0 calc(var(--u)*1) 0 var(--ink)}
+.btn.alt{background:#222}
+
+#hud{top:calc(var(--u)*4)}
+#amt{font-size:calc(var(--u)*46);line-height:1}
+#amt small{font-size:.5em;margin-left:.08em}
+#gw{display:flex;align-items:center;gap:calc(var(--u)*8);margin:calc(var(--u)*5) calc(var(--u)*30) 0;font:800 calc(var(--u)*17)/1.2 var(--rounded);color:var(--ink)}
+#gauge{flex:1;height:calc(var(--u)*16);border:calc(var(--u)*4) solid var(--ink);border-radius:999px;background:#fff;overflow:hidden}
+#gfill{height:100%;width:100%;background:linear-gradient(90deg,#e8392b,#ff8a2b,#ffe14a)}
+
+#big{font-size:calc(var(--u)*150);color:var(--yellow);white-space:nowrap;line-height:1;z-index:3}
+#big.in{animation:bigin .4s cubic-bezier(.2,1.6,.4,1) both}
+#big.go{font-size:calc(var(--u)*84);color:#fff;animation:bigin .3s cubic-bezier(.2,1.8,.4,1) both}
+@keyframes bigin{0%{transform:scale(2.4);opacity:0}100%{transform:scale(1);opacity:1}}
+#telop{top:calc(var(--u)*14);font-family:var(--rounded);font-weight:800;font-size:calc(var(--u)*30);-webkit-text-stroke-width:.24em;color:var(--yellow);padding:0 calc(var(--u)*10)}
+#telop.in{animation:tin .25s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes tin{0%{transform:translateY(40%) scale(.8);opacity:0}100%{transform:none;opacity:1}}
+
+#pops span{position:absolute;transform:translate(-50%,-50%);animation:pop .8s ease-out forwards;white-space:nowrap;z-index:4}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(.3) rotate(var(--r0,-8deg));opacity:1}22%{transform:translate(-50%,-50%) scale(1.2) rotate(var(--r1,4deg));opacity:1}70%{opacity:1}100%{transform:translate(-50%,-110%) scale(1) rotate(var(--r1,4deg));opacity:0}}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9}
+
+#result{position:absolute;left:50%;bottom:calc(var(--u)*5);--rw:max(calc(var(--u)*376),min(300px,92vw));width:var(--rw);margin-left:calc(var(--rw)/-2);text-align:center;pointer-events:auto;display:none;background:#fff;color:var(--ink);border:calc(var(--u)*5) solid var(--ink);border-radius:calc(var(--u)*22);padding:calc(var(--u)*9) calc(var(--u)*10) calc(var(--u)*7);box-shadow:0 calc(var(--u)*8) 0 var(--ink);z-index:5}
+#result.in{animation:card .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes card{0%{transform:translateY(120%)}100%{transform:none}}
+#result .label{font:800 calc(var(--u)*13)/1.3 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif;color:#666}
+#ramt{font-size:calc(var(--u)*46);line-height:1.05}
+#ramt small{font-size:.45em}
+#rrank{display:inline-block;-webkit-text-stroke:.07em var(--ink);font-size:calc(var(--u)*38);line-height:1.15;color:var(--red);white-space:nowrap;opacity:0}
+#rrank.in{animation:stamp .4s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stamp{0%{transform:scale(3) rotate(-12deg);opacity:0}100%{transform:scale(1) rotate(-4deg);opacity:1}}
+#rcom{font:800 calc(var(--u)*14.5)/1.4 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif;margin-top:calc(var(--u)*3)}
+#rbest{font:800 calc(var(--u)*13)/1.3 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif;color:#666;margin-top:calc(var(--u)*4)}
+#rbest b{color:var(--red)}
+#result .btn,#result button{font-size:calc(var(--u)*20);padding:.3em .85em;margin:calc(var(--u)*7) calc(var(--u)*3) calc(var(--u)*6)}
+#result button.alt{background:#222}
+#result .acts{display:flex;gap:calc(var(--u)*6);margin:calc(var(--u)*7) 0 calc(var(--u)*8)}
+#result .acts .btn,#result .acts button{flex:1 1 auto;margin:0;font-size:max(13px,calc(var(--u)*17));min-height:max(42px,calc(var(--u)*44));padding:.3em .3em;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#save{display:none}
+#steam{margin-top:6px;font-family:var(--rounded)}
+#share small{display:block;font:800 calc(var(--u)*10)/1.2 system-ui,sans-serif}
+/* Korean (?hl=ko): the web fonts have no Hangul, so Hangul falls back to a heavy local system face. */
+@font-face{font-family:"KoDisplay";src:local("AppleSDGothicNeo-Heavy"),local("Apple SD Gothic Neo Heavy"),local("AppleSDGothicNeo-ExtraBold"),local("AppleSDGothicNeo-Bold"),local("Malgun Gothic Bold"),local("MalgunGothicBold"),local("NotoSansKR-Black"),local("Noto Sans KR Black"),local("NotoSansCJKkr-Black"),local("Noto Sans CJK KR Black"),local("NotoSansKR-Bold"),local("NotoSansCJKkr-Bold");unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7FF}
+html:lang(ko){--rounded:"M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif}
+html:lang(ko) body{font-family:"Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+html:lang(ko) .t{word-spacing:.18em}
+html:lang(ko) #result .label,html:lang(ko) #rcom,html:lang(ko) #rbest,html:lang(ko) #tip{font-family:var(--rounded)}
+html:lang(ko) #rcom{margin-top:calc(var(--u)*7)}
+/* English (?hl=en) */
+html:lang(en){--rounded:"M PLUS Rounded 1c",system-ui,sans-serif}
+html:lang(en) .t{word-spacing:.18em}
+html:lang(en) #title .b{font-size:calc(var(--u)*33);line-height:1.15}
+html:lang(en) #start .tag{font-size:calc(var(--u)*18)}
+html:lang(en) #rrank{font-size:calc(var(--u)*29)}
+html:lang(en) #rcom{margin-top:calc(var(--u)*7);text-wrap:balance}
+html:lang(en) #start .sub{font-size:calc(var(--u)*14.5)}
+html:lang(en) #telop{font-size:calc(var(--u)*25);line-height:1.1;text-wrap:balance}
+html:lang(en) #big.go{font-size:calc(var(--u)*56)}
+html:lang(en) #result .label,html:lang(en) #rcom,html:lang(en) #rbest,html:lang(en) #tip{font-family:var(--rounded)}
+html:lang(en) #result .acts .btn,html:lang(en) #result .acts button{font-size:max(12px,calc(var(--u)*15.5))}
+#tip{display:none;font:800 calc(var(--u)*12)/1.4 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif;color:#fff;background:var(--ink);border-radius:calc(var(--u)*8);padding:.4em .6em;margin:0 calc(var(--u)*6) calc(var(--u)*6)}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="ui">
+  <div id="title" class="abs t"><span class="b">お年玉</span><span class="s">いくら入れる？</span></div>
+  <div id="hud" class="abs">
+    <div id="amt" class="t">0<small>円</small></div>
+    <div id="gw"><span>のこり</span><div id="gauge"><div id="gfill"></div></div></div>
+  </div>
+  <div id="big" class="abs t"></div>
+  <div id="telop" class="abs t"></div>
+  <div id="pops"></div>
+  <div id="start" class="abs">
+    <div class="tag">甥っ子のポチ袋に5秒でつめろ！</div>
+    <div class="sub">一万円札でも、1円玉でも、レシートでも</div>
+    <button id="go">はじめる</button>
+    <div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=otoshidama&amp;utm_content=start" target="_blank" rel="noopener">『Ink &amp; Sleeves』Steamウィッシュリスト登録受付中</a><br>音声 <span>VOICEVOX:白上虎太郎</span> / <span>VOICEVOX:九州そら</span></div>
+  </div>
+  <div id="result">
+    <div class="label">ポチ袋の中身</div>
+    <div id="ramt"></div>
+    <div id="rrank" class="t"></div>
+    <div id="rcom"></div>
+    <div id="rbest"></div>
+    <div class="acts"><button id="again">もう一回</button><a id="share" class="btn alt" target="_blank" rel="noopener">Xでポスト</a><button id="save" class="alt">画像を保存</button></div>
+    <div id="tip"></div>
+    <div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a><br>音声 <span>VOICEVOX:白上虎太郎</span> / <span>VOICEVOX:九州そら</span></div>
+    <div id="steam"></div>
+  </div>
+</div>
+<div id="flash"></div>
+<script src="steam-card.js?v=1"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d'), ui = $('ui');
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+// The game's clock, in ms: it stands still while the page is in the background, and every wait() with it.
+let hiddenAt = 0, lost = 0;
+const clock = () => (hiddenAt || performance.now()) - lost;
+const wait = ms => new Promise(r => {
+  const end = clock() + ms, look = () => { const left = end - clock(); if (left > 0 || hiddenAt) setTimeout(look, hiddenAt ? 100 : left); else r(); };
+  setTimeout(look, ms);
+});
+const Q = new URLSearchParams(location.search);
+
+/* ---------- languages ---------- */
+// The page in other languages (?hl=ko, ?hl=en, or the browser's language): the same game over the same Japanese voices.
+const HL = (L => { const q = Q.get('hl'); if (L.includes(q)) return q; for (const n of [...(navigator.languages || []), navigator.language || '']) { const p = String(n).toLowerCase().split(/[-_]/)[0]; if (L.includes(p)) return p; } return 'ja'; })(['ja', 'ko', 'en']);
+// The strings of the page, by language ('ja' also has the HTML, WALLET, ENDINGS, REACT and the say() calls).
+const TEXTS = {
+  ja: {
+    title: 'お年玉 いくら入れる？', hashtag: '#お年玉いくら入れる', ask: 'あなたはいくら入れる？', pic: ['甥っ子に', 'いくらあげる？'],
+    telop: '5秒でポチ袋につめろ！', fill: 'つめろ！', over: 'そこまで！', waiting: 'お年玉、まだかな…', unit: '円', sign: '¥', env: ['お', '年', '玉'], points: 'ポイント',
+    unlucky: /^[49]/, unluckyNote: '相場どおりだけど、4と9は縁起が悪い', fresh: 'NEW！', endings: 'エンディング',
+    quote: (who, line) => `${who}「${line}」`, gave: (n, end) => `お年玉に${n}円入れた【${end}】`,
+    shareSheet: '画像でシェア', save: '画像を保存', post: 'Xでポスト<small>画像もコピー</small>',
+    pasteNote: k => `リンクに結果カードが付きます。スコア画像も付けるなら ${k}`, savedNote: '画像を保存しました。投稿に添付してください',
+  },
+  // 세뱃돈 in won, five times the yen for the notes, so the same taps lead to the same endings.
+  ko: {
+    title: '세뱃돈, 얼마 줄까?', hashtag: '#세뱃돈얼마줄까', ask: '너라면 얼마 줄래?', pic: ['조카한테', '얼마 줄래?'],
+    telop: '5초 안에 봉투를 채워라!', fill: '넣어!', over: '그만!', waiting: '세뱃돈은 언제\n주시려나…', unit: '원', sign: '₩', env: ['세', '뱃', '돈'], points: '포인트',
+    unlucky: /^4/, unluckyNote: '금액은 무난한데, 4로 시작하는 게 찜찜하다', fresh: 'NEW!', endings: '엔딩',
+    worth: { man: 50000, sen: 5000, g500: 500, ichi: 10, nisen: 2000 }, face: { man: '50000', sen: '5000', ichi: '10' },
+    look: { sen: ['#f3cfb4', '#cf9068'], g500: ['#e3e7ec', '#a9b1bb'], ichi: ['#e2a877', '#b0743f'] },
+    names: { man: '5만 원권', sen: '5천 원권', g500: '500원', ichi: '10원', resi: '영수증', card: '포인트 카드', nisen: '2천 원권' },
+    // [name, who says the line, the line, the verdict]
+    ends: {
+      nisen: ['2천 원권 삼촌', '조카', '이거…\n가짜 돈이에요?', '평창 올림픽 기념 지폐인데, 안 믿어 준다'],
+      kara: ['공기', '조카', '…공기예요?', '텅 빈 봉투를 줬다'],
+      gomi: ['영수증 삼촌', '조카', '이거…\n영수증인데요?', '돈은 10원도 안 들어 있다'],
+      point: ['포인트 카드 삼촌', '조카', '이거…\n포인트 카드인데요?', '포인트도 다 쓰고 없다'],
+      hasan: ['파산', '조카', '삼촌… 내일부터\n어떻게 살아요?', '전 재산을 줬다. 당분간 라면만 먹는다'],
+      mama: ['엄마 은행', '엄마', '엄마가\n맡아 둘게', '너무 많아서 엄마가 가져갔다'],
+      kami: ['갓삼촌', '조카', '삼촌,\n사랑해요!', '내년에도 기대하고 있다'],
+      jara: ['동전 짤랑짤랑', '조카', '무거워요…', '지갑 속 동전을 떠넘겼다'],
+      ichien: ['10원 삼촌', '조카', '…10원?', '조카가 평생 잊지 않는다'],
+      wancoin: ['동전 한 닢', '조카', '…사탕\n사 먹을게요', '마음만 받았다'],
+      shibui: ['짠돌이 삼촌', '조카', '…흐음', '작년보다 줄었다'],
+      souba: ['평범한 삼촌', '조카', '감사합니다!', '딱 무난한 금액. 평화로운 설날'],
+    },
+    say: {
+      ake: '새해 복 많이\n받으세요!', choudai: '삼촌, 세뱃돈\n주세요!', go: '빨리요!', b0: '우와!', b1: '아싸!', b2: '더요, 더!', b3: '대박!', k0: '…잔돈?', k1: '쪼끄매…',
+      j0: '그거 쓰레기…', j1: '필요 없어요…', mada: '…아직이에요?', dore: '어디 보자…', mama_pre: '헉, 이렇게 많이!?', mama_cry: '아아아…',
+    },
+    quote: (who, line) => `${who}: “${line}”`, gave: (n, end) => `세뱃돈으로 ${n}원을 넣었다 [${end}]`,
+    shareSheet: '이미지로 공유', save: '이미지 저장', post: 'X에 올리기<small>이미지도 복사</small>',
+    pasteNote: k => `링크에 카드가 표시돼요. 내 결과 이미지도 넣으려면 ${k}로 붙여 넣으세요`, savedNote: '이미지를 저장했어요. 게시물에 첨부해 주세요',
+    page: {
+      desc: '조카 봉투에 5초 안에 세뱃돈을 넣는 게임. 5만 원권도, 10원짜리도, 영수증도. 너라면 얼마 줄래? Lys Games의 무료 미니게임.',
+      h1: ['세뱃돈', '얼마 줄까?'], left: '남은 시간', tag: '조카 봉투를 5초 안에 채워라!', sub: '5만 원권도, 10원짜리도, 영수증도', go: '시작', label: '봉투 속 세뱃돈',
+      again: '한 번 더', share: 'X에 올리기', made: '제작', voices: '음성', steam: '『Ink &amp; Sleeves』 Steam에서 찜하기', steamLang: 'koreana',
+    },
+  },
+  en: {
+    title: "New Year's Money: How Much?", hashtag: '#NewYearsMoneyHowMuch', ask: 'How much would you give?', pic: ['How much', 'would you give?'],
+    telop: 'Fill the envelope in 5 seconds!', fill: 'Fill it!', over: "Time's up!", waiting: 'Is it envelope\ntime yet...?', unit: ' yen', sign: '¥', env: ['お', '年', '玉'], points: 'POINTS',
+    unlucky: /^[49]/, unluckyNote: 'The going rate, but 4 and 9 are unlucky in Japan', fresh: 'NEW!', endings: 'Endings',
+    names: { man: '10,000 yen', sen: '1,000 yen', g500: '500 yen', ichi: '1 yen', resi: 'Receipt', card: 'Loyalty card', nisen: '2,000 yen' },
+    // [name, who says the line, the line, the verdict]
+    ends: {
+      nisen: ['2,000-Yen Uncle', 'Nephew', 'What is this...?\nFake money?', "A real note so rare he won't believe it"],
+      kara: ['Thin Air', 'Nephew', '...Air?', 'You gave him an empty envelope'],
+      gomi: ['Receipt Uncle', 'Nephew', 'Um... this is\na receipt.', 'Not a single yen in there'],
+      point: ['Loyalty Card Uncle', 'Nephew', 'Um... this is\na loyalty card.', 'No points left on it, either'],
+      hasan: ['Flat Broke', 'Nephew', 'Uncle... what will\nyou live on?', 'You gave him everything. Bean sprouts all January'],
+      mama: ['Bank of Mom', 'Mom', 'Mommy will keep\nthis safe for you.', 'Too much money. Mom took it'],
+      kami: ['Best Uncle Ever', 'Nephew', 'I love you,\nUncle!', 'Next year, he expects the same'],
+      jara: ['Pocket Change', 'Nephew', 'So heavy...', 'You dumped your loose change on him'],
+      ichien: ['1-Yen Uncle', 'Nephew', 'One... yen...', 'He will never let you forget it'],
+      wancoin: ['One Coin', 'Nephew', "...I'll buy\ncandy.", "It's the thought that counts"],
+      shibui: ['Cheapskate', 'Nephew', '...Hmm.', 'Less than last year'],
+      souba: ['Regular Uncle', 'Nephew', 'Thank you!', 'The going rate. A peaceful New Year'],
+    },
+    say: {
+      ake: 'Happy\nNew Year!', choudai: "Uncle! New Year's\nmoney, please!", go: 'Hurry!', b0: 'Ooh!', b1: 'Yes!', b2: 'More!', b3: 'Wow!', k0: '...Coins?', k1: 'So tiny...',
+      j0: "That's trash...", j1: "Don't want it...", mada: '...Well?', dore: "Let's see...", mama_pre: 'Whoa, this much!?', mama_cry: 'Nooo...',
+    },
+    quote: (who, line) => `${who}: "${line}"`, gave: (n, end) => `I put ${n} yen in his New Year envelope [${end}]`,
+    shareSheet: 'Share picture', save: 'Save picture', post: 'Post on X<small>also copies the picture</small>',
+    pasteNote: k => `The link adds a preview card. Want your result picture in the post too? Paste it with ${k}`, savedNote: 'Picture saved. Add it to your post.',
+    page: {
+      desc: "In Japan, kids get an envelope of cash from their relatives at New Year. You have 5 seconds to fill your nephew's: 10,000-yen notes, 1-yen coins or receipts. A free mini game by Lys Games.",
+      h1: ["New Year's Money", 'How much?'], left: 'Time', tag: "Fill your nephew's envelope in 5 seconds!", sub: 'In Japan, kids get cash from relatives at New Year.<br>10,000-yen notes, 1-yen coins, receipts: your call.', go: 'Start', label: 'In the envelope',
+      again: 'Play again', share: 'Post on X', made: 'Made by', voices: 'Voice', steam: 'Wishlist Ink &amp; Sleeves on Steam', steamLang: 'english',
+    },
+  },
+};
+const TX = TEXTS[HL], FOREIGN = HL !== 'ja';
+// The card for our PC game under the result (utm_content=card; the start screen's line has utm_content=start).
+window.SteamCard?.({into:$('steam'),game:'otoshidama',lang:HL});
+if (FOREIGN) {
+  const p = TX.page; for (const [id, q] of Object.entries(TX.ends)) TX.say['e_' + id] = q[2];
+  document.documentElement.lang = HL; document.title = TX.title; document.querySelector('meta[name=description]').content = p.desc;
+  $('title').innerHTML = `<span class="b">${p.h1[0]}</span><span class="s">${p.h1[1]}</span>`;
+  $('amt').innerHTML = `0<small>${TX.unit}</small>`; $('gw').firstElementChild.textContent = p.left;
+  $('start').querySelector('.tag').innerHTML = p.tag; $('start').querySelector('.sub').innerHTML = p.sub; $('go').textContent = p.go;
+  $('result').querySelector('.label').textContent = p.label; $('again').textContent = p.again; $('share').textContent = p.share; $('save').textContent = TX.save;
+  for (const el of document.querySelectorAll('.credit')) {
+    const voices = [...el.querySelectorAll('span')].map(q => q.outerHTML).join(' / ');
+    el.innerHTML = `${p.made} <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a>${el.closest('#start')?` · <a class="steam" href="https://store.steampowered.com/app/5659460/?l=${p.steamLang}&amp;utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=otoshidama_${HL}&amp;utm_content=start" target="_blank" rel="noopener">${p.steam}</a>`:''}<br>${p.voices} ${voices}`;
+  }
+}
+
+/* ---------- tuning ---------- */
+const ROUND = 5;              // seconds of play
+const RARE_ODDS = 1 / 16;     // rounds whose wallet holds the 二千円札
+// The wallet, in slot order. kind: bill | coin | junk. n: how many the wallet holds.
+const WALLET = [
+  { id: 'man', name: '一万円札', v: 10000, n: 5, kind: 'bill' },
+  { id: 'sen', name: '千円札', v: 1000, n: 9, kind: 'bill' },
+  { id: 'g500', name: '500円玉', v: 500, n: 3, kind: 'coin' },
+  { id: 'ichi', name: '1円玉', v: 1, n: 9, kind: 'coin' },
+  { id: 'resi', name: 'レシート', v: 0, n: 3, kind: 'junk' },
+  { id: 'card', name: 'ポイントカード', v: 0, n: 1, kind: 'junk' },
+];
+const NISEN = { id: 'nisen', name: '二千円札', v: 2000, n: 1, kind: 'bill' };   // takes the point card's slot on a rare round
+// v decides the endings, w is the amount shown: the same yen, or another currency's money in its place.
+for (const q of [...WALLET, NISEN]) { q.w = TX.worth ? TX.worth[q.id] ?? 0 : q.v; if (FOREIGN) q.name = TX.names[q.id]; }
+// Endings: [id, name, kid's mood, who says the line, the line, the verdict, stamp colour]
+const ENDINGS = [
+  ['nisen', '二千円札おじさん', 'sus', '甥っ子', 'なにこれ…ニセ札？', 'レアすぎて、信じてもらえなかった', '#1f9d55'],
+  ['kara', '空気', 'shock', '甥っ子', '…くうき？', 'からっぽのポチ袋を渡した', '#8a1fa8'],
+  ['gomi', 'レシートおじさん', 'yuck', '甥っ子', 'これ…レシートだよ？', 'お金は1円も入っていない', '#8a1fa8'],
+  ['point', 'ポイントカードおじさん', 'sus', '甥っ子', 'これ…\nポイントカードだよ？', 'ポイントも、残っていない', '#d6336c'],
+  ['hasan', '破産', 'worry', '甥っ子', 'おじさん…あしたから、\nどうするの？', '全財産を渡した。1月はもやし生活', '#e8392b'],
+  ['mama', 'ママ銀行', 'cry', 'ママ', 'ママが、あずかっておくね', '多すぎて、ママに回収された', '#e8662b'],
+  ['kami', '神おじさん', 'wow', '甥っ子', 'おじさん、だいすき！', '来年も、期待されている', '#f5a800'],
+  ['jara', '小銭じゃらじゃら', 'flat', '甥っ子', 'おもっ…', '財布の小銭を押しつけた', '#8a5cf6'],
+  ['ichien', '1円おじさん', 'flat', '甥っ子', 'いち…えん…', '一生、忘れてもらえない', '#8a1fa8'],
+  ['wancoin', 'ワンコイン', 'flat', '甥っ子', '…だがし、かう', '気持ちだけ、受け取ってもらった', '#1f78e0'],
+  ['shibui', 'しぶちん', 'sus', '甥っ子', '…ふーん', '去年より、減っている', '#1f78e0'],
+  ['souba', 'ふつうのおじさん', 'happy', '甥っ子', 'ありがとう！', '相場どおり。平和なお正月', '#1f9d55'],
+];
+if (FOREIGN) for (const q of ENDINGS) [q[1], q[3], q[4], q[5]] = TX.ends[q[0]];
+const E = Object.fromEntries(ENDINGS.map(q => [q[0], q]));
+const MAX_MONEY = WALLET.reduce((s, q) => s + q.v * q.n, 0);
+// c: {total, bills, coins, junk, resi, nisen}
+function endingOf(c) {
+  if (c.nisen) return 'nisen';
+  if (!c.bills && !c.coins) return c.resi ? 'gomi' : c.junk ? 'point' : 'kara';
+  if (c.total - (c.nisen ? NISEN.v : 0) >= MAX_MONEY) return 'hasan';
+  if (c.total >= 30000) return 'mama';
+  if (c.total >= 10000) return 'kami';
+  if (!c.bills && c.coins >= 6) return 'jara';
+  if (c.coins === 1 && c.total < 1000) return c.total < 100 ? 'ichien' : 'wancoin';   // these two speak of a single coin
+  if (c.total < 3000) return 'shibui';
+  return 'souba';
+}
+// Reactions during play, by what went in. [voice id, bubble]
+const REACT = {
+  bill: [['b0', 'おおっ！'], ['b1', 'やった！'], ['b2', 'もっと！'], ['b3', 'すごい！']],
+  coin: [['k0', '…小銭？'], ['k1', 'ちっちゃ…']],
+  junk: [['j0', 'それ、ゴミ…'], ['j1', 'いらない…']],
+};
+if (FOREIGN) for (const q of Object.values(REACT).flat()) q[1] = TX.say[q[0]];
+const yen = n => n.toLocaleString('ja-JP');
+const URL_PUBLIC = 'https://lys-games.github.io/mini-games/otoshidama/';
+const URL_CARD = URL_PUBLIC + 'card/' + (FOREIGN ? HL + '/' : '');
+const HASHTAG = TX.hashtag;
+const TOUCH = matchMedia('(pointer: coarse)').matches;
+const KO_FACES = '"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR"';
+const FONT = FOREIGN ? `"Dela Gothic One",KoDisplay,${KO_FACES},system-ui,sans-serif` : '"Dela Gothic One","Hiragino Sans",system-ui,sans-serif';
+const ROUNDED = FOREIGN ? `"M PLUS Rounded 1c",${KO_FACES},system-ui,sans-serif` : '"M PLUS Rounded 1c","Hiragino Sans",system-ui,sans-serif';
+// Dela Gothic One's space is very narrow: the other languages use a wider one with it.
+const SP = (str, font = FONT) => FOREIGN && font.includes(FONT) ? String(str).replace(/ /g, '\u2002') : String(str);
+
+/* ---------- stage ---------- */
+// 400 units wide, 700 tall at least; taller screens spread the kid, the envelope and the wallet apart.
+const U = 400;
+let W, H, dpr, sc, SH, ox, oy, ky, ey, wy;
+function resize() {
+  W = innerWidth; H = innerHeight; dpr = Math.min(devicePixelRatio || 1, 3);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const box = ui.getBoundingClientRect(), HA = box.height || H * .84;
+  oy = box.top; sc = Math.min(W / U, HA / 700); SH = HA / sc; ox = (W - U * sc) / 2;
+  const ex = SH - 700;
+  ky = 176 + ex * .2; ey = 396 + ex * .5; wy = 474 + ex * .9;
+  ui.style.left = ox + 'px'; ui.style.width = U * sc + 'px';
+  document.documentElement.style.setProperty('--u', sc + 'px');
+  $('big').style.top = (ey - 110) * sc + 'px';
+}
+addEventListener('resize', resize); resize();
+// The web fonts come in pieces: ask for every character the canvas draws, or a rare one shows in another font first.
+const loadFonts = () => Promise.all([`60px ${FONT}`, `800 30px ${ROUNDED}`].map(f => document.fonts?.load(f, 'お年玉いくら入れる？円あなたはポチ袋に5秒でつめろ！甥っ子にいくらあげる「」【】¥0123456789,あけましておめでとうちょうだいまだかな…どれどれえっこんなにあああ' + WALLET.concat(NISEN).map(q => q.name).join('') + Object.values(REACT).flat().map(q => q[1]).join('') + ENDINGS.map(q => q[1] + q[3] + q[4]).join('') + (FOREIGN ? JSON.stringify(TX) : ''))).concat(HL === 'ko' ? document.fonts?.load('60px KoDisplay', '세뱃돈') : [])).catch(() => {});
+loadFonts();
+
+/* ---------- audio ---------- */
+const VOICES = ['ake', 'choudai', 'c3', 'c2', 'c1', 'go', 'b0', 'b1', 'b2', 'b3', 'k0', 'k1', 'j0', 'j1', 'mada', 'dore', 'mama_pre', 'mama_cry',
+  ...ENDINGS.map(q => 'e_' + q[0])];
+const FILES = ['k_select_003', 'k_bong_001', 'k_confirmation_001', 'k_maximize_003', ...VOICES.map(v => 'v_' + v)];
+const BUILD = 1;   // bump when a sound changes but keeps its name
+const raw = {}, sfx = {};
+for (const n of FILES) raw[n] = fetch(`sfx/${n}.mp3?v=${BUILD}`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+let ac, master, noise, decoded;
+function initAudio() {
+  if (ac) { ac.resume().catch(() => {}); return decoded; }
+  try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }   // no sound on this browser: the round plays without
+  master = ac.createGain(); master.gain.value = 0.9; master.connect(ac.destination);
+  noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+  const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  decoded = Promise.all(FILES.map(async n => {
+    try { const b = await raw[n]; if (b) sfx[n] = await ac.decodeAudioData(b.slice(0)); } catch (e) { console.warn('audio', n, e); }
+  }));
+  return decoded;
+}
+function play(name, vol = 1, rate = 1) {
+  if (!ac || !sfx[name]) return null;
+  const s = ac.createBufferSource(), g = ac.createGain();
+  s.buffer = sfx[name]; s.playbackRate.value = rate; g.gain.value = vol;
+  s.connect(g); g.connect(master); s.start();
+  return s;
+}
+function noiseHit(dur, f0, f1, vol, q = 0.8, type = 'bandpass') {
+  if (!ac) return;
+  const t = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = noise; s.loop = true; f.type = type; f.Q.value = q;
+  f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  s.connect(f); f.connect(g); g.connect(master); s.start(t, Math.random()); s.stop(t + dur + 0.02);
+}
+function tone(type, f0, f1, dur, vol, delay = 0) {
+  if (!ac) return;
+  const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
+}
+const sndBill = () => { noiseHit(0.09, 4200, 1500, 0.5, 0.7, 'highpass'); tone('triangle', 660, 990, 0.09, 0.12); };
+const sndCoin = big => { tone('triangle', big ? 2100 : 3100, big ? 2050 : 3050, 0.22, 0.2); tone('sine', big ? 3150 : 4650, big ? 3100 : 4600, 0.16, 0.1, 0.01); };
+const sndJunk = () => noiseHit(0.16, 900, 250, 0.45, 1.2);
+const sndNope = () => tone('square', 160, 110, 0.09, 0.08);
+const sndDrum = () => { for (let i = 0; i < 9; i++) setTimeout(() => noiseHit(0.05, 260, 180, 0.35, 2), i * 70); };
+const sndSparkle = () => [1047, 1319, 1568, 2093, 2637].forEach((f, i) => tone('triangle', f, f, 0.3, 0.16, i * 0.06));
+const sndSad = () => [392, 370, 349, 262].forEach((f, i) => tone('triangle', f, f * 0.97, 0.34, 0.16, i * 0.2));
+const sndEnd = () => { tone('square', 880, 880, 0.12, 0.12); tone('square', 660, 660, 0.3, 0.12, 0.13); };
+
+/* ---------- speech: one line at a time, never cut ---------- */
+let bub = null;          // {text, who: 'kid' | 'mama', scream, t0}
+let speaker = null;      // the voice that is speaking
+let voiceUntil = 0;      // clock() ms when the current line ends
+// Says a line now and returns its length in seconds. Callers check canSay() first when the line is optional.
+function say(id, text, { who = 'kid', scream = false } = {}) {
+  if (text && TX.say) text = TX.say[id];
+  const b = sfx['v_' + id], dur = b ? b.duration : clamp(.35 + .11 * text.length, .6, 2.2);
+  speaker = play('v_' + id, 1);
+  bub = { text, who, scream, t0: clock(), until: clock() + Math.max(dur + .5, 1.1) * 1000 };
+  voiceUntil = clock() + dur * 1000 + 80;
+  window.__marks?.push([`say:${id}:${dur.toFixed(3)}`, Date.now()]);   // the promo recording's log; absent otherwise
+  return dur;
+}
+const durOf = id => sfx['v_' + id] ? sfx['v_' + id].duration : .8;
+const quiet = () => wait(Math.max(0, voiceUntil - clock()));
+
+/* ---------- small UI helpers ---------- */
+const show = (id, on, disp = 'block') => { $(id).style.display = on ? disp : 'none'; };
+function telop(text) {
+  const el = $('telop');
+  if (!text) { el.style.display = 'none'; return; }
+  el.textContent = text; el.style.display = 'block'; el.className = 'abs t'; void el.offsetWidth; el.classList.add('in');
+}
+function big(text, cls = 'in') {
+  const el = $('big');
+  if (!text) { el.style.display = 'none'; return; }
+  el.textContent = text; el.style.display = 'block'; el.className = 'abs t'; void el.offsetWidth; el.classList.add(cls);
+}
+function pop(text, x, y, size, color = '#fff') {
+  const s = document.createElement('span');
+  s.className = 't'; s.textContent = text;
+  const hw = text.length * size * .5; x = clamp(x, hw + 4, U - hw - 4);   // keep the whole word on screen
+  s.style.cssText = `left:${x * sc}px;top:${y * sc}px;font-size:${size * sc}px;color:${color};--r0:${rand(-14, 0)}deg;--r1:${rand(-6, 8)}deg`;
+  $('pops').appendChild(s); setTimeout(() => s.remove(), 850);
+}
+function flash(a) {
+  const f = $('flash'); f.style.transition = 'none'; f.style.opacity = a;
+  requestAnimationFrame(() => { f.style.transition = 'opacity .35s'; f.style.opacity = 0; });
+}
+
+/* ---------- game state ---------- */
+let state = 'title';   // title | intro | play | reveal | done
+let mood = 'idle';     // idle | wow | happy | flat | yuck | cry | shock | sus | worry | peek | wait
+let moodUntil = 0;
+let gen = 0;           // bumps on every restart so stale timers stop
+let slots = [];        // this round's wallet: {…item, left}
+let rare = false;
+let put = [];          // ids in the order they went in
+let cnt = { total: 0, bills: 0, coins: 0, junk: 0, resi: 0, nisen: 0, sum: 0 };   // total decides the ending, sum is the amount shown
+let playT0 = 0, nagged = false, ending = null;
+let walletIn = 0, walletShown = false;   // the wallet slides up when the rules are called
+let shake = 0, envPulse = 0, envGone = 0, mamaArm = 0, glow = 0, gloom = 0;
+const held = new Map();   // pointers down on a slot before play starts
+const flying = [], parts = [];
+const lastSaid = {};
+let seen = [];
+try { seen = JSON.parse(localStorage.getItem('otoshidama.seen') || '[]').filter(id => E[id]); } catch (e) {}
+
+function reset() {
+  try { speaker?.stop(); } catch (e) {} speaker = null;
+  rare = Q.has('rare') ? Q.get('rare') !== '0' : Math.random() < RARE_ODDS;
+  slots = WALLET.map((q, i) => ({ ...(rare && i === 5 ? NISEN : q) })); for (const s of slots) s.left = s.n;
+  put = []; cnt = { total: 0, bills: 0, coins: 0, junk: 0, resi: 0, nisen: 0, sum: 0 }; ending = null; nagged = false;
+  flying.length = 0; parts.length = 0; held.clear(); bub = null; voiceUntil = 0; walletShown = false; walletIn = 0;
+  mood = 'idle'; moodUntil = 0; envPulse = envGone = mamaArm = glow = gloom = 0;
+  $('amt').firstChild.nodeValue = '0'; $('gfill').style.width = '100%';
+  telop(); big(); show('result', false);
+}
+
+async function start(first) {
+  const g = ++gen, ok = () => g === gen;
+  reset(); state = 'intro';
+  show('title', false); show('start', false);
+  await Promise.race([initAudio(), wait(1500)]);
+  play('k_select_003', 0.7);
+  if (first) {
+    mood = 'happy'; await wait(say('ake', 'あけまして、\nおめでとう！') * 1000 + 250); if (!ok()) return;
+    mood = 'wow'; await wait(say('choudai', 'おじさん、\nお年玉ちょうだい！') * 1000 + 250); if (!ok()) return;
+    mood = 'idle';
+  }
+  telop(TX.telop); play('k_maximize_003', 0.6); walletShown = true;
+  await wait(first ? 900 : 500); if (!ok()) return;
+  bub = null;
+  for (const [n, id, rate] of [['3', 'c3', 1], ['2', 'c2', 1.12], ['1', 'c1', 1.26]]) {
+    big(n); say(id, '', {}); bub = null; play('k_bong_001', 0.6, rate); await wait(700); if (!ok()) return;
+  }
+  telop(); show('hud', true);
+  big(TX.fill, 'go'); say('go', 'はやく！'); play('k_bong_001', 0.8, 1.5); shake = 8;
+  state = 'play'; playT0 = clock();
+  for (const i of held.values()) tap(i);   // a finger already down counts at once
+  held.clear();
+  setTimeout(() => { if (ok() && $('big').textContent === TX.fill) big(); }, 600);
+}
+
+function tap(i) {
+  if (state !== 'play') return;
+  const s = slots[i], c = slotCenter(i);
+  if (!s.left) { sndNope(); return; }
+  s.left--; put.push(s.id);
+  cnt.total += s.v; cnt.sum += s.w; cnt[s.kind === 'bill' ? 'bills' : s.kind === 'coin' ? 'coins' : 'junk']++; if (s.id === 'nisen') cnt.nisen++; if (s.id === 'resi') cnt.resi++;
+  $('amt').firstChild.nodeValue = yen(cnt.sum);
+  flying.push({ id: s.id, x0: c.x, y0: c.y, t: 0, rot: rand(-.5, .5) });
+  if (s.kind === 'bill') sndBill(); else if (s.kind === 'coin') sndCoin(s.id === 'g500'); else sndJunk();
+  if (s.v) pop('+' + yen(s.w), c.x, c.y - 44, s.v >= 1000 ? 30 : 22, s.v >= 1000 ? '#ffe14a' : '#fff');
+  // his face follows the last thing that went in; he comments when he is not already talking and the line fits the round
+  const now = clock();
+  mood = s.id === 'man' || s.id === 'nisen' ? 'wow' : s.id === 'sen' ? 'happy' : s.kind === 'coin' ? 'flat' : 'yuck'; moodUntil = now + 900;
+  const pool = REACT[s.kind].filter(q => q[0] !== lastSaid[s.kind]), pick = pool[Math.floor(Math.random() * pool.length)];
+  if (now >= voiceUntil && (playT0 + ROUND * 1000 - now) / 1000 >= durOf(pick[0]) + .05) { lastSaid[s.kind] = pick[0]; say(pick[0], pick[1], { scream: s.kind === 'bill' }); }
+  window.__marks?.push([`tap:${s.id}`, Date.now()]);
+}
+
+async function finish() {
+  if (state !== 'play') return;
+  state = 'reveal';
+  const g = gen, ok = () => g === gen;
+  const id = endingOf(cnt), R = E[id]; ending = id;
+  $('gfill').style.width = '0'; big(TX.over, 'go'); sndEnd(); shake = 10;
+  await quiet(); await wait(450); if (!ok()) return;
+  big(); mood = 'peek'; moodUntil = Infinity; sndDrum(); envPulse = 1;
+  await wait(say('dore', 'どれどれ…') * 1000 + 260); if (!ok()) return;
+
+  const good = id === 'kami' || id === 'souba';
+  flash(good ? .7 : .35); shake = good ? 18 : 10;
+  if (id === 'mama') {
+    mood = 'wow'; stars(30); sndSparkle();
+    await wait(say('mama_pre', 'えっ、こんなに！？', { scream: true }) * 1000 + 150); if (!ok()) return;
+    mamaArm = 0.001; mood = 'shock';
+    await wait(say('e_mama', R[4], { who: 'mama' }) * 1000 + 100); if (!ok()) return;
+    mood = 'cry'; gloom = 1; sndSad();
+    say('mama_cry', 'あああ…', { scream: true });
+  } else {
+    mood = R[2];
+    if (good || id === 'nisen') { glow = 1; stars(id === 'kami' ? 40 : 18); sndSparkle(); } else { gloom = 1; sndSad(); }
+    say('e_' + id, R[4], { scream: id === 'kami' });
+  }
+  bub.until = Infinity;
+  window.__marks?.push([`ending:${id}`, Date.now()]);
+
+  let isNew = false;
+  if (CARD === undefined && !seen.includes(id)) { isNew = true; seen.push(id); try { localStorage.setItem('otoshidama.seen', JSON.stringify(seen)); } catch (e) {} }
+  $('ramt').innerHTML = `0<small>${TX.unit}</small>`;
+  $('rrank').textContent = R[1]; $('rrank').className = 't'; $('rrank').style.color = R[6]; $('rrank').style.fontSize = !FOREIGN && R[1].length > 9 ? 'calc(var(--u)*29)' : '';   // a long title still fits the panel
+  // 4 (death) and 9 (suffering) are the amounts nobody gives at New Year: no praise for those.
+  $('rcom').textContent = id === 'souba' && TX.unlucky.test(cnt.sum) ? TX.unluckyNote : R[5];
+  $('rbest').innerHTML = (isNew ? `<b>${TX.fresh}</b> ` : '') + `${TX.endings} ${seen.length} / ${ENDINGS.length}`;
+  const quote = R[4].replace('\n', FOREIGN ? ' ' : '');
+  const text = `${TX.quote(R[3], quote)}\n${TX.gave(yen(cnt.sum), R[1])}\n${TX.ask} ${HASHTAG}`;
+  // X's post link can't carry a picture: the URL is the ending's card page, whose preview image shows it
+  $('share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(`${URL_CARD}${id}.html`);
+  shareFile = null; shareText = text; $('save').style.display = 'none'; $('tip').style.display = 'none';
+  const shot = { id, total: cnt.sum };
+
+  await wait(id === 'mama' ? 900 : 1000); if (!ok()) return;
+  state = 'done'; show('hud', false);
+  if (CARD !== undefined) { await wait(700); showPicture(await drawShareImage({ ...shot, card: true })); return; }
+  const card = $('result'); card.style.display = 'block'; card.className = ''; void card.offsetWidth; card.className = 'in'; play('k_confirmation_001', 0.8);
+  let drawn; picture = new Promise(r => { drawn = r; });
+  const t0 = clock(), N = cnt.sum;
+  (function count() {   // the amount counts up
+    if (!ok()) return;
+    const k = clamp((clock() - t0) / 600, 0, 1);
+    $('ramt').firstChild.nodeValue = yen(Math.round(N * (1 - (1 - k) ** 3)));
+    if (k < 1) requestAnimationFrame(count);
+  })();
+  await wait(420); if (!ok()) return;
+  $('rrank').classList.add('in'); shake = Math.max(shake, 6);
+  drawn(prepareShare(shot, g));
+}
+
+/* ---------- share picture ---------- */
+// 1200x675: the live scene (the kid, his line, the envelope) on the left, the result on the right.
+// card: true = the ending's link preview (no amount); null = the default preview.
+async function drawShareImage({ id, total, card }) {
+  await loadFonts();
+  const c = document.createElement('canvas'); c.width = 1200; c.height = 675;
+  const x = c.getContext('2d');
+  x.fillStyle = '#ffe14a'; x.fillRect(0, 0, 1200, 675);
+  // the frame sits inside the 1200x630 band the cards keep (22px cropped top and bottom)
+  const FX = 20, FY = 42, FW = 560, FH = 591, sw = 356, sh = sw * FH / FW, sy = ky - 98;
+  x.drawImage(cv, (ox + (400 - sw) / 2 * sc) * dpr, (oy + sy * sc) * dpr, sw * sc * dpr, sh * sc * dpr, FX, FY, FW, FH);
+  x.lineWidth = 8; x.strokeStyle = INK; x.strokeRect(FX, FY, FW, FH);
+  const text = (str, tx, ty, size, fill, maxW = 560, font = FONT) => {
+    str = SP(str, font);
+    x.font = `800 ${size}px ${font}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
+    const tw = x.measureText(str).width; if (tw > maxW) { size *= maxW / tw; x.font = `800 ${size}px ${font}`; }
+    x.lineWidth = font === ROUNDED ? size * .24 : fill === '#fff' ? Math.min(size * .13, 10) : 5; x.strokeStyle = INK;
+    x.strokeText(str, tx, ty + size * .06); x.strokeText(str, tx, ty); x.fillStyle = fill; x.fillText(str, tx, ty);
+  };
+  const small = (str, tx, ty, size) => text(str, tx, ty, size, '#fff', 560, ROUNDED);   // small lines, in the font that stays readable
+  const stamp = (str, tx, ty, size, col) => {
+    str = SP(str);
+    x.save(); x.translate(tx, ty); x.rotate(-.06); x.font = `${size}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    let tw = x.measureText(str).width; if (tw > 480) { size *= 480 / tw; x.font = `${size}px ${FONT}`; tw = 480; }
+    const bw = tw + size * .9, bh = size * 1.35;
+    x.beginPath(); x.roundRect ? x.roundRect(-bw / 2, -bh / 2, bw, bh, size * .25) : x.rect(-bw / 2, -bh / 2, bw, bh); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 9; x.strokeStyle = col; x.stroke();
+    x.fillStyle = col; x.fillText(str, 0, size * .04); x.restore();
+  };
+  text(TX.title, 890, 100, 54, '#fff');
+  if (card === null) {
+    text(TX.pic[0], 890, 235, 92, '#e8392b'); text(TX.pic[1], 890, 350, 80, '#e8392b');
+    small(TX.telop, 890, 500, 48);
+  } else {
+    const R = E[id], quote = TX.quote(R[3], R[4].replace('\n', FOREIGN ? ' ' : ''));
+    // A line too long for one row at its size goes on two, split where the bubble splits it.
+    const quoteLine = (ty, size) => {
+      x.font = `800 ${size}px ${ROUNDED}`;
+      if (x.measureText(quote).width <= 560 || !R[4].includes('\n')) return small(quote, 890, ty, size);
+      const [a, b] = TX.quote(R[3], R[4]).split('\n'); small(a, 890, ty - size * .62, size * .95); small(b, 890, ty + size * .62, size * .95);
+    };
+    if (card) { stamp(R[1], 890, 270, 76, R[6]); quoteLine(410, 44); small(TX.ask, 890, 540, 48); }
+    else {
+      text(yen(total) + TX.unit, 890, 220, 104, '#e8392b'); stamp(R[1], 890, 345, 60, R[6]);
+      quoteLine(450, 40); small(TX.ask, 890, 560, 44);
+    }
+  }
+  return new Promise(res => c.toBlob(res, 'image/png'));
+}
+let shareFile = null, shareText = '', picture = null;
+async function prepareShare(shot, g) {
+  try {
+    const blob = await drawShareImage(shot);
+    if (g !== gen || !blob) return;
+    shareFile = new File([blob], 'otoshidama.png', { type: 'image/png' });
+    // phones that can share files: the picture is the main way to post, so its button leads
+    const sheet = canShareFile();
+    $('save').textContent = sheet ? TX.shareSheet : TX.save;
+    $('save').className = sheet ? '' : 'alt';
+    $('save').style.display = TOUCH ? 'flex' : 'none';   // PC: the X button copies it
+  } catch (e) { console.warn('share image', e); }
+}
+const canShareFile = () => !!(TOUCH && shareFile && navigator.canShare && navigator.share && navigator.canShare({ files: [shareFile] }));
+function download() {
+  const a = document.createElement('a'), url = URL.createObjectURL(shareFile);
+  a.href = url; a.download = shareFile.name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+function note(text) { const el = $('tip'); el.textContent = text; el.style.display = 'block'; }
+// On PC the picture goes to the clipboard first (⌘V / Ctrl+V into the post), falling back to a download;
+// X opens after the copy, while the page still has focus.
+if (!TOUCH) $('share').innerHTML = TX.post;
+$('share').addEventListener('click', async e => {
+  if (TOUCH) return;
+  e.preventDefault();
+  if (!shareFile) await picture;   // still being drawn
+  const href = $('share').href, paste = /Mac/.test(navigator.platform) ? '⌘V' : 'Ctrl+V';
+  if (shareFile) try {
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': shareFile })]);
+    note(TX.pasteNote(paste));
+  } catch (err) { console.warn('clipboard', err); download(); note(TX.savedNote); }
+  window.open(href, '_blank', 'noopener');
+});
+$('save').addEventListener('click', e => {
+  e.currentTarget.blur();
+  if (!shareFile) return;
+  if (!canShareFile()) return download();
+  navigator.share({ files: [shareFile], text: shareText, url: URL_PUBLIC + (FOREIGN ? '?hl=' + HL : '') }).catch(err => {
+    if (err.name !== 'AbortError' && err.name !== 'InvalidStateError') { console.warn('share', err); download(); }   // the sheet was closed, or is still open from the last tap
+  });
+});
+function showPicture(blob) {
+  const i = new Image(); i.id = 'preview'; i.src = URL.createObjectURL(blob);
+  i.style.cssText = 'position:fixed;left:0;top:0;width:1200px;height:675px;z-index:99'; document.body.append(i);
+}
+
+/* ---------- particles ---------- */
+function stars(n) {
+  for (let i = 0; i < n; i++) {
+    const a = rand(0, 6.3), v = rand(120, 480);
+    parts.push({ k: 1, x: 200, y: ky + 10, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 150, rot: rand(0, 6.3), vr: rand(-6, 6), l: rand(6, 13), life: rand(0.6, 1.2), t: 0 });
+  }
+}
+function tear(side) {
+  parts.push({ k: 2, x: 200 + side * rand(26, 40), y: ky + rand(0, 10), vx: side * rand(60, 200), vy: -rand(60, 220), rot: 0, vr: 0, l: rand(4, 7), life: 0.9, t: 0 });
+}
+
+/* ---------- away.js: slow phones and leaving the page, the same in every game (source: away/ in the repo, pasted in) ---------- */
+// steps(now): the seconds since the last frame, in pieces of 1/20 s at most, so a slow phone plays the same round as a
+// fast one. A frame more than a quarter of a second late is a pause, not play.
+let frameLast=0;
+function steps(now) {
+  const dt=frameLast?Math.max(0,Math.min(.25,(now-frameLast)/1000)):0, n=Math.ceil(dt/.05-1e-6)||1;frameLast=now;
+  return Array(n).fill(dt/n);
+}
+// away(release): on leaving the page the finger lets go (release) and the sound stops; no frame runs, so the round
+// waits. On coming back both go on from there. A phone that refuses the sound then gets it at the next touch.
+function away(release) {
+  const wake=()=>{if(ac&&!document.hidden)ac.resume().catch(()=>{});};
+  document.addEventListener('visibilitychange',()=>{
+    frameLast=0;
+    if(document.hidden){release();ac?.suspend().catch(()=>{});}else wake();
+  });
+  for(const type of ['pointerdown','touchend','keydown'])addEventListener(type,()=>{if(ac&&ac.state!=='running')wake();},true);
+}
+/* ---------- end of away.js ---------- */
+
+/* ---------- input ---------- */
+const SLOT_W = 120, SLOT_H = 98, SLOT_GX = 6, SLOT_GY = 6;
+const slotRect = i => ({ x: 14 + (i % 3) * (SLOT_W + SLOT_GX), y: wy + 10 + Math.floor(i / 3) * (SLOT_H + SLOT_GY), w: SLOT_W, h: SLOT_H });
+const slotCenter = i => { const r = slotRect(i); return { x: r.x + r.w / 2, y: r.y + r.h / 2 }; };
+const toStage = e => ({ x: (e.clientX - ox) / sc, y: (e.clientY - oy) / sc });
+function slotAt(q) {
+  for (let i = 0; i < 6; i++) { const r = slotRect(i); if (q.x >= r.x - 3 && q.x <= r.x + r.w + 3 && q.y >= r.y - 3 && q.y <= r.y + r.h + 3) return i; }
+  return -1;
+}
+const pressed = new Map();   // pointer id -> slot, for the pressed look
+cv.addEventListener('pointerdown', e => {
+  const i = walletShown ? slotAt(toStage(e)) : -1; if (i < 0) return;
+  if (state === 'play') { pressed.set(e.pointerId, i); tap(i); }
+  else if (state === 'intro') { held.set(e.pointerId, i); pressed.set(e.pointerId, i); }
+});
+const lift = e => { held.delete(e.pointerId); pressed.delete(e.pointerId); };
+cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
+// In the background the clock stops.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (!hiddenAt) hiddenAt = performance.now(); }
+  else if (hiddenAt) { lost += performance.now() - hiddenAt; hiddenAt = 0; }
+});
+away(() => { held.clear(); pressed.clear(); });
+cv.addEventListener('contextmenu', e => e.preventDefault());
+$('go').addEventListener('click', () => start(true));
+$('again').addEventListener('click', () => start(false));
+
+/* ---------- drawing ---------- */
+const INK = '#111', SKIN = '#ffd9b8', HAIR = '#2b1c14', SWEATER = '#2f9e6b';
+const mix = (a, b, k) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(',')})`;
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+function line(...pts) { ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); ctx.stroke(); }
+function ell(x, y, rx, ry) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 6.2832); }
+function label(str, x, y, size, fill = INK, align = 'center', font = `${size}px ${FONT}`) {
+  str = SP(str, font); ctx.font = font; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = fill; ctx.fillText(str, x, y);
+}
+
+let glowS = 0, gloomS = 0, titleY = 28;   // titleY: he sits this much lower under the title
+function drawBg(t, dt) {
+  glowS += (glow - glowS) * Math.min(1, dt * 6); gloomS += (gloom - gloomS) * Math.min(1, dt * 4);
+  // warm New Year orange; gold on a happy ending, grey-blue on a sad one
+  const a = [255, 196, 120], b = [255, 216, 150];
+  const c1 = gloomS > .01 ? mix(a, [150, 165, 190], gloomS) : mix(a, [255, 214, 64], glowS);
+  const c2 = gloomS > .01 ? mix(b, [172, 186, 208], gloomS) : mix(b, [255, 238, 150], glowS);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = c1; ctx.fillRect(0, 0, W, H);
+  const cx = W / 2, cy = oy + ky * sc, R = Math.hypot(W, H), rot = t * (0.06 + glowS * .5), n = 14;
+  ctx.fillStyle = c2; ctx.beginPath();
+  for (let i = 0; i < n; i++) {
+    const an = rot + i * 6.2832 / n;
+    ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(an) * R, cy + Math.sin(an) * R); ctx.lineTo(cx + Math.cos(an + 3.1416 / n) * R, cy + Math.sin(an + 3.1416 / n) * R);
+  }
+  ctx.fill();
+}
+
+// One thing from the wallet, centred on 0,0. Simple cartoon money: no real note or coin design is copied.
+function drawItem(id) {
+  ctx.lineJoin = 'round'; ctx.strokeStyle = INK;
+  if (id === 'man' || id === 'sen' || id === 'nisen') {
+    const col = { man: ['#ecd9a2', '#c7a964'], sen: TX.look?.sen || ['#c3dcee', '#7fa9cc'], nisen: ['#c4e8b4', '#74b563'] }[id];
+    rr(-46, -23, 92, 46, 5); ctx.fillStyle = col[0]; ctx.fill(); ctx.lineWidth = 3.5; ctx.stroke();
+    rr(-41, -18, 82, 36, 3); ctx.lineWidth = 1.5; ctx.strokeStyle = col[1]; ctx.stroke(); ctx.strokeStyle = INK;
+    ell(25, 0, 12, 14); ctx.fillStyle = col[1]; ctx.fill();
+    ctx.fillStyle = col[0]; ell(25, -4, 5, 5); ctx.fill(); ell(25, 9, 8, 6); ctx.fill();
+    label({ man: '10000', sen: '1000', nisen: '2000', ...TX.face }[id], -13, 1, id === 'man' ? (TX.face ? 12.5 : 14.5) : 17);
+  } else if (id === 'g500' || id === 'ichi') {
+    const r = id === 'g500' ? 23 : 17, col = TX.look?.[id] ? TX.look[id] : id === 'g500' ? ['#f3cb4d', '#c99a1c'] : ['#e3e7ec', '#a9b1bb'];
+    ell(0, 0, r, r); ctx.fillStyle = col[0]; ctx.fill(); ctx.lineWidth = 3.5; ctx.stroke();
+    ell(0, 0, r - 5, r - 5); ctx.lineWidth = 1.5; ctx.strokeStyle = col[1]; ctx.stroke(); ctx.strokeStyle = INK;
+    label(id === 'g500' ? '500' : TX.face?.ichi || '1', 0, 1, id === 'g500' ? 15 : 17);
+  } else if (id === 'resi') {
+    ctx.beginPath(); ctx.moveTo(-19, -30); ctx.lineTo(19, -30); ctx.lineTo(19, 26);
+    for (let i = 0; i < 6; i++) ctx.lineTo(19 - (i + .5) * 6.33, i % 2 ? 26 : 31);
+    ctx.lineTo(-19, 26); ctx.closePath(); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 3.5; ctx.stroke();
+    ctx.lineWidth = 2; ctx.strokeStyle = '#999';
+    for (let i = 0; i < 5; i++) line(-13, -21 + i * 9, i % 2 ? 6 : 13, -21 + i * 9);
+    ctx.strokeStyle = INK;
+  } else {   // point card
+    rr(-34, -22, 68, 44, 7); ctx.fillStyle = '#ff8fb1'; ctx.fill(); ctx.lineWidth = 3.5; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.fillRect(-34 + 2, 6, 64, 9);
+    label(TX.points, 0, -7, HL === 'en' ? 10.5 : 13, '#fff');
+  }
+}
+
+function drawWallet(t) {
+  if (state === 'title' || state === 'done' || !walletIn) return;
+  const live = state === 'play';
+  ctx.lineJoin = 'round';
+  ctx.save(); ctx.translate(0, (1 - walletIn) ** 3 * 300);
+  // the wallet: a leather tray
+  ctx.fillStyle = INK; rr(6, wy + 6, 388, 216, 20); ctx.fill();
+  rr(6, wy, 388, 216, 20); ctx.fillStyle = '#7a4a2a'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke();
+  ctx.setLineDash([6, 6]); ctx.lineWidth = 2; ctx.strokeStyle = '#c9925e'; rr(11, wy + 5, 378, 206, 16); ctx.stroke(); ctx.setLineDash([]);
+  for (let i = 0; i < 6; i++) {
+    const s = slots[i], r = slotRect(i), down = [...pressed.values()].includes(i), empty = !s.left;
+    const dy = down ? 3 : 0;
+    ctx.fillStyle = INK; rr(r.x, r.y + 4, r.w, r.h, 12); ctx.fill();
+    rr(r.x, r.y + dy, r.w, r.h, 12); ctx.fillStyle = empty ? '#b9a48c' : '#fff6e0'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke();
+    if (s.id === 'nisen' && !empty) {   // the rare bill shines
+      ctx.save(); rr(r.x, r.y + dy, r.w, r.h, 12); ctx.clip(); ctx.globalAlpha = .35 + .25 * Math.sin(t * 8); ctx.fillStyle = '#ffe14a'; ctx.fillRect(r.x, r.y, r.w, r.h + 4); ctx.restore();
+    }
+    ctx.save(); ctx.translate(r.x + r.w / 2, r.y + dy + 40); if (empty) ctx.globalAlpha = .25;
+    // a small stack shows there are more
+    if (s.left > 1 && s.kind !== 'junk') { ctx.save(); ctx.translate(4, -5); ctx.rotate(.06); drawItem(s.id); ctx.restore(); }
+    if (live && !empty) ctx.rotate(Math.sin(t * 5 + i) * .03);
+    drawItem(s.id); ctx.restore();
+    label(s.name, r.x + r.w / 2, r.y + dy + 82, 16, empty ? '#6d5c49' : INK, 'center', `800 ${FOREIGN ? 16 : s.name.length > 5 ? 14.5 : 17}px ${ROUNDED}`);
+    // how many are left
+    ctx.fillStyle = empty ? '#6d5c49' : '#e8392b'; ell(r.x + r.w - 15, r.y + dy + 15, 13, 13); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+    label(String(s.left), r.x + r.w - 15, r.y + dy + 16, 14, '#fff');
+  }
+  ctx.restore();
+}
+
+function drawEnvelope(t) {
+  const pulse = envPulse > 0 ? Math.sin(envPulse * 30) * envPulse * 5 : 0;
+  const gx = envGone * 330, gy = -envGone * 150;
+  ctx.save(); ctx.translate(200 + gx + pulse, ey + gy); ctx.rotate(envGone * .5 + (state === 'reveal' && mood === 'peek' ? Math.sin(t * 40) * .04 : 0));
+  const w = 96, h = 128, n = put.length, fat = Math.min(8, n * .5);
+  // what is inside peeks out of the top: the last few things that went in
+  const top = put.slice(-5);
+  top.forEach((id, i) => { ctx.save(); ctx.translate((i - (top.length - 1) / 2) * 11, -h / 2 + 6 - (id === 'resi' ? 6 : 0)); ctx.rotate((i - (top.length - 1) / 2) * .13 + (id === 'man' || id === 'sen' || id === 'nisen' ? 1.5708 : 0)); ctx.scale(.8, .8); drawItem(id); ctx.restore(); });
+  // the envelope
+  ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(-w / 2, -h / 2 + 14); ctx.lineTo(w / 2, -h / 2 + 14); ctx.quadraticCurveTo(w / 2 + fat, 0, w / 2, h / 2); ctx.lineTo(-w / 2, h / 2); ctx.quadraticCurveTo(-w / 2 - fat, 0, -w / 2, -h / 2 + 14); ctx.closePath();
+  ctx.fillStyle = '#fffdf5'; ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#e8392b'; rr(-17, -h / 2 + 30, 34, 82, 4); ctx.fill(); ctx.lineWidth = 3; ctx.stroke();
+  TX.env.forEach((ch, i) => label(ch, 0, -h / 2 + 46 + i * 25, 21, '#fff'));
+  ctx.fillStyle = '#f5a800'; ctx.lineWidth = 2.5;
+  for (const [px, py] of [[-33, -20], [33, 30], [-31, 44]]) { ctx.beginPath(); for (let k = 0; k < 5; k++) { const an = k * 1.2566 - 1.57; ctx.lineTo(px + Math.cos(an) * 7, py + Math.sin(an) * 7); ctx.lineTo(px + Math.cos(an + .628) * 3, py + Math.sin(an + .628) * 3); } ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  ctx.restore();
+}
+
+function drawKid(t) {
+  const now = clock();
+  const m = mood;
+  const jit = m === 'cry' ? 2.5 : m === 'wow' ? 1.5 : 0;
+  const bob = m === 'wow' || m === 'happy' ? Math.abs(Math.sin(t * 9)) * -6 : Math.sin(t * 2.2) * 2;
+  const cx = 200 + rand(-jit, jit), cy = ky + bob + rand(-jit, jit);
+  ctx.lineJoin = ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 5;
+  // body: a sweater, down to behind the envelope
+  ctx.fillStyle = SWEATER;
+  ctx.beginPath(); ctx.moveTo(cx - 46, cy + 50); ctx.quadraticCurveTo(cx - 92, cy + 66, cx - 96, ey + 50); ctx.quadraticCurveTo(cx - 98, ey + 82, cx - 66, ey + 82); ctx.lineTo(cx + 66, ey + 82); ctx.quadraticCurveTo(cx + 98, ey + 82, cx + 96, ey + 50); ctx.quadraticCurveTo(cx + 92, cy + 66, cx + 46, cy + 50); ctx.closePath(); ctx.fill(); ctx.stroke();
+  drawEnvelope(t);
+  // arms and hands hold the envelope by its sides (they let go when it is taken)
+  const hy = ey + 8 + (envGone ? Math.min(1, envGone * 3) * 26 : 0), hx = 58 + (envGone ? Math.min(1, envGone * 3) * 10 : 0);
+  for (const s of [-1, 1]) {
+    for (const [w, c] of [[27, INK], [18, SWEATER]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(cx + s * 72, cy + 84); ctx.quadraticCurveTo(200 + s * 92, hy - 10, 200 + s * (hx + 8), hy); ctx.stroke(); }
+    ctx.strokeStyle = INK; ctx.lineWidth = 4.5; ctx.fillStyle = SKIN; ell(200 + s * hx, hy, 14, 13); ctx.fill(); ctx.stroke();
+  }
+  ctx.lineWidth = 5;
+  // ears, head
+  ctx.fillStyle = SKIN;
+  for (const s of [-1, 1]) { ell(cx + s * 63, cy + 6, 11, 14); ctx.fill(); ctx.stroke(); }
+  ell(cx, cy, 64, 60); ctx.fill();
+  if (m === 'shock' || m === 'worry') { ctx.save(); ell(cx, cy, 64, 60); ctx.clip(); ctx.globalAlpha = .35; ctx.fillStyle = '#7fa8e8'; ell(cx, cy - 44, 70, 36); ctx.fill(); ctx.restore(); }
+  ell(cx, cy, 64, 60); ctx.stroke();
+  // cheeks
+  ctx.globalAlpha = m === 'wow' || m === 'happy' ? .75 : .4; ctx.fillStyle = '#ff8f8f';
+  for (const s of [-1, 1]) { ell(cx + s * 42, cy + 20, 11, 7); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  // hair: a bowl cut
+  ctx.fillStyle = HAIR; ctx.beginPath(); ctx.moveTo(cx - 66, cy - 6); ctx.bezierCurveTo(cx - 74, cy - 92, cx + 74, cy - 92, cx + 66, cy - 6);
+  ctx.quadraticCurveTo(cx + 54, cy - 30, cx + 40, cy - 28); ctx.lineTo(cx - 40, cy - 28); ctx.quadraticCurveTo(cx - 54, cy - 30, cx - 66, cy - 6); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = HAIR; ctx.lineWidth = 6; line(cx - 2, cy - 70, cx + 6, cy - 86);
+  // brows
+  const B = { idle: [0, 0], wait: [3, -2], wow: [-8, -8], happy: [-4, -4], flat: [1, 1], yuck: [-6, 4], cry: [4, -5], shock: [-10, -10], sus: [2, 6], worry: [5, -6], peek: [-3, -3] }[m];
+  ctx.strokeStyle = HAIR; ctx.lineWidth = 6;
+  line(cx - 40, cy - 21 + B[0], cx - 14, cy - 21 + B[1]); line(cx + 40, cy - 21 + (m === 'yuck' ? -6 : B[0]), cx + 14, cy - 21 + (m === 'yuck' ? -6 : B[1]));
+  // eyes
+  ctx.strokeStyle = INK; ctx.lineWidth = 4.5;
+  for (const s of [-1, 1]) {
+    const ex = cx + s * 27, eyy = cy - 1;
+    if (m === 'idle' || m === 'wait') {   // big sparkling eyes
+      ctx.fillStyle = INK; ell(ex, eyy, 12, 13); ctx.fill(); ctx.fillStyle = '#fff'; ell(ex - 4, eyy - 5, 4.5, 4.5); ctx.fill(); ell(ex + 4, eyy + 4 + Math.sin(t * 12) * 1.2, 2.5, 2.5); ctx.fill();
+    } else if (m === 'wow') {   // yen signs
+      ctx.fillStyle = '#ffe14a'; ell(ex, eyy, 15, 15); ctx.fill(); ctx.stroke();
+      label(TX.sign, ex, eyy + 1.5, 21, INK);
+    } else if (m === 'happy') { ctx.lineWidth = 5.5; ctx.beginPath(); ctx.arc(ex, eyy + 4, 10, 3.5, 5.93); ctx.stroke(); ctx.lineWidth = 4.5; }
+    else if (m === 'flat' || m === 'sus' || m === 'yuck') {   // half-closed
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex, eyy, 12, 0, 3.1416); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = INK; ell(ex + (m === 'sus' ? 5 : m === 'yuck' ? -s * 3 : 0), eyy + 4, 4.5, 4.5); ctx.fill();
+    } else if (m === 'cry') { ctx.lineWidth = 5.5; line(ex - s * 11, eyy - 8, ex + s * 9, eyy, ex - s * 11, eyy + 8); ctx.lineWidth = 4.5; }
+    else if (m === 'shock') { ctx.fillStyle = '#fff'; ell(ex, eyy, 15, 15); ctx.fill(); ctx.stroke(); ctx.fillStyle = INK; ell(ex, eyy, 2.5, 2.5); ctx.fill(); }
+    else if (m === 'worry') { ctx.fillStyle = INK; ell(ex, eyy + 1, 8, 9); ctx.fill(); ctx.fillStyle = '#fff'; ell(ex - 3, eyy - 3, 3, 3); ctx.fill(); }
+    else {   // peek: looking down into the envelope
+      ctx.fillStyle = '#fff'; ell(ex, eyy, 12, 12); ctx.fill(); ctx.stroke(); ctx.fillStyle = INK; ell(ex - s * 3, eyy + 6, 5, 5); ctx.fill();
+    }
+    if (m === 'cry') {
+      ctx.fillStyle = '#6cc4ff'; ctx.beginPath(); ctx.moveTo(ex - 5, eyy + 9);
+      for (let y = 0; y <= 50; y += 10) ctx.lineTo(ex - 5 + Math.sin(t * 20 + y * .3) * 2 + s * y * .1, eyy + 9 + y);
+      for (let y = 50; y >= 0; y -= 10) ctx.lineTo(ex + 5 + Math.sin(t * 20 + y * .3) * 2 + s * y * .1, eyy + 9 + y);
+      ctx.closePath(); ctx.fill(); ctx.lineWidth = 3; ctx.stroke(); ctx.lineWidth = 4.5;
+    }
+  }
+  // mouth
+  const mx = cx, my = cy + 31, talk = now < voiceUntil && bub && bub.who === 'kid' ? Math.abs(Math.sin(t * 16)) : 0;
+  ctx.lineWidth = 4.5; ctx.strokeStyle = INK;
+  if (m === 'wow' || m === 'happy' || m === 'idle') {
+    const w = m === 'wow' ? 24 : 17, h = (m === 'wow' ? 20 : m === 'happy' ? 14 : 8) + talk * 5;
+    ctx.beginPath(); ctx.moveTo(mx - w, my - 4); ctx.quadraticCurveTo(mx, my + h * 2 - 4, mx + w, my - 4); ctx.closePath(); ctx.fillStyle = '#7a1c22'; ctx.fill(); ctx.stroke();
+  } else if (m === 'flat' || m === 'wait') { line(mx - 12, my + 2, mx + 12, my + 2 + talk * 2); }
+  else if (m === 'sus') { line(mx - 12, my + 5, mx + 12, my - 1); }
+  else if (m === 'yuck') { ctx.beginPath(); ctx.moveTo(mx - 16, my + 2); for (let i = 1; i <= 6; i++) ctx.lineTo(mx - 16 + i * 5.3, my + 2 + (i % 2 ? -4 : 4)); ctx.stroke(); }
+  else if (m === 'cry') { rr(mx - 19, my - 8, 38, 24 + talk * 6, 11); ctx.fillStyle = '#7a1c22'; ctx.fill(); ctx.stroke(); }
+  else if (m === 'shock') { ell(mx, my + 3, 9, 11 + talk * 3); ctx.fillStyle = '#7a1c22'; ctx.fill(); ctx.stroke(); }
+  else if (m === 'worry') { ctx.beginPath(); ctx.moveTo(mx - 12, my + 6); ctx.quadraticCurveTo(mx, my - 4 - talk * 3, mx + 12, my + 6); ctx.stroke(); }
+  else { ell(mx, my + 2, 6, 6 + talk * 3); ctx.fillStyle = '#7a1c22'; ctx.fill(); ctx.stroke(); }
+  // sweat when it is heavy or awkward
+  if (m === 'worry' || (state !== 'play' && ending === 'jara')) {
+    ctx.fillStyle = '#8fd4ff'; ctx.lineWidth = 3; const x = cx + 52, y = cy - 30 + ((t * 30) % 30);
+    ctx.beginPath(); ctx.moveTo(x, y - 9); ctx.quadraticCurveTo(x + 8, y + 5, x, y + 7); ctx.quadraticCurveTo(x - 8, y + 5, x, y - 9); ctx.fill(); ctx.stroke();
+  }
+}
+
+// His mother's arm comes in from the right and takes the envelope.
+function drawMama() {
+  if (!mamaArm) return;
+  const k = Math.min(1, mamaArm * 2.5), back = envGone;
+  const hx = 420 - k * 170 + back * 330, hy = ey - 20 - back * 150;
+  ctx.lineCap = 'round';
+  for (const [w, c] of [[40, INK], [31, '#d95f8c']]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(470 + back * 200, ey - 120 - back * 100); ctx.quadraticCurveTo(hx + 90, hy - 50, hx + 24, hy - 6); ctx.stroke(); }
+  ctx.strokeStyle = INK; ctx.lineWidth = 4.5; ctx.fillStyle = SKIN; ell(hx, hy, 19, 16); ctx.fill(); ctx.stroke();
+}
+
+// The speech bubble: body and tail are one closed path, filled and stroked once, so the tail joins the outline.
+// It has its own band between his chin and the envelope; the tail points up at the speaker.
+function bubblePath(x, y, w, h, r, tx, tipX, tipY) {
+  ctx.beginPath(); ctx.moveTo(x + r, y);
+  ctx.lineTo(tx - 11, y); ctx.lineTo(tipX, tipY); ctx.lineTo(tx + 11, y);
+  ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+}
+function drawBubble(t) {
+  if (!bub || !bub.text || clock() > bub.until) return;
+  const size = bub.scream ? 25 : 21, lh = size * 1.28, lines = bub.text.split('\n');
+  ctx.font = `${size}px ${FONT}`;
+  const tw = Math.max(...lines.map(l => ctx.measureText(SP(l)).width));
+  const w = clamp(tw + 34, 86, 384), h = lines.length * lh + 18;
+  const mamaSays = bub.who === 'mama';
+  const lift = state === 'done' ? clamp(ky + 70 + h - $('result').offsetTop / sc, 0, 34) : 0;   // the bubble stays above the result panel
+  const top = ky + 66 - lift, x = clamp((mamaSays ? 392 - w : 200 - w / 2), 8, 392 - w), y = top;
+  const tx = mamaSays ? x + w - 34 : 200, tipX = mamaSays ? x + w - 8 : 200, tipY = mamaSays ? top - 30 : ky + 44 - lift;
+  const age = (clock() - bub.t0) / 1000, k = age < .2 ? .5 + .5 * (1 - (1 - age / .2) ** 3) * 1.0 : 1;
+  ctx.save(); ctx.translate(tipX, tipY); ctx.scale(k, k);
+  if (bub.scream) ctx.rotate(Math.sin(t * 50) * .012);
+  ctx.translate(-tipX, -tipY);
+  bubblePath(x, y, w, h, 16, tx, tipX, tipY);
+  ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+  lines.forEach((l, i) => label(l, x + w / 2, y + 9 + lh * (i + .5) + 1, size, bub.scream ? '#e8392b' : INK));
+  ctx.restore();
+}
+
+function drawFlying() {
+  for (const f of flying) {
+    const k = clamp(f.t / .22, 0, 1), e = 1 - (1 - k) ** 2;
+    const x = f.x0 + (200 - f.x0) * e, y = f.y0 + (ey - 62 - f.y0) * e - Math.sin(k * 3.1416) * 46;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(f.rot * (1 - k) + (k * 1.5708) * (f.id === 'man' || f.id === 'sen' || f.id === 'nisen' ? 1 : 0)); ctx.scale(1 - k * .2, 1 - k * .2); drawItem(f.id); ctx.restore();
+  }
+}
+function drawParts() {
+  for (const q of parts) {
+    const a = clamp(1 - q.t / q.life, 0, 1);
+    ctx.globalAlpha = Math.min(1, a * 2.5);
+    ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot);
+    if (q.k === 1) {
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.beginPath();
+      for (let i = 0; i < 8; i++) { const r = i % 2 ? q.l * 0.4 : q.l, an = i * 0.7854; ctx.lineTo(Math.cos(an) * r, Math.sin(an) * r); }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else { ctx.fillStyle = '#6cc4ff'; ctx.strokeStyle = INK; ctx.lineWidth = 2; ell(0, 0, q.l * 0.7, q.l); ctx.fill(); ctx.stroke(); }
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ---------- loop ---------- */
+function frame() {
+  const now = clock();
+  const dt = steps(now).reduce((a, b) => a + b);
+  const t = now / 1000;
+
+  if (state === 'play') {
+    const el = (now - playT0) / 1000;
+    $('gfill').style.width = clamp(1 - el / ROUND, 0, 1) * 100 + '%';
+    if (now > moodUntil) mood = cnt.total >= 10000 ? 'happy' : put.length ? 'idle' : el > 2 ? 'wait' : 'idle';
+    // nothing in the envelope yet: he asks, once
+    if (!nagged && !put.length && el > 2.2 && now >= voiceUntil) { nagged = true; mood = 'wait'; moodUntil = now + 1200; say('mada', '…まだ？'); }
+    if (el >= ROUND) finish();
+  }
+  if (walletShown) walletIn = Math.min(1, walletIn + dt * 3.5);
+  for (let i = flying.length - 1; i >= 0; i--) { flying[i].t += dt; if (flying[i].t >= .22) { flying.splice(i, 1); envPulse = Math.max(envPulse, .25); } }
+  if (envPulse > 0 && !(state === 'reveal' && mood === 'peek')) envPulse = Math.max(0, envPulse - dt);
+  if (mamaArm) { mamaArm += dt; if (mamaArm > 1.5) envGone = Math.min(3, envGone + dt * 1.6); }   // runs on past 1 so it leaves wide screens too
+  if (mood === 'cry' && Math.random() < .3) tear(Math.random() < .5 ? -1 : 1);
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const q = parts[i]; q.t += dt;
+    if (q.t > q.life) { parts.splice(i, 1); continue; }
+    q.vy += 900 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.rot += q.vr * dt;
+  }
+
+  const amp = shake; shake *= Math.exp(-dt * 8); if (shake < 0.3) shake = 0;
+  const sx = rand(-amp, amp) * sc, sy = rand(-amp, amp) * sc;
+  ui.style.transform = amp ? `translate(${sx}px,${sy}px)` : '';
+
+  drawBg(t, dt);
+  ctx.setTransform(dpr * sc, 0, 0, dpr * sc, (ox + sx) * dpr, (oy + sy) * dpr);
+  titleY = state === 'title' ? 28 : CARD === undefined ? titleY * Math.exp(-dt * 12) : 0;
+  drawWallet(t);
+  ctx.translate(0, titleY); drawKid(t); ctx.translate(0, -titleY);
+  drawMama(); drawFlying();
+  ctx.translate(0, titleY); drawBubble(t); ctx.translate(0, -titleY);
+  drawParts();
+  requestAnimationFrame(frame);
+}
+
+/* ---------- boot ---------- */
+// ?card=<ending id> plays that ending and draws its link preview; ?card alone draws the default preview (thumb.jpg).
+const CQ = Q.get('card');
+const CARD = !Q.has('card') ? undefined : CQ && E[CQ] ? CQ : null;
+const SAMPLE = {   // what goes in the envelope to reach each ending
+  nisen: ['nisen'], kara: [], gomi: ['resi', 'card'], point: ['card'], hasan: null, mama: ['man', 'man', 'man', 'sen'], kami: ['man', 'sen', 'sen'],
+  jara: ['g500', 'ichi', 'ichi', 'ichi', 'ichi', 'ichi'], ichien: ['ichi'], wancoin: ['g500'], shibui: ['sen'], souba: ['sen', 'sen', 'sen', 'g500'],
+};
+requestAnimationFrame(frame);
+if (CARD === undefined) {
+  show('title', true); show('start', true);
+  bub = { text: TX.waiting, who: 'kid', t0: clock(), until: Infinity };
+} else if (CARD === null) {
+  mood = 'wow'; state = 'done'; put = ['man', 'sen', 'man']; glow = 1;
+  bub = { text: TX.say?.choudai || 'おじさん、\nお年玉ちょうだい！', who: 'kid', scream: true, t0: 0, until: Infinity };
+  setTimeout(async () => showPicture(await drawShareImage({ card: null })), 1200);
+} else {
+  if (CARD === 'nisen') Q.set('rare', '1');
+  reset(); state = 'play'; playT0 = clock(); walletShown = true; walletIn = 1;
+  const ids = SAMPLE[CARD] || slots.filter(s => s.v).flatMap(s => Array(s.n).fill(s.id));
+  for (const id of ids) tap(slots.findIndex(s => s.id === id));
+  flying.length = 0; $('pops').innerHTML = ''; show('hud', false);
+  finish();
+}
+</script>
+</body>
+</html>
