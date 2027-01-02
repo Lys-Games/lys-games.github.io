@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>こしょこしょ、あっぷっぷ！</title>
+<meta name="description" content="にらめっこ1000勝0敗、真顔のカピバラを7秒くすぐるゲーム。弱点を見つけるほど、笑い声が大きくなる。あなたは何デシベル？無料ミニゲーム。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="こしょこしょ、あっぷっぷ！">
+<meta property="og:description" content="真顔のカピバラを7秒くすぐれ。笑い声は何デシベル？">
+<meta property="og:url" content="https://lys-games.github.io/mini-games/koshokosho/">
+<meta property="og:image" content="https://lys-games.github.io/mini-games/koshokosho/thumb.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lys-games.github.io/mini-games/koshokosho/thumb.jpg">
+<meta name="theme-color" content="#8fd6cf">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2b2030;--bg:#8fd6cf;--red:#e5432f;--blue:#2f77d0;--gold:#ffcb3d;--cream:#fffdf6;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--toolbar:calc(16vh + var(--safe-bottom))}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+h1{font-weight:400}
+html{font-synthesis:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink)}
+body{font-family:"M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif;font-size:16px;font-weight:700;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+.ui-box{position:fixed;top:var(--safe-top);bottom:var(--toolbar);left:50%;width:min(420px,100%);transform:translateX(-50%);pointer-events:none}
+[hidden]{display:none!important}
+.t{font-family:"Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif;font-weight:400;line-height:1.2;letter-spacing:.02em}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;flex-direction:column;min-height:44px;text-decoration:none;font:inherit;font-size:20px;font-weight:800;color:#fff;background:var(--red);border:3px solid var(--ink);border-radius:16px;padding:10px 14px;box-shadow:0 4px 0 var(--ink);cursor:pointer;pointer-events:auto;touch-action:manipulation}
+button:active,.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:focus-visible,.btn:focus-visible,a:focus-visible{outline:4px solid var(--blue);outline-offset:4px}
+.alt{background:var(--ink);color:#fff}
+#title{position:absolute;left:0;right:0;top:8px;text-align:center;transform:rotate(-2deg)}
+#title .eyebrow{font-family:"M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif;font-size:16px;font-weight:800;display:inline-block;color:var(--ink);background:var(--gold);border:3px solid var(--ink);border-radius:99px;padding:1px 14px}
+#title h1{font-size:clamp(30px,5dvh,42px);margin:6px 0 0;line-height:1.1;color:#fff;-webkit-text-stroke:.2em var(--ink);paint-order:stroke fill}
+#title h1 span{display:block;font-size:1.32em;color:var(--gold);-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill;text-shadow:0 .07em 0 var(--ink)}
+#home{position:absolute;left:10px;right:10px;bottom:0;text-align:center}
+#home-instructions{background:var(--cream);border:3px solid var(--ink);border-radius:16px;padding:7px 10px;margin:0 4px 10px;box-shadow:0 4px 0 var(--ink)}
+#home .lead{font-size:19px;font-weight:800;line-height:1.35;margin:0}
+#home .sub{font-size:15px;font-weight:800;line-height:1.5;margin:2px 0 0}
+#go{font-size:23px;min-width:250px;min-height:52px;padding:6px 16px}
+.credit{font-size:12px;font-weight:700;line-height:1.5;text-align:center;margin:8px 0 0;pointer-events:auto}
+.credit a{color:inherit}
+.credit .steam{display:inline-block}
+.voice-credit{font-size:min(10px,2.8vw);white-space:nowrap;line-height:1.5;text-align:center;margin-top:3px}
+#home .voice-credit{position:absolute;top:100%;left:0;right:0;margin-top:8px}
+#result{position:absolute;left:8px;right:8px;bottom:0;text-align:center;pointer-events:auto;background:var(--cream);border:3px solid var(--ink);border-radius:18px;padding:8px 8px 6px;box-shadow:0 4px 0 var(--ink)}
+.actions{display:flex;justify-content:center;gap:6px}
+.actions .btn,.actions button{font-size:15px;white-space:nowrap;flex:1;padding:5px 3px;min-height:48px;border-radius:12px}
+.actions small{font-size:11px;font-weight:700;line-height:1.3}
+#save{display:none}
+#tip{display:none;margin:6px 0 0;padding:6px;font-size:13px;font-weight:800;line-height:1.4;background:var(--ink);color:#fff;border-radius:10px}
+#result .credit{margin-top:6px;font-size:10px}
+#steam{margin-top:6px}
+@media(max-width:350px){#home .lead{font-size:16px}#home .sub{font-size:14px}}
+@media(max-height:420px){#home .sub{display:none}}
+/* Korean (?hl=ko): the web fonts have no Hangul, so Hangul falls back to a heavy local system face. */
+@font-face{font-family:"KoDisplay";src:local("AppleSDGothicNeo-Heavy"),local("Apple SD Gothic Neo Heavy"),local("AppleSDGothicNeo-ExtraBold"),local("AppleSDGothicNeo-Bold"),local("Malgun Gothic Bold"),local("MalgunGothicBold"),local("NotoSansKR-Black"),local("Noto Sans KR Black"),local("NotoSansCJKkr-Black"),local("Noto Sans CJK KR Black"),local("NotoSansKR-Bold"),local("NotoSansCJKkr-Bold");unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7FF}
+html:lang(ko) body,html:lang(ko) #title .eyebrow{font-family:"M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;word-break:keep-all}
+html:lang(ko) .t{font-family:"Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;word-spacing:.18em}
+html:lang(ko) #home .sub{text-wrap:balance}
+/* English (?hl=en): Dela Gothic One's space is very narrow, and the outline closes it up. */
+html:lang(en) .t{word-spacing:.18em}
+html:lang(en) #home .sub{text-wrap:balance}
+@media(max-width:380px){html:lang(en) .actions .btn,html:lang(en) .actions button{font-size:14px}}
+html:lang(en) #title .eyebrow{font-size:min(14px,3.7vw);white-space:nowrap;padding:1px 11px}
+html:lang(en) #title h1 span{font-size:min(1.32em,9.6vw);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="座布団にすわった真顔のカピバラ。指で小さくこするとくすぐれる。"></canvas>
+<div id="ui" class="ui-box">
+  <header id="title" class="t"><span class="eyebrow">にらめっこ 1000勝0敗</span><h1>こしょこしょ、<span>あっぷっぷ！</span></h1></header>
+  <section id="home"><div id="home-instructions"><p class="lead">真顔のカピバラを、7秒くすぐれ！</p><p class="sub">弱いところを、指で小さくこしょこしょ<br>弱いところは、すぐ変わる</p></div><button id="go">勝負する！</button><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a> · <a class="steam" href="https://store.steampowered.com/app/5659460/?utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=koshokosho&amp;utm_content=start" target="_blank" rel="noopener">『Ink &amp; Sleeves』Steamウィッシュリスト登録受付中</a></div><div class="voice-credit">音声 VOICEVOX:ちび式じい　VOICEVOX:ナースロボ＿タイプＴ</div></section>
+  <section id="result" aria-label="結果" hidden><div class="actions"><button id="again">もう一回</button><a id="share" class="btn alt" target="_blank" rel="noopener">Xでポスト</a><button id="save" class="alt">画像を保存</button></div><p id="tip" role="status"></p><div class="credit">制作 <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a></div><div class="voice-credit">音声 VOICEVOX:ちび式じい　VOICEVOX:ナースロボ＿タイプＴ</div><div id="steam"></div></section>
+</div>
+<script src="steam-card.js?v=1"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), cv=$('cv'), ctx=cv.getContext('2d');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rand=(a,b)=>a+Math.random()*(b-a), lerp=(a,b,k)=>a+(b-a)*k;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const show=(id,on)=>{$(id).hidden=!on;};
+const query=new URLSearchParams(location.search), CARD_MODE=query.has('card');
+const TOUCH=matchMedia('(pointer: coarse)').matches;
+// Every string of the page, by language ('ja' also has the HTML and SAY). '|' is a line break in a bubble. The other
+// languages play the same game over the same Japanese voices.
+const TEXTS={
+  ja:{
+    title:['こしょこしょ、','あっぷっぷ！'], hashtag:'#こしょこしょあっぷっぷ', ask:'あなたは何デシベル？',
+    ends:{miteru:'見てただけ',magao:'真顔防衛',pu:'ふきだし',gaha:'大笑い',dai:'大爆笑',jet:'ほっぺジェット',tsuki:'月まで爆笑',momi:'ただのマッサージ',air:'エアこしょこしょ',oto:'ちがう音'},
+    hints:{miteru:'指でこしょこしょすると、よろこぶ',piku:'体がピクッとしたところが、弱いところ',eyes:'弱いところは、目でわかる',jet:'もっと笑わせると、どこまで飛ぶ？',tsuki:'宇宙一のこしょこしょ',momi:'もっと小さく、こしょこしょ',air:'触らずに笑わせた！',oto:'力が入りすぎたらしい'},
+    // What is that loud, from 140 decibels down to 40, then 0.
+    loud:['ロケットなみ','落雷なみ','ジェット機なみ','クラクションなみ','ガード下なみ','カラオケ店なみ','地下鉄の車内なみ','掃除機なみ','ふつうの会話なみ','静かな事務所なみ','図書館なみ','ささやき声なみ'],
+    sounds:{momi:'寝息',oto:'ちがう音',magao:'鼻息',laugh:'笑い声',none:'無音'}, unit:'デシベル',
+    tickles:['こしょこしょ','こちょこちょ'], quick:'はやい！', puff:'ぷくっ', twitch:'ピクッ', other:'ぷぅ〜〜', ha:['ハ','ヒ'],
+    banner:['にらめっこ','勝','敗'], belt:['真顔'], count:['あっ','ぷっ','ぷ！'], hintTop:'弱いところを', hintTickle:'こしょこしょ！',
+    newBest:'自己ベスト！', best:n=>`自己ベスト ${n}デシベル`, box:'真顔のカピバラを7秒くすぐれ',
+    shares:{
+      miteru:()=>'カピバラとのにらめっこで、7秒間なにもしなかった。「…こしょこしょ、待っとったのに」',
+      magao:()=>'真顔のカピバラを7秒くすぐったのに、笑わなかった。「これで、1001勝じゃ」',
+      momi:()=>'カピバラをくすぐったつもりが、ただ気持ちよくさせてしまった。「つぎは、肩も頼む…」',
+      air:n=>`カピバラが、触る前から${n}デシベルで笑いだした。「まだ、触っとらんのに！」`,
+      oto:n=>`カピバラを笑わせたら、${n}デシベルのちがう音がした。「…座布団が、鳴いたんじゃ」`,
+      laugh:n=>`真顔のカピバラを7秒くすぐったら、${n}デシベルで笑った。`,
+    },
+    named:t=>`【${t}】`,
+    shareSheet:'画像でシェア', save:'画像を保存', post:'Xでポスト<small>画像もコピー</small>',
+    pasteNote:k=>`リンクにカードが付きます。自分の結果の画像も付けるなら ${k}`, savedNote:'画像を保存しました。投稿に添付してください',
+  },
+};
+/* ---------- Korean ---------- */
+TEXTS.ko={
+  title:['간질간질,','웃참 대결!'], hashtag:'#간질간질웃참대결', ask:'너라면 몇 데시벨?',
+  ends:{miteru:'구경꾼',magao:'정색 방어',pu:'피식',gaha:'박장대소',dai:'빵 터짐',jet:'볼따구 제트',tsuki:'달까지 폭소',momi:'그냥 마사지',air:'에어 간지럼',oto:'수상한 소리'},
+  hints:{miteru:'손가락으로 간질간질하면 좋아한다',piku:'움찔한 곳이 약점',eyes:'약점은 눈을 보면 안다',jet:'더 웃기면 어디까지 날아갈까?',tsuki:'우주 최강 간지럼',momi:'더 작게, 간질간질',air:'건드리지도 않고 웃겼다!',oto:'힘이 너무 들어간 듯'},
+  loud:['로켓급','천둥급','제트기급','자동차 경적급','열차 소음급','노래방급','지하철급','청소기급','일상 대화급','조용한 사무실급','도서관급','속삭임급'],
+  sounds:{momi:'자는 소리',oto:'수상한 소리',magao:'콧김',laugh:'웃음소리',none:'무음'}, unit:'데시벨',
+  tickles:['간질간질','간질간질'], quick:'빠르다!', puff:'볼록', twitch:'움찔', other:'뿌웅~', ha:['하','히'],
+  banner:['웃음참기','승','패'], belt:['정색'], count:['준비','시~','작!'], hintTop:'약점을', hintTickle:'간질간질!',
+  newBest:'최고 기록 경신!', best:n=>`최고 기록 ${n}데시벨`, box:'정색한 카피바라를 7초 간지럽혀라',
+  shares:{
+    miteru:()=>'카피바라와의 웃참 대결에서 7초 동안 아무것도 안 했다. “…간질간질, 기다렸건만”',
+    magao:()=>'정색한 카피바라를 7초 동안 간지럽혔는데 안 웃었다. “이걸로 1001승일세”',
+    momi:()=>'카피바라를 간지럽힌다는 게 그냥 시원하게 해 주고 말았다. “다음엔 어깨도 부탁하네…”',
+    air:n=>`카피바라가 건드리기도 전에 ${n}데시벨로 웃기 시작했다. “아직 안 건드렸잖나!”`,
+    oto:n=>`카피바라를 웃겼더니 ${n}데시벨짜리 수상한 소리가 났다. “…방석에서 난 소릴세”`,
+    laugh:n=>`정색한 카피바라를 7초 동안 간지럽혔더니 ${n}데시벨로 웃었다.`,
+  },
+  named:t=>` [${t}]`,
+  shareSheet:'이미지로 공유', save:'이미지 저장', post:'X에 올리기<small>이미지도 복사</small>',
+  pasteNote:k=>`링크에 카드가 표시돼요. 내 결과 이미지도 넣으려면 ${k}로 붙여 넣으세요`, savedNote:'이미지를 저장했어요. 게시물에 첨부해 주세요',
+  page:{
+    desc:'웃음 참기 1000승 0패, 정색한 카피바라를 7초 동안 간지럽히는 게임. 약점을 찾을수록 웃음소리가 커진다. 너라면 몇 데시벨? 무료 미니게임.',
+    aria:'방석에 앉은 정색한 카피바라. 손가락으로 작게 문지르면 간지럽힐 수 있다.',
+    eyebrow:'웃음 참기 1000승 0패', lead:'정색한 카피바라를 7초 간지럽혀라!', sub:'약점을 손가락으로 작게 간질간질<br>약점은 금방 바뀐다', go:'한판 붙자!',
+    result:'결과', again:'한 번 더', share:'X에 올리기', made:'제작', voices:'음성', steam:'『Ink &amp; Sleeves』 Steam에서 찜하기', steamLang:'koreana',
+  },
+  say:{
+    k_intro:'어디 한번|웃겨 보게', t_rule:'웃으면 지는 거야', t_a:'준비', t_pu:'시~', t_pu2:'작!', t_stop:'그만!',
+    b_hit0:'히익!', b_hit1:'으읍!', b_hit2:'우힛!', b_hit3:'거, 거긴!', b_cold0:'거긴|끄떡없네', b_cold1:'안 통하는구먼', b_mid0:'아, 안 웃었네', b_mid1:'아, 아직 멀었네…',
+    b_high0:'볼이,|볼이 터지겠네…!', b_high1:'천 승의|자존심이…!', b_wait0:'…왜 그러나?', b_wait1:'…언제 하려나', b_air0:'소, 손가락이|움직이는구먼…!', b_air1:'오,|오는 건가…?', b_big0:'뭉친 데가|풀리는구먼…', b_big1:'오호,|솜씨가 좋구먼',
+    l_pu:'푸훗!', l_gaha:'으하하하하!', l_dai:'푸하하하하하하하!', l_hii:'히이익히히히히히히!',
+    miteru:'…간질간질,|기다렸건만', magao:'이걸로|1001승일세', pu:'…방금 건|기침일세', gaha:'졌네, 졌어.|내가 졌네!', dai:'아이고,|배꼽 빠지겠네!', jet:'바람이|다 빠졌구먼…', tsuki:'너무 웃어서|달까지 왔구먼', momi:'다음엔|어깨도 부탁하네…', air:'아직|안 건드렸잖나!', oto:'…방석에서|난 소릴세',
+  },
+};
+/* ---------- English ---------- */
+TEXTS.en={
+  title:['Tickle','the Capybara!'], hashtag:'#TickleTheCapybara', ask:'How loud can you get him?',
+  ends:{miteru:'Just Watching',magao:'Still Undefeated',pu:'Snicker',gaha:'Big Laugh',dai:'Cracked Up',jet:'Cheek Jet',tsuki:'Over the Moon',momi:'Just a Massage',air:'Air Tickle',oto:'Wrong Sound'},
+  hints:{miteru:'Tickle him. He likes it.',piku:'His weak spot is where he twitches',eyes:'His eyes give his weak spot away',jet:'Make him laugh harder. How far will he fly?',tsuki:'Best tickles in the universe',momi:'Smaller strokes!',air:'You never even touched him!',oto:'Maybe a bit too much pressure'},
+  loud:['like a rocket','like thunder','like a jet plane','like a car horn','like a train overhead','like a karaoke bar','like a subway car','like a vacuum','like normal talk','like a quiet office','like a library','like a whisper'],
+  sounds:{momi:'Snoozing',oto:'Wrong sound',magao:'Snort',laugh:'Laugh',none:'silence'}, unit:'decibels',
+  tickles:['tickle tickle','tickle'], quick:'Quick!', puff:'Puff', twitch:'twitch', other:'Pfffft~', ha:['HA','HEE'],
+  banner:['STARE','won','lost'], belt:['POKER','FACE'], count:['Ready','Set','Go!'], hintTop:'Find his weak spot', hintTickle:'and tickle!',
+  newBest:'New best!', best:n=>`Best: ${n} decibels`, box:'Make him laugh in 7 seconds!',
+  shares:{
+    miteru:()=>'I had a staring contest with a capybara and did nothing for 7 seconds. "...And I waited for my tickles"',
+    magao:()=>'I tickled a capybara for 7 seconds and he didn\'t laugh. "That makes 1001 wins."',
+    momi:()=>'I tried to tickle a capybara and ended up giving him a massage. "Shoulders next, please..."',
+    air:n=>`A capybara started laughing at ${n} decibels before I got to him. "You haven't even touched me!"`,
+    oto:n=>`I made a capybara laugh and the wrong sound came out, at ${n} decibels. "...That was the cushion."`,
+    laugh:n=>`I tickled a stone-faced capybara for 7 seconds and he laughed at ${n} decibels.`,
+  },
+  named:t=>` [${t}]`,
+  shareSheet:'Share picture', save:'Save picture', post:'Post on X<small>also copies the picture</small>',
+  pasteNote:k=>`The link adds a preview card. Want your result picture in the post too? Paste it with ${k}`, savedNote:'Picture saved. Add it to your post.',
+  page:{
+    desc:'This stone-faced capybara has won 1000 staring contests and never lost. Tickle him for 7 seconds: find his weak spots and the laugh gets louder. How many decibels can you get? A free mini game.',
+    aria:'A stone-faced capybara sitting on a cushion. Rub him with small finger strokes to tickle him.',
+    eyebrow:'Staring contests: 1000 wins, 0 losses', lead:'Make him laugh in 7 seconds!', sub:'Tickle his weak spot with small strokes.<br>It keeps moving.', go:'Challenge him!',
+    result:'Result', again:'Play again', share:'Post on X', made:'Made by', voices:'Voice', steam:'Wishlist Ink &amp; Sleeves on Steam', steamLang:'english',
+  },
+  say:{
+    k_intro:'Go on,|make me laugh.', t_rule:'You laugh, you lose!', t_a:'Ready', t_pu:'Set', t_pu2:'Go!', t_stop:"Time's up!",
+    b_hit0:'Hyup!', b_hit1:'Mmph!', b_hit2:'Eehee!', b_hit3:'Not there!', b_cold0:"Can't feel|a thing.", b_cold1:'No good.', b_mid0:"I-I'm not laughing", b_mid1:'N-not even close...',
+    b_high0:"My cheeks|won't hold...!", b_high1:'My thousand|wins...!', b_wait0:'...What is it?', b_wait1:'...Not yet?', b_air0:'Th-that finger|is moving...!', b_air1:'I-is it|coming...?', b_big0:'Ooh, right|on the knot...', b_big1:"My, you're|good at this.",
+    l_pu:'Pfft!', l_gaha:'Gahahaha!', l_dai:'Bwahahahahaha!', l_hii:'Heeheeheeheehee!',
+    miteru:'...And I waited|for my tickles', magao:'That makes|1001 wins.', pu:'...That was|a cough.', gaha:'I lost.|You got me!', dai:'My sides|are splitting!', jet:"I'm all|out of air...", tsuki:'I laughed my way|to the moon.', momi:'Shoulders next,|please...', air:"You haven't even|touched me!", oto:'...That was|the cushion.',
+  },
+};
+/* ---------- the language: ?hl=<code>, or the browser's ---------- */
+const HL=((L)=>{const q=query.get('hl');if(L.includes(q))return q;for(const n of [...(navigator.languages||[]),navigator.language||'']){const p=String(n).toLowerCase().split(/[-_]/)[0];if(L.includes(p))return p;}return 'ja';})(Object.keys(TEXTS));
+const TX=TEXTS[HL], FOREIGN=HL!=='ja';
+// The card for our PC game under the result (utm_content=card; the start screen's line has utm_content=start).
+window.SteamCard?.({into:$('steam'),game:'koshokosho',lang:HL});
+const URL_PUBLIC='https://lys-games.github.io/mini-games/koshokosho/', URL_CARD=URL_PUBLIC+'card/'+(FOREIGN?HL+'/':'');
+const HASHTAG=TX.hashtag, T_ASK=TX.ask;
+const DISPLAY=FOREIGN?'X "Dela Gothic One",KoDisplay,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'X "Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+const ROUND=FOREIGN?'800 X "M PLUS Rounded 1c","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif':'800 X "M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",system-ui,sans-serif';
+// Dela Gothic One's space is very narrow: the other languages use a wider one with it.
+const SP=str=>FOREIGN?String(str).replace(/ /g,'\u2002'):str;
+if(FOREIGN) {
+  const p=TX.page;
+  document.documentElement.lang=HL;document.title=TX.title.join(' ');
+  document.querySelector('meta[name=description]').content=p.desc;cv.setAttribute('aria-label',p.aria);
+  $('title').querySelector('.eyebrow').textContent=p.eyebrow;$('title').querySelector('h1').innerHTML=`${TX.title[0]}<span>${TX.title[1]}</span>`;
+  $('home').querySelector('.lead').innerHTML=p.lead;$('home').querySelector('.sub').innerHTML=p.sub;$('go').textContent=p.go;
+  $('result').setAttribute('aria-label',p.result);$('again').textContent=p.again;$('share').textContent=p.share;$('save').textContent=TX.save;
+  for(const el of document.querySelectorAll('.credit'))el.innerHTML=`${p.made} <a href="https://lys-games.github.io/" target="_blank" rel="noopener">Lys Games</a>${el.closest('#home')?` · <a class="steam" href="https://store.steampowered.com/app/5659460/?l=${p.steamLang}&amp;utm_source=lysgames&amp;utm_medium=web&amp;utm_campaign=koshokosho_${HL}&amp;utm_content=start" target="_blank" rel="noopener">${p.steam}</a>`:''}`;
+  for(const el of document.querySelectorAll('.voice-credit'))el.innerHTML=el.innerHTML.replace('音声',p.voices);
+}
+const INK='#2b2030', RED='#e5432f', GOLD='#ffcb3d', CREAM='#fffdf6', GREY='#7b7390', GREEN='#1f8f56', FUR='#bd8650', FURHOT='#ea7f5c', MUZ='#96653c', BELLY='#d6a673';
+
+/* ---------- tuning ---------- */
+const PLAY_S=7;              // the round, in seconds
+const SPOT_S=.72;            // seconds of good tickling that use up a weak spot
+const QUICK_S=.95;           // a weak spot reached this fast after it appears gives QUICK_BONUS
+const QUICK_BONUS=.3;
+const SPOT_R=[46,74];        // stage units from the weak spot: full effect inside the first, none outside the second
+const COLD=.06;              // what tickling anywhere else on him gives, next to a weak spot's 1
+const BIG=125;               // strokes longer than this are a massage, not a tickle
+const JACKPOT=1/12;          // a round with a real laugh ends on another sound
+// units: weak spots used up (with their bonuses). The laugh in decibels:
+const dbOf=u=>u<=0?0:30+118*(u/8.2)**.62;
+// The weak spots: where he feels it, where his eyes go when it is there.
+const SPOTS=[
+  {id:'wakiL',x:97,y:378,eye:[-1,.2]},
+  {id:'wakiR',x:283,y:378,eye:[1,.2]},
+  {id:'hara',x:190,y:402,eye:[0,1]},
+  {id:'ashiL',x:112,y:572,eye:[-.8,1]},
+  {id:'ashiR',x:268,y:572,eye:[.8,1]},
+];
+const COMPARE=[140,130,120,110,100,90,80,70,60,50,40,0].map((db,i)=>[db,TX.loud[i]]);
+
+// Every spoken line. t_*: the host (VOICEVOX:ナースロボ＿タイプＴ), no bubble. The rest: カピ蔵 (VOICEVOX:ちび式じい), in his
+// bubble, except the laughs l_*. '|' is a line break. Kept as JSON so tools/voices.py reads it.
+const SAY = [
+  {"id":"k_intro","text":"わしを|笑わせてみい","m":"calm"},
+  {"id":"t_rule","text":"笑うと負けよ","m":"t"},
+  {"id":"t_a","text":"あっ","m":"beat"},
+  {"id":"t_pu","text":"ぷっ","m":"beat"},
+  {"id":"t_pu2","text":"ぷ！","m":"beat"},
+  {"id":"t_stop","text":"そこまで！","m":"t"},
+  {"id":"b_hit0","text":"ひょっ！","m":"hit"},
+  {"id":"b_hit1","text":"んぐっ！","m":"hit"},
+  {"id":"b_hit2","text":"うひっ！","m":"hit"},
+  {"id":"b_hit3","text":"そこはっ！","m":"hit"},
+  {"id":"b_cold0","text":"そこは|平気じゃ","m":"calm"},
+  {"id":"b_cold1","text":"きかんのう","m":"calm"},
+  {"id":"b_mid0","text":"わ、笑っとらん","m":"hold"},
+  {"id":"b_mid1","text":"ま、まだまだ…","m":"hold"},
+  {"id":"b_high0","text":"ほっぺが、|もたん…！","m":"hold"},
+  {"id":"b_high1","text":"千勝の、|意地じゃ…！","m":"hold"},
+  {"id":"b_wait0","text":"…どうした？","m":"calm"},
+  {"id":"b_wait1","text":"…まだかのう","m":"low"},
+  {"id":"b_air0","text":"ゆ、指が|動いとる…！","m":"hold"},
+  {"id":"b_air1","text":"く、|来るのか…？","m":"hold"},
+  {"id":"b_big0","text":"こりに|効くのう…","m":"bliss"},
+  {"id":"b_big1","text":"ほう、|うまいもんじゃ","m":"bliss"},
+  {"id":"l_pu","text":"ぷふっ！","m":"laugh"},
+  {"id":"l_gaha","text":"がっはっはっは！","m":"laugh"},
+  {"id":"l_dai","text":"ぶわっはっはっはっはっは！","m":"laugh"},
+  {"id":"l_hii","text":"ひぃーっひっひっひっひっひ！","m":"laugh"},
+  {"id":"miteru","text":"…こしょこしょ、|待っとったのに","m":"low"},
+  {"id":"magao","text":"これで、|1001勝じゃ","m":"calm"},
+  {"id":"pu","text":"…いまのは、|せきじゃ","m":"calm"},
+  {"id":"gaha","text":"負けじゃ、|わしの負け！","m":"glad"},
+  {"id":"dai","text":"腹が、|よじれるわい！","m":"glad"},
+  {"id":"jet","text":"空気が、|ぬけたわい…","m":"glad"},
+  {"id":"tsuki","text":"笑いすぎて、|月まで来たわ","m":"glad"},
+  {"id":"momi","text":"つぎは、|肩も頼む…","m":"bliss"},
+  {"id":"air","text":"まだ、|触っとらんのに！","m":"glad"},
+  {"id":"oto","text":"…座布団が、|鳴いたんじゃ","m":"low"}
+];
+if(FOREIGN)for(const l of SAY)l.text=TX.say[l.id];
+const LINE=Object.fromEntries(SAY.map(l=>[l.id,l]));
+// The endings, in card order (card/e<k>.html). laugh: which laugh he bursts into. hint: under the score.
+const ENDINGS={
+  miteru:{title:TX.ends.miteru,mood:'sad',hint:TX.hints.miteru},
+  magao:{title:TX.ends.magao,mood:'smug',hint:TX.hints.piku},
+  pu:{title:TX.ends.pu,mood:'smug',laugh:'l_pu',hint:TX.hints.piku},
+  gaha:{title:TX.ends.gaha,mood:'laugh',laugh:'l_gaha',good:true,hint:TX.hints.eyes},
+  dai:{title:TX.ends.dai,mood:'laugh',laugh:'l_dai',good:true,hint:TX.hints.eyes},
+  jet:{title:TX.ends.jet,mood:'laugh',laugh:'l_hii',good:true,hint:TX.hints.jet},
+  tsuki:{title:TX.ends.tsuki,mood:'laugh',laugh:'l_hii',good:true,hint:TX.hints.tsuki},
+  momi:{title:TX.ends.momi,mood:'bliss',hint:TX.hints.momi},
+  air:{title:TX.ends.air,mood:'laugh',laugh:'l_gaha',good:true,hint:TX.hints.air},
+  oto:{title:TX.ends.oto,mood:'shy',hint:TX.hints.oto},
+};
+const CARD_ID=id=>'e'+(Object.keys(ENDINGS).indexOf(id)+1);
+
+/* ---------- layout ---------- */
+// Stage units: 400 wide, 680 tall. Each screen fits a band of the stage between the UI blocks.
+const PLATE=[548,680];   // the score plate alone, for a screen too short for the whole result (a small phone on its side)
+const VIEW={home:[122,626],play:[0,680],result:[30,680]};
+let scale=1, ox=0, oy=0, dpr=1;
+let state='home';
+const layoutGroup=()=>state==='home'?'home':state==='done'?'result':'play';
+function resize() {
+  const box=$('ui').getBoundingClientRect(), g=layoutGroup();
+  let top=box.top+4, bottom=box.bottom;
+  if(g==='home'){top=$('title').getBoundingClientRect().bottom+4;bottom=$('home').getBoundingClientRect().top-6;}
+  if(g==='result')bottom=$('result').getBoundingClientRect().top-8;
+  let [y0,y1]=VIEW[g];
+  if(g==='result'&&(bottom-top)/(y1-y0)<.2)[y0,y1]=PLATE;
+  scale=Math.max(.2,Math.min((Math.min(innerWidth,520)-8)/400,(bottom-top)/(y1-y0)));
+  const extra=Math.max(0,(bottom-top)-(y1-y0)*scale);
+  ox=(innerWidth-400*scale)/2;oy=top-y0*scale+(g==='result'?extra:extra/2);
+  if(g==='home')ox+=10*scale;   // he sits left of the middle to leave the banner its place
+  dpr=Math.min(devicePixelRatio||1,3);
+  const w=Math.round(innerWidth*dpr), h=Math.round(innerHeight*dpr);
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
+}
+addEventListener('resize',resize);
+if(window.ResizeObserver)new ResizeObserver(resize).observe($('ui'));
+document.fonts?.ready.then(resize);
+// The web fonts come in pieces: ask for every character the canvas draws, or a rare one shows in another font first.
+const loadFonts=()=>{
+  const all=(FOREIGN?JSON.stringify(TX):'')+'こしょこしょ、あっぷっぷ！こちょにらめっこ1000勝0敗真顔7秒くすぐれ0123456789.ハヒZぷぅ〜はやい弱いところを自己ベストデシベル笑い声寝息鼻息無音ちがう音'+T_ASK+Object.values(ENDINGS).map(e=>e.title+e.hint).join('')+SAY.map(l=>l.text).join('')+COMPARE.map(c=>c[1]).join('');
+  return Promise.all(['60px "Dela Gothic One"','800 30px "M PLUS Rounded 1c"',...(HL==='ko'?['60px KoDisplay']:[])].map(f=>document.fonts?.load(f,all))).catch(()=>{});
+};
+loadFonts();
+function setState(s) { state=s;show('title',s==='home');show('home',s==='home');show('result',s==='done');resize(); }
+/* ---------- audio ---------- */
+// Optional files: a missing or undecodable recording is skipped silently, and its text still shows.
+const AUDIO_NAMES=['k_confirmation_001',...SAY.map(l=>'v_'+l.id)];
+const BUILD=1;
+const rawAudio={}, buffers={}, decoded={};
+for(const name of AUDIO_NAMES) rawAudio[name]=fetch('sfx/'+name+'.mp3?v='+BUILD).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+let ac=null, master=null, noise=null;
+function initAudio() {
+  try {
+    if(ac){ac.resume().catch(()=>{});return;}
+    const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+    ac=new Ctx();master=ac.createGain();master.gain.value=query.has('mute')?0:.8;master.connect(ac.destination);   // ?mute=1: silent, for tests and recordings
+    for(const name of AUDIO_NAMES) decoded[name]=rawAudio[name].then(async b=>{if(b)try{buffers[name]=await ac.decodeAudioData(b);}catch(_){}});
+    const len=ac.sampleRate, d=(noise=ac.createBuffer(1,len,ac.sampleRate)).getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+    ac.resume().catch(()=>{});
+  } catch(_) {}
+}
+function play(name,volume=1,rate=1,delay=0) {
+  if(!ac||!buffers[name])return null;
+  const source=ac.createBufferSource(), gain=ac.createGain();source.buffer=buffers[name];source.playbackRate.value=rate;gain.gain.value=volume;
+  source.connect(gain);gain.connect(master);source.start(ac.currentTime+delay);return source;
+}
+function tone(type,f0,f1,s,vol=.2,delay=0) {
+  if(!ac)return;
+  try {
+    const t=ac.currentTime+delay, o=ac.createOscillator(), g=ac.createGain();
+    o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+s);
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+s);
+    o.connect(g);g.connect(master);o.start(t);o.stop(t+s+.02);
+  } catch(_) {}
+}
+function burst(f,s,vol,delay=0) {
+  if(!ac||!noise)return;
+  try {
+    const t=ac.currentTime+delay, n=ac.createBufferSource(), fl=ac.createBiquadFilter(), g=ac.createGain();
+    n.buffer=noise;fl.type='lowpass';fl.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+s);
+    n.connect(fl);fl.connect(g);g.connect(master);n.start(t);n.stop(t+s+.02);
+  } catch(_) {}
+}
+const sBeep=(hi)=>tone('square',hi?1320:880,hi?1320:880,hi?.25:.1,.07);
+const sSad=()=>{tone('sawtooth',233,220,.22,.1);tone('sawtooth',175,150,.4,.1,.2);};
+const sTick=w=>{tone('triangle',lerp(520,1150,w)+rand(-60,60),lerp(620,1500,w),.05,.05+.07*w);};
+const sPiku=()=>tone('sine',1500,2200,.07,.07);
+const sPuff=k=>{tone('sine',240+220*k,420+420*k,.16,.16);burst(1800,.12,.1);};
+const sBoom=k=>{burst(500,.5+.5*k,.5+.3*k);tone('sine',120,34,.6,.5);};
+const sJet=()=>{tone('sawtooth',620,130,2.2,.12);tone('square',700,150,2.2,.05);burst(3000,2,.22);};
+// The other sound.
+function sOto() {
+  if(!ac)return;
+  try {
+    const t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain(), l=ac.createOscillator(), lg=ac.createGain(), f=ac.createBiquadFilter();
+    o.type='sawtooth';o.frequency.setValueAtTime(118,t);o.frequency.linearRampToValueAtTime(150,t+.35);o.frequency.exponentialRampToValueAtTime(72,t+1.05);
+    l.type='square';l.frequency.setValueAtTime(38,t);l.frequency.linearRampToValueAtTime(20,t+1.05);lg.gain.value=.22;l.connect(lg);lg.connect(g.gain);
+    f.type='lowpass';f.frequency.value=900;g.gain.setValueAtTime(.32,t);g.gain.setValueAtTime(.32,t+.8);g.gain.linearRampToValueAtTime(0,t+1.05);lg.gain.setValueAtTime(.22,t+.85);lg.gain.linearRampToValueAtTime(0,t+1.05);
+    o.connect(f);f.connect(g);g.connect(master);o.start(t);l.start(t);o.stop(t+1.1);l.stop(t+1.1);
+  } catch(_) {}
+}
+
+/* ---------- voice ---------- */
+// One voice at a time: a line never cuts another, and during play no line starts that would run past the end.
+let T=0, voiceUntil=0, speaker=null, bub=null, generation=0, pops=[];
+const lastSaid={};
+const estimate=text=>clamp(.35+.12*text.replace('|','').length,.5,3);
+const durOf=id=>buffers['v_'+id]?.duration??estimate(LINE[id].text);
+function speak(id,o={}) {
+  const l=LINE[id], s=durOf(id);
+  speaker=play('v_'+id,o.vol??1);
+  if(!/^[tl]_/.test(id))bub={text:l.text,until:o.hold?Infinity:T+Math.max(.9,s+.35),t0:T};
+  voiceUntil=T+s+.08;
+  window.__said?.(id,s);
+  return s;
+}
+function say(id) {
+  if(T<voiceUntil||(state==='play'&&playT+durOf(id)>PLAY_S))return false;
+  speak(id);return true;
+}
+function stopVoices() { try{speaker?.stop();}catch(_){} speaker=null;voiceUntil=0;bub=null; }
+// A random line of a family, never the one said last.
+function pickId(prefix) {
+  const ids=SAY.filter(l=>l.id.startsWith(prefix)&&/\d$/.test(l.id)).map(l=>l.id), options=ids.filter(id=>id!==lastSaid[prefix]);
+  return lastSaid[prefix]=pick(options);
+}
+
+/* ---------- round ---------- */
+let hasStarted=false, timers=[];
+let playT=0, countN=0, units=0, puff=0, spot=2, spotHp=1, spotAt=0, foundAt=-1, spotsDone=0;
+let touched=false, contactT=0, bigT=0, airPath=0, coldT=0, idleT=0, warmNow=0, hitAt=-9, hitSpot=-1, lean=[0,0], pikuAt=0, saidN={}, tickPath=0, popAt=0;
+let trail=[], hand=null;       // the finger, last .3 s: {t,x,y}; and where it is now
+let jackpot=false, auto=null;
+let res=null;                  // {end,db,burst,shown}
+let best=null, isBest=false, shareFile=null, shareText='', picture=null;
+try{const b=parseFloat(localStorage.getItem('koshokosho.best'));if(isFinite(b))best=b;}catch(_){}
+const later=(s,fn)=>{const g=generation;timers.push({at:T+s,fn:()=>{if(g===generation)fn();}});};
+function reset() {
+  playT=0;units=0;puff=0;spot=Math.floor(Math.random()*SPOTS.length);spotHp=1;spotAt=0;foundAt=-1;spotsDone=0;
+  touched=false;contactT=0;bigT=0;airPath=0;coldT=0;idleT=0;warmNow=0;hitAt=-9;hitSpot=-1;lean=[0,0];pikuAt=0;saidN={};pops=[];res=null;isBest=false;shareFile=null;
+}
+function start() {
+  initAudio();generation++;timers=[];stopVoices();reset();
+  jackpot=query.has('oto')?query.get('oto')!=='0':Math.random()<JACKPOT;
+  $('tip').style.display='none';$('save').style.display='none';
+  const first=!hasStarted;hasStarted=true;
+  setState('intro');
+  const g=generation;
+  const count=()=>{
+    setState('count');countN=3;sBeep();   // the third word is the start
+    later(.6,()=>{countN=2;speak('t_a');sBeep();});later(1.2,()=>{countN=1;speak('t_pu');sBeep();});
+    later(1.8,()=>{countN=0;speak('t_pu2');sBeep(true);setState('play');playT=0;trail=[];});   // a finger already down tickles from here
+  };
+  if(!first)return count();
+  // First tap of a visit: give the opening line a moment to decode, or it is silent. Then the talk, then the count.
+  Promise.race([decoded['v_k_intro']||Promise.resolve(),new Promise(r=>setTimeout(r,700))]).then(()=>{
+    if(g!==generation)return;
+    const a=speak('k_intro');
+    later(a+.2,()=>{const b=speak('t_rule');later(b+.15,count);});
+  });
+}
+// How the finger moves: its speed, the size of its strokes, and the middle of them. The last sixth of a second counts,
+// the oldest frame in it in part, so the speed is the same on a slow phone.
+let stepDt=1/60;
+function gesture() {
+  while(trail.length&&T-trail[0].t>.3)trail.shift();
+  if(!hand||trail.length<2)return {q:0,size:0,x:hand?.x??0,y:hand?.y??0};
+  let path=0,x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  trail.forEach((p,i)=>{if(i)path+=clamp((1/6-T+p.t)/stepDt+1,0,1)*Math.hypot(p.x-trail[i-1].x,p.y-trail[i-1].y);x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y);});
+  return {q:clamp((path/.18-60)/300,0,1),path,size:Math.hypot(x1-x0,y1-y0),x:(x0+x1)/2,y:(y0+y1)/2};
+}
+const inE=(x,y,cx,cy,rx,ry)=>Math.hypot((x-cx)/rx,(y-cy)/ry);
+// 1 or less: on him. A bit more: close to him.
+const bodyAt=(x,y)=>Math.min(inE(x,y,190,440,106,150),inE(x,y,190,238,88+44*puff,92),inE(x,y,112,572,48,54),inE(x,y,268,572,48,54),inE(x,y,190,400,152,60));
+const once=(key,prefix,n=1)=>{if((saidN[key]||0)>=n)return;if(say(pickId(prefix)))saidN[key]=(saidN[key]||0)+1;};
+function nextSpot() {
+  let n;do n=Math.floor(Math.random()*SPOTS.length);while(n===spot);
+  spot=n;spotHp=1;spotAt=playT;foundAt=-1;pikuAt=playT+.55;
+}
+function tickleStep(dt) {
+  const g=gesture(), s=SPOTS[spot], on=hand?bodyAt(g.x,g.y):9, big=g.size>BIG;
+  warmNow=0;
+  if(hand&&on<=1) {
+    touched=true;
+    const warm=clamp((SPOT_R[1]-Math.hypot(g.x-s.x,g.y-s.y))/(SPOT_R[1]-SPOT_R[0]),0,1), k=g.q*(big?.25:1);
+    contactT+=dt*(g.q>.1?1:0);if(big)bigT+=dt;
+    warmNow=warm*k;
+    if(warmNow>.3&&foundAt<0)foundAt=playT;
+    units+=dt*k*Math.max(warm,COLD)/SPOT_S;
+    spotHp-=dt*k*warm/SPOT_S;
+    coldT=warm<.2&&g.q>.3&&!big?coldT+dt:0;
+    tickPath+=g.q*dt;if(tickPath>.055){tickPath=0;sTick(warmNow);if(T>popAt){popAt=T+.42;pops.push({text:pick(TX.tickles),x:g.x+(pops.length%2?26:-26),y:g.y-54,t0:T,s:.5,col:warmNow>.3?RED:GREY,edge:'#fff',size:warmNow>.3?25:19});}}
+    if(spotHp<=0) {
+      const quick=foundAt>=0&&foundAt-spotAt<QUICK_S;spotsDone++;if(quick)units+=QUICK_BONUS;
+      hitAt=T;hitSpot=spot;popAt=T+.8;sPuff(clamp(units/8,0,1));
+      pops.push({text:quick?TX.quick:TX.puff,x:s.x,y:s.y-30,t0:T,s:.9,col:GOLD,size:32});
+      once('hit'+spotsDone,'b_hit');
+      nextSpot();
+    }
+  } else {
+    coldT=0;
+    if(hand&&on<1.75&&!touched){airPath+=(g.path||0)*dt/.18;if(airPath>250)once('air','b_air');}
+  }
+  idleT=hand&&g.q>.1?0:idleT+dt;
+  // The weak spot gives itself away.
+  if(warmNow<.2&&playT>=pikuAt){pikuAt=playT+1.05;sPiku();s.pk=T;}
+  const k=1-Math.exp(-dt*10), dx=hand?s.x-190:0;
+  const shy=hand&&!touched&&airPath>150;   // he shrinks from a finger that has not touched him yet
+  lean[0]+=((shy?(hand.x<190?9:-9):warmNow>.2?-Math.sign(dx||1)*9*warmNow:0)-lean[0])*k;lean[1]+=((warmNow>.2?-5:0)-lean[1])*k;
+  puff+=((touched?clamp(units/7.5,0,1.1):Math.min(.6,airPath/2600))-puff)*(1-Math.exp(-dt*7));
+  if(idleT>1)once('wait'+(playT>4?1:0),'b_wait');
+  else if(bigT>.8&&bigT>contactT*.5)once('big','b_big');
+  else if(coldT>.9)once('cold','b_cold',2);
+  else if(units>4.5)once('high','b_high');
+  else if(units>2)once('mid','b_mid');
+}
+function verdict() {
+  if(!touched&&airPath>500)return {end:'air',db:62+38*(1-Math.exp(-airPath/2600))};
+  const db=Math.round(dbOf(units)*10)/10;   // the number shown is the number judged
+  if(db<32||contactT<.12)return {end:'miteru',db:0};
+  if(contactT>1.5&&bigT>contactT*.5&&db<110)return {end:'momi',db:28+bigT*2.8};
+  if(db>=80&&jackpot)return {end:'oto',db};
+  return {end:db<60?'magao':db<80?'pu':db<100?'gaha':db<120?'dai':db<138?'jet':'tsuki',db};
+}
+const compare=db=>COMPARE.find(c=>db>=c[0])[1];
+const dbText=()=>res.db.toFixed(1);
+// What each ending does between the held breath and the verdict, in seconds after the burst.
+const FLY={jet:2.5,tsuki:1.5};
+function finish() {
+  hand=null;pid=null;warmNow=0;
+  const v=verdict(), e=ENDINGS[v.end];
+  res={end:v.end,db:Math.round(v.db*10)/10,t0:T,burst:0,shown:0,dur:0};
+  setState('reveal');
+  if(e.good&&(best===null||res.db>best)){best=res.db;isBest=true;try{localStorage.setItem('koshokosho.best',String(best));}catch(_){}}
+  shareText=(TX.shares[v.end]||TX.shares.laugh)(dbText())+`${TX.named(e.title)}\n${T_ASK} ${HASHTAG}`;
+  $('share').href='https://x.com/intent/post?text='+encodeURIComponent(shareText)+'&url='+encodeURIComponent(URL_CARD+CARD_ID(v.end)+'.html');
+  // The host stops the round once he has finished his line; then a held breath; then it all comes out.
+  later(Math.max(.05,voiceUntil-T),()=>{const d=speak('t_stop');later(d+.6,burstOut);});
+}
+function burstOut() {
+  const e=ENDINGS[res.end];res.burst=T;bub=null;
+  const k=clamp((res.db-55)/85,0,1);let d=.35;
+  if(e.laugh){sBoom(k);d=speak(e.laugh);}
+  else if(res.end==='oto'){sOto();d=1.2;}
+  if(res.end==='jet'||res.end==='tsuki'){sJet();d=Math.max(d,FLY[res.end]+.5);}
+  res.dur=d;
+  later(d+.2,()=>{
+    res.shown=T;
+    if(e.good)play('k_confirmation_001',.5);else if(res.end!=='momi')sSad();
+    speak(res.end,{hold:true});
+  });
+  later(d+1.9,()=>{setState('done');picture=prepareShare(generation);});
+}
+function update(dt) {
+  stepDt=dt||1/60;
+  if(bub&&T>=bub.until)bub=null;
+  for(let i=timers.length-1;i>=0;i--)if(T>=timers[i].at){const [t]=timers.splice(i,1);t.fn();}
+  pops=pops.filter(p=>T-p.t0<p.s);
+  if(state==='play') {
+    playT+=dt;
+    if(auto)auto(dt);
+    tickleStep(dt);
+    if(playT>=PLAY_S){playT=PLAY_S;finish();}
+  } else if(state==='reveal'||state==='done') { lean[0]*=.9;lean[1]*=.9; }
+}
+
+/* ---------- away.js: slow phones and leaving the page, the same in every game (source: away/ in the repo, pasted in) ---------- */
+// steps(now): the seconds since the last frame, in pieces of 1/20 s at most, so a slow phone plays the same round as a
+// fast one. A frame more than a quarter of a second late is a pause, not play.
+let frameLast=0;
+function steps(now) {
+  const dt=frameLast?Math.max(0,Math.min(.25,(now-frameLast)/1000)):0, n=Math.ceil(dt/.05-1e-6)||1;frameLast=now;
+  return Array(n).fill(dt/n);
+}
+// away(release): on leaving the page the finger lets go (release) and the sound stops; no frame runs, so the round
+// waits. On coming back both go on from there. A phone that refuses the sound then gets it at the next touch.
+function away(release) {
+  const wake=()=>{if(ac&&!document.hidden)ac.resume().catch(()=>{});};
+  document.addEventListener('visibilitychange',()=>{
+    frameLast=0;
+    if(document.hidden){release();ac?.suspend().catch(()=>{});}else wake();
+  });
+  for(const type of ['pointerdown','touchend','keydown'])addEventListener(type,()=>{if(ac&&ac.state!=='running')wake();},true);
+}
+/* ---------- end of away.js ---------- */
+
+/* ---------- input ---------- */
+let pid=null;
+const toStage=e=>({x:(e.clientX-ox)/scale,y:(e.clientY-oy)/scale});
+const track=e=>{const c=e.getCoalescedEvents?.();for(const q of c?.length?c:[e]){hand=toStage(q);trail.push({t:T,...hand});}};
+cv.addEventListener('pointerdown',e=>{
+  if(pid!==null||state==='reveal'||state==='done')return;
+  pid=e.pointerId;try{cv.setPointerCapture(e.pointerId);}catch(_){}
+  trail=[];track(e);
+});
+cv.addEventListener('pointermove',e=>{if(e.pointerId===pid)track(e);});
+function up(e) { if(e.pointerId===pid){pid=null;hand=null;trail=[];} }
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+away(()=>{pid=null;hand=null;trail=[];});
+$('go').addEventListener('click',start);
+$('again').addEventListener('click',start);
+
+/* ---------- art ---------- */
+function txt(c,str,x,y,size,fill,o={}) {
+  c.save();c.translate(x,y);if(o.rot)c.rotate(o.rot);
+  const font=o.font||DISPLAY;if(font===DISPLAY)str=SP(str);c.font=font.replace('X',size+'px');c.textAlign=o.align||'center';c.textBaseline='middle';c.lineJoin='round';
+  if(o.maxW){const w=c.measureText(str).width;if(w>o.maxW){size*=o.maxW/w;c.font=font.replace('X',size+'px');}}
+  if(o.stroke!==null){c.lineWidth=size*(o.sw??.2);c.strokeStyle=o.stroke||INK;c.strokeText(str,0,0);}
+  c.fillStyle=fill;c.fillText(str,0,0);c.restore();
+}
+const plain=(c,str,x,y,size,fill,o={})=>txt(c,str,x,y,size,fill,{font:ROUND,stroke:null,...o});
+function rr(c,x,y,w,h,r) { c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath(); }
+function ell(c,x,y,rx,ry,fill,lw=3.5,rot=0) { c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),rot,0,Math.PI*2);if(fill){c.fillStyle=fill;c.fill();}if(lw){c.lineWidth=lw;c.strokeStyle=INK;c.stroke();} }
+const easeOut=k=>1-(1-clamp(k,0,1))**3;
+const mix=(a,b,k)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), A=p(a), B=p(b);return `rgb(${A.map((v,i)=>Math.round(lerp(v,B[i],clamp(k,0,1)))).join()})`;};
+// A speech bubble above his head: the box and its tail are one closed path, filled and stroked once. The tail leaves
+// the bottom side around tx and points to (px,py).
+function bubblePath(c,x,y,w,h,r,tx,tw,px,py) {
+  c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.arcTo(x+w,y,x+w,y+r,r);c.lineTo(x+w,y+h-r);c.arcTo(x+w,y+h,x+w-r,y+h,r);
+  c.lineTo(tx+tw,y+h);c.lineTo(px,py);c.lineTo(tx-tw,y+h);
+  c.lineTo(x+r,y+h);c.arcTo(x,y+h,x,y+h-r,r);c.lineTo(x,y+r);c.arcTo(x,y,x+r,y,r);c.closePath();
+}
+const BUB={x1:392,y1:114,size:22,px:236,py:146};
+function drawBubble(c,text,k=1) {
+  const lines=text.split('|'), z=BUB.size;
+  c.font=ROUND.replace('X',z+'px');
+  const w=clamp(Math.max(...lines.map(l=>c.measureText(l).width))+32,110,240), h=lines.length*z*1.22+20, x=BUB.x1-w, y=BUB.y1-h, tx=clamp(BUB.px+24,x+26,BUB.x1-40);
+  BUB.tx=tx;
+  c.save();c.translate(BUB.px,BUB.py);c.scale(k,k);c.translate(-BUB.px,-BUB.py);
+  bubblePath(c,x,y,w,h,16,tx,10,BUB.px,BUB.py);
+  c.fillStyle='#fff';c.fill();c.lineJoin='round';c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
+  lines.forEach((l,i)=>plain(c,l,x+w/2,y+h/2+(i-(lines.length-1)/2)*(z*1.22)+1,z,INK,{maxW:w-20}));
+  c.restore();
+}
+// The stage: a sunburst, the curtain's edge, the boards. Wide fills, so it reaches the screen's sides at any scale.
+function drawPlace(c,t,spin) {
+  c.fillStyle='#8fd6cf';c.fillRect(-2000,-1500,4400,2100);
+  c.save();c.translate(190,300);c.rotate(spin);c.fillStyle='#a9e3da';
+  for(let i=0;i<12;i++){c.rotate(Math.PI/6);c.beginPath();c.moveTo(0,0);c.lineTo(6000,-784);c.lineTo(6000,784);c.closePath();c.fill();}
+  c.restore();
+  c.fillStyle='#d99a5b';c.fillRect(-2000,548,4400,6000);
+  c.fillStyle='#c78548';for(let y=580;y<2600;y+=34)c.fillRect(-2000,y,4400,3);
+  c.fillStyle=INK;c.fillRect(-2000,545,4400,4);
+}
+function drawBanner(c,t,win,lose,flap=1) {
+  const x=352, sw=Math.sin(t*2.2)*2*flap;
+  c.strokeStyle=INK;c.lineCap='round';c.lineWidth=9;c.beginPath();c.moveTo(x-16,552);c.lineTo(x-16,132);c.stroke();c.strokeStyle='#e9c98f';c.lineWidth=4;c.stroke();
+  c.beginPath();c.moveTo(x-15,142);c.lineTo(x+32,142);c.quadraticCurveTo(x+32+sw*3,300,x+32+sw,432);c.lineTo(x-15,432);c.closePath();c.fillStyle=RED;c.fill();c.lineJoin='round';c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
+  [...TX.banner[0]].forEach((ch,i)=>txt(c,ch,x+9+sw*i*.1,164+i*25,22,'#fff',{sw:.16}));
+  plain(c,String(win),x+8.5,306,18,GOLD,{maxW:37});plain(c,TX.banner[1],x+8,327,17,'#fff',{maxW:36});
+  plain(c,String(lose),x+8,368,26,GOLD);plain(c,TX.banner[2],x+8,394,17,'#fff',{maxW:36});
+}
+function drawZabuton(c) {
+  c.beginPath();c.moveTo(34,560);c.quadraticCurveTo(190,540,346,560);c.quadraticCurveTo(368,590,352,622);c.quadraticCurveTo(190,644,28,622);c.quadraticCurveTo(12,590,34,560);c.closePath();
+  c.fillStyle='#6a55b0';c.fill();c.lineWidth=3.5;c.lineJoin='round';c.strokeStyle=INK;c.stroke();
+  for(const s of [-1,1]){c.strokeStyle=GOLD;c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(190+s*160,618);c.lineTo(190+s*170,634);c.moveTo(190+s*154,622);c.lineTo(190+s*158,638);c.stroke();}
+}
+// カピ蔵. o: m the face (calm hold sad smug bliss laugh shy), puff 0..1.1 the breath he holds in his cheeks, eye [x,y] where
+// he looks, lean, spot/warm the place being tickled, piku 0..1 the weak spot twitching (at SPOTS[ps]), mikan the
+// mandarin's height above his head, helmet for the moon.
+function drawKapi(c,t,o) {
+  const {m='calm',puff:pf=0,eye=[0,0],lean:ln=[0,0],warm=0,spot:sp=-1,piku=0,ps=-1,mikan=0,helmet=false}=o;
+  const laugh=m==='laugh', hot=clamp((pf-.35)*1.1,0,.8), fur=mix(FUR,FURHOT,hot*.75), head=mix(FUR,FURHOT,hot);
+  const shake=m==='hold'?pf*2.6:0, jx=Math.sin(t*47)*shake, jy=Math.cos(t*53)*shake*.6;
+  const bounce=laugh?Math.abs(Math.sin(t*9)):0, at=i=>(sp===i?warm:0)+(ps===i?piku*.6:0);
+  c.lineJoin='round';c.lineCap='round';
+  const X=190+jx, wob=laugh?Math.sin(t*18)*2.5:Math.sin(t*2)*1;
+  // Body: a barrel. It leans away from the finger.
+  const bx=X+ln[0], w=106+wob+pf*5;
+  c.beginPath();c.moveTo(bx-62,300);c.bezierCurveTo(bx-w-4,340,bx-w-14,560,bx-70,586);c.lineTo(bx+70,586);c.bezierCurveTo(bx+w+14,560,bx+w+4,340,bx+62,300);c.closePath();
+  c.fillStyle=fur;c.fill();c.lineWidth=4;c.strokeStyle=INK;c.stroke();
+  c.save();c.clip();ell(c,bx,436,66+at(2)*5,96,mix(BELLY,'#f3b08f',hot*.7),0);
+  // Champion's belt.
+  c.beginPath();c.moveTo(bx-130,466);c.quadraticCurveTo(bx,498,bx+130,466);c.lineTo(bx+130,502);c.quadraticCurveTo(bx,536,bx-130,502);c.closePath();c.fillStyle='#d0372a';c.fill();c.lineWidth=3.5;c.stroke();c.restore();
+  const by=501+bounce*3;ell(c,bx,by,37,27,GOLD,3.5);ell(c,bx,by,29,20,'#ffe08a',2);TX.belt.forEach((l,i)=>txt(c,l,bx,by+1+(i-(TX.belt.length-1)/2)*13,TX.belt[1]?13:21,INK,{stroke:null,maxW:46}));
+  // Belly fur.
+  c.strokeStyle='rgba(43,32,48,.45)';c.lineWidth=3;for(const [dx,dy] of [[-26,-28],[24,-34],[-4,-6],[-34,14],[34,10]]){const a=at(2)*Math.sin(t*50+dx)*4;c.beginPath();c.moveTo(bx+dx,402+dy);c.lineTo(bx+dx+a,402+dy+9);c.stroke();}
+  // Arms: hands on his hips; a tickled armpit clamps shut; laughing, he holds his belly.
+  for(const s of [-1,1]) {
+    const a=at(s<0?0:1), sq=a*(.6+.4*Math.sin(t*38)), sx=bx+s*74, ex=laugh?bx+s*(120+bounce*8):bx+s*(140-34*sq), ey=laugh?412-bounce*10:402+8*sq, px=laugh?bx+s*36:bx+s*(100-4*sq), py=laugh?442-bounce*4:458;
+    const arm=new Path2D(`M${sx} 336Q${ex+s*8} ${ey-36} ${ex} ${ey}Q${ex-s*4} ${ey+34} ${px} ${py}`);
+    c.lineWidth=40;c.strokeStyle=INK;c.stroke(arm);c.lineWidth=32;c.strokeStyle=fur;c.stroke(arm);
+    ell(c,px,py,17,15,MUZ,3.5);c.lineWidth=2.5;for(const d of [-6,1,8]){c.beginPath();c.moveTo(px+d,py+3);c.lineTo(px+d,py+13);c.stroke();}
+    if(a>.05){c.lineWidth=3;c.strokeStyle=INK;for(let i=0;i<3;i++){const q=i*.5-.5;c.beginPath();c.moveTo(bx+s*(84+i*7),366+i*12);c.lineTo(bx+s*(92+i*7+a*5),360+i*12+q);c.stroke();}}
+  }
+  // Feet, soles to the front.
+  for(const s of [-1,1]) {
+    const a=at(s<0?3:4), k=laugh?Math.sin(t*16+s)*.16:Math.sin(t*36)*.13*a, fx=190+jx*.5+s*78, fy=572-(laugh?bounce*7:0)-a*4;
+    c.save();c.translate(fx,fy);c.rotate(s*.1+k);
+    for(let i=-1;i<=1;i++)ell(c,i*21,-36-(i===0?5:0)-a*5*Math.abs(Math.sin(t*30+i)),13,15,MUZ,3.5,i*.2);
+    ell(c,0,4,36,42,MUZ,4);ell(c,0,8,22,26,'#c98f74',0);for(let i=-1;i<=1;i++)ell(c,i*20,-22+Math.abs(i)*4,6.5,6,'#c98f74',0);
+    if(a>.3){c.lineWidth=3;c.strokeStyle=INK;for(const q of [-1,1]){c.beginPath();c.arc(0,0,52+q*0,q>0?-.4:Math.PI-.4,q>0?.4:Math.PI+.4);c.stroke();}}
+    c.restore();
+  }
+  // Head.
+  const hx=X+ln[0]*1.3, hy=232+jy+ln[1]-(laugh?bounce*9:0), tilt=laugh?Math.sin(t*4.5)*.07-0:ln[0]*.006+(m==='sad'?.07:0);
+  c.save();c.translate(hx,hy);c.rotate(tilt);
+  for(const s of [-1,1]){ell(c,s*52,-74,12,14,head,4,s*.35);ell(c,s*52,-73,5,7,MUZ,0,s*.35);}
+  c.beginPath();c.moveTo(-58,-70);c.quadraticCurveTo(0,-90,58,-70);c.bezierCurveTo(78,-46,84,20,74,64);c.quadraticCurveTo(50,96,0,96);c.quadraticCurveTo(-50,96,-74,64);c.bezierCurveTo(-84,20,-78,-46,-58,-70);c.closePath();
+  c.fillStyle=head;c.fill();c.lineWidth=4;c.strokeStyle=INK;c.stroke();
+  // The cheeks: the breath he holds.
+  const slack=o.slack||0;
+  if(pf>.04||slack)for(const s of [-1,1]) {
+    const q=Math.max(pf,slack), rx=22+q*46+Math.sin(t*20+s)*pf*1.6, ry=20+q*(slack?22:42), x=s*(54+q*30), y=36+(slack?18*slack:0);
+    ell(c,x,y,rx,ry,mix(head==='x'?FUR:'#c98d58','#ff6f52',slack?.15:clamp(q*1.05,0,1)),4);
+    c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=5;if(!slack&&q>.25){c.beginPath();c.arc(x,y,rx*.68,-1.25*Math.PI+(s>0?.35:0),-.95*Math.PI+(s>0?.35:0));c.stroke();}
+    c.strokeStyle=INK;
+  }
+  // Muzzle, nostrils.
+  c.strokeStyle='rgba(43,32,48,.5)';c.lineWidth=3;for(const [x,y,d] of [[-16,-66,3],[0,-70,0],[16,-66,-3],[-8,-50,1],[9,-50,-1],[-66,-8,4],[66,-8,-4],[-68,8,4],[68,8,-4]]){c.beginPath();c.moveTo(x,y);c.lineTo(x+d,y+10);c.stroke();}
+  c.strokeStyle=INK;c.beginPath();c.moveTo(-34,-18);c.quadraticCurveTo(0,-26,34,-18);c.bezierCurveTo(52,-12,60,30,58,62);c.bezierCurveTo(56,88,-56,88,-58,62);c.bezierCurveTo(-60,30,-52,-12,-34,-18);c.closePath();
+  c.fillStyle=mix(MUZ,'#c95f43',hot*.7);c.fill();c.lineWidth=3.5;c.stroke();
+  const nf=m==='hold'?1+pf*.5*Math.abs(Math.sin(t*12)):1;for(const s of [-1,1])ell(c,s*22,4,8*nf,5.5*nf,INK,0,s*.6);
+  // Mouth.
+  c.lineWidth=4;c.strokeStyle=INK;
+  if(!laugh){c.lineWidth=3;c.beginPath();c.moveTo(0,20);c.lineTo(0,38);c.stroke();c.lineWidth=4;}
+  if(laugh) {
+    const o2=16+14*bounce;c.beginPath();c.moveTo(-32,34);c.quadraticCurveTo(0,28,32,34);c.quadraticCurveTo(34,44+o2*1.6,0,46+o2*1.7);c.quadraticCurveTo(-34,44+o2*1.6,-32,34);c.closePath();c.fillStyle='#7a2430';c.fill();c.stroke();
+    c.save();c.clip();ell(c,0,56+o2*1.3,19,14,'#ff8f8f',0);c.fillStyle='#fff';c.fillRect(-11,28,22,15);c.lineWidth=2.5;c.strokeRect(-11,26,11,17);c.strokeRect(0,26,11,17);c.restore();
+  } else if(m==='hold'&&pf>.18) {   // lips pressed on a wave
+    const a=2+pf*4;c.beginPath();for(let i=0;i<=24;i++){const x=-22+i*44/24;c.lineTo(x,48+Math.sin(i*1.05+t*24)*a);}c.stroke();
+  } else if(m==='bliss'){c.beginPath();c.arc(0,38,12,.15*Math.PI,.85*Math.PI);c.stroke();}
+  else if(m==='sad'){c.beginPath();c.arc(0,60,12,1.15*Math.PI,1.85*Math.PI);c.stroke();}
+  else if(m==='smug'){c.beginPath();c.moveTo(-14,48);c.quadraticCurveTo(4,54,18,42);c.stroke();}
+  else if(m==='shy'){ell(c,0,50,6,7,'#7a2430',3.5);}
+  else {c.beginPath();c.moveTo(-16,48);c.lineTo(16,48);c.stroke();}
+  // Eyes: heavy lids, and pupils that give him away.
+  for(const s of [-1,1]) {
+    const x=s*45, y=-32;
+    c.strokeStyle=INK;c.lineWidth=4.5;
+    if(laugh){c.beginPath();c.moveTo(x-s*-13,y-9);c.lineTo(x-s*9,y+1);c.lineTo(x-s*-13,y+10);c.stroke();
+      const u=(t*1.7+(s>0?.5:0))%1;ell(c,x+s*(20+u*26),y+4+u*u*50-u*16,6,8,'#9fdcff',2.5,-s*.6);continue;}
+    if(m==='bliss'){c.beginPath();c.arc(x,y-6,12,.12*Math.PI,.88*Math.PI);c.stroke();continue;}
+    const wide=m==='hold'?clamp(warm+o.jolt||0,0,1):0, rx=17+wide*2, ry=15+wide*3;
+    c.save();c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.clip();
+    c.fillStyle='#fff';c.fillRect(x-24,y-24,48,48);
+    const gx=m==='shy'?1:eye[0], gy=m==='shy'?-.2:eye[1];
+    ell(c,x+gx*9,y+3+gy*6,7.5,7.5,INK,0);ell(c,x+gx*9-2.5,y+gy*6,2.4,2.4,'#fff',0);
+    const lid=m==='hold'?lerp(-6,-14,wide):m==='sad'?-3:-5;c.fillStyle=head;c.fillRect(x-24,y-26,48,26+lid);c.lineWidth=4;c.beginPath();c.moveTo(x-24,y+lid);c.lineTo(x+24,y+lid);c.stroke();
+    c.restore();c.lineWidth=3.5;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.stroke();
+    if(m==='hold'&&pf>.45||m==='sad'){c.lineWidth=5;c.beginPath();c.moveTo(x-s*13,y-27);c.lineTo(x+s*13,y-20-(m==='sad'?-3:0));c.stroke();}
+  }
+  if(m==='hold'&&pf>.4||m==='shy')for(const s of [-1,1]){const u=(t*.9+(s>0?.4:0))%1;ell(c,s*72,-62+u*34,5,8,'#9fdcff',2.5);}
+  if(m==='sad'){const u=(t*.7)%1;ell(c,-50,-8+u*30,5,7.5,'#9fdcff',2.5);}
+  // The mandarin.
+  c.save();c.translate(0,-96-mikan);c.rotate(mikan*.05);ell(c,0,0,21,17,'#ff9a2e',4);ell(c,-7,-6,5,3,'rgba(255,255,255,.7)',0,-.5);c.beginPath();c.moveTo(0,-15);c.quadraticCurveTo(10,-27,18,-20);c.quadraticCurveTo(12,-12,0,-15);c.closePath();c.fillStyle='#4aa84e';c.fill();c.lineWidth=3;c.stroke();c.restore();
+  if(helmet){c.fillStyle='rgba(210,240,255,.22)';c.beginPath();c.arc(0,-8,122,0,Math.PI*2);c.fill();c.lineWidth=5;c.strokeStyle='#fff';c.stroke();c.lineWidth=8;c.beginPath();c.arc(0,-8,104,-.95*Math.PI,-.72*Math.PI);c.stroke();}
+  c.restore();
+}
+// The tickling hand: a white glove just under the finger, its fingers going.
+function drawHand(c,x,y,t,busy) {
+  c.save();c.translate(x,y);c.rotate(-.38);c.lineCap='round';c.lineJoin='round';
+  const f=i=>{const w=busy?Math.sin(t*34+i*1.7):0;return [-24+i*16,8,-26+i*17+w*3,-14-(i===1||i===2?9:0)+w*7];};
+  for(const [lw,col] of [[21,INK],[14,'#fff']]){c.lineWidth=lw;c.strokeStyle=col;for(let i=0;i<4;i++){const [a,b,d,e]=f(i);c.beginPath();c.moveTo(a,b+22);c.lineTo(d,e);c.stroke();}
+    c.beginPath();c.moveTo(30,52);c.lineTo(50,30);c.stroke();}
+  rr(c,-34,16,70,50,20);c.fillStyle='#fff';c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke();
+  c.fillStyle='#fff';c.fillRect(-30,20,60,12);
+  c.lineWidth=3;for(const d of [-9,1,11]){c.beginPath();c.moveTo(d,40);c.lineTo(d,54);c.stroke();}
+  rr(c,-28,62,58,20,8);c.fillStyle=RED;c.fill();c.lineWidth=3.5;c.stroke();
+  c.restore();
+}
+function drawMoon(c,t) {
+  c.fillStyle='#171433';c.fillRect(-2000,-1500,4400,4000);
+  c.fillStyle='#fff';for(let i=0;i<70;i++){const x=(i*137.5)%900-250, y=(i*83.7)%640-120, r=1.2+(i%3)*.8*(1+.4*Math.sin(t*3+i));c.beginPath();c.arc(x,y,r,0,7);c.fill();}
+  ell(c,62,92,46,46,'#3f8fe0',4);c.save();c.beginPath();c.arc(62,92,44,0,7);c.clip();c.fillStyle='#63bf6a';for(const [x,y,a,b] of [[44,78,20,14],[84,104,18,20],[56,122,14,8]]){c.beginPath();c.ellipse(x,y,a,b,.4,0,7);c.fill();}c.restore();
+  ell(c,190,1130,900,600,'#e6dfb8',4);for(const [x,y,a] of [[30,628,24],[352,600,20],[330,660,30],[-60,700,40],[450,690,36]])ell(c,x,y,a,a*.35,'#cfc695',0);
+}
+// Where the breath has gone, u seconds after the burst: he zigzags off like a let-go balloon.
+function flight(end,u) {
+  if(end==='jet') {
+    if(u<2.1){const k=u/2.1;return {x:Math.sin(k*15)*130*Math.min(1,k*4),y:-40-k*230+Math.cos(k*19)*120*Math.min(1,k*4),r:Math.sin(k*13)*2.6,s:lerp(1,.42,Math.min(1,k*3)),fly:true};}
+    const k=clamp((u-2.1)/.4,0,1);return {x:0,y:lerp(-760,0,k*k),r:0,s:1,fly:k<1};
+  }
+  if(end==='tsuki'&&u<1.3){const k=u/1.3;return {x:Math.sin(k*20)*26*k,y:-900*k*k*k,r:Math.sin(k*16)*.35,s:1-.45*k,fly:true};}
+  return {x:0,y:0,r:0,s:1,fly:false};
+}
+function ha(c,t,k) {   // the laughter in the air
+  const n=3+Math.round(k*6);
+  for(let i=0;i<n;i++){const u=(t*.9+i/n)%1, a=-Math.PI*(.06+.88*((i*.618)%1)), d=128+u*170;c.globalAlpha=clamp((1-u)*2.4,0,1)*clamp(u*6,0,1);txt(c,TX.ha[i%3===1?1:0],190+Math.cos(a)*d,280+Math.sin(a)*d*1.05,22+22*k+u*16,i%2?GOLD:'#fff',{rot:Math.sin(i*5)*.4});}
+  c.globalAlpha=1;
+}
+function plate(c,k) {
+  const e=ENDINGS[res.end];
+  c.save();c.translate(190+10,614);c.scale(.7+.3*k,.7+.3*k);c.globalAlpha=k;
+  rr(c,-190,-60,380,122,16);c.fillStyle=CREAM;c.fill();c.lineWidth=4;c.strokeStyle=INK;c.stroke();
+  txt(c,e.title,0,-38,28,e.good?GREEN:RED,{stroke:null,maxW:350});
+  drawStats(c,0,2,1);
+  plain(c,isBest?TX.newBest:best!==null&&e.good?`${TX.best(best.toFixed(1))}　${e.hint}`:e.hint,0,41,15,isBest?RED:'#5d5570',{maxW:356});
+  c.restore();
+}
+// The round's number: what kind of sound, how loud, and what is that loud.
+const soundName=()=>({momi:TX.sounds.momi,oto:TX.sounds.oto,magao:TX.sounds.magao})[res.end]||TX.sounds.laugh;
+function drawStats(c,x,y,k,room=356*k) {
+  const wOf=(s,f,z)=>{c.font=f.replace('X',z+'px');return c.measureText(s).width;};
+  const a=soundName(), n=dbText(), b=TX.unit, cp=res.db>0?compare(res.db):TX.sounds.none, wa=wOf(a,ROUND,15*k), wn=wOf(n,DISPLAY,36*k), wb=wOf(b,ROUND,15*k), g=6*k;
+  const all=wa+wn+wb+2*g+10*k+wOf(cp,ROUND,14*k)+16*k;
+  if(all>room+.5)return drawStats(c,x,y,k*room/all*.99,room);   // a wide row shrinks to fit the plate
+  let q=x-all/2;
+  plain(c,a,q,y+4*k,15*k,INK,{align:'left'});q+=wa+g;txt(c,n,q,y,36*k,RED,{stroke:null,align:'left'});q+=wn+g;plain(c,b,q,y+4*k,15*k,INK,{align:'left'});q+=wb+10*k;
+  const w=wOf(cp,ROUND,14*k)+16*k;rr(c,q,y-10*k,w,26*k,13*k);c.fillStyle=GOLD;c.fill();c.lineWidth=2.5*k;c.strokeStyle=INK;c.stroke();plain(c,cp,q+w/2,y+4*k,14*k,INK);
+}
+// The title screen plays the gesture: the hand goes from weak spot to weak spot.
+function demo(t) {
+  const n=Math.floor(t/1.7), k=(t%1.7)/1.7, order=[2,1,3,0,4], a=SPOTS[order[n%5]], b=SPOTS[order[(n+4)%5]], q=easeOut(k/.22), on=k>.2?1:0;
+  return {x:lerp(b.x,a.x,q)+on*Math.sin(t*26)*9,y:lerp(b.y,a.y,q)+on*Math.cos(t*21)*5,spot:order[n%5],on,eye:a.eye,puff:.12+.5*easeOut((k-.3)/.6)*on};
+}
+function drawScene(c,t) {
+  const live=state==='play', u=res&&res.burst?T-res.burst:-1, burst=u>=0, e=res?ENDINGS[res.end]:null, k=res?clamp((res.db-55)/85,0,1):0;
+  const laughing=burst&&e.mood==='laugh', moon=burst&&res.end==='tsuki'&&u>1.3;
+  c.save();
+  if(state==='home'){c.beginPath();c.rect(-2000,-2000,4400,2000+640);}
+  if(laughing&&u<2.6){const q=(1-u/2.6)*(3+15*k);c.translate(Math.sin(t*71)*q,Math.cos(t*63)*q);}
+  if(moon)drawMoon(c,t);
+  else{drawPlace(c,t,laughing?t*.5:0);drawBanner(c,t,res&&burst&&res.end==='magao'?1001:1000,laughing||burst&&res.end==='pu'?1:0,laughing?4:1);drawZabuton(c);}
+  let o={m:'calm',eye:[0,0]}, tr={x:0,y:0,r:0,s:1};
+  if(state==='home'){const d=demo(t);o={m:'hold',puff:d.puff,eye:d.eye,spot:d.spot,warm:d.on,lean:[d.on?-Math.sign(SPOTS[d.spot].x-190.5)*6:0,0]};}
+  else if(live||state==='reveal'&&!burst) {
+    const s=SPOTS[spot], glance=live&&playT-spotAt>.18&&(playT-spotAt)%1.5<1.1, since=T-hitAt;
+    const jolt=clamp(1-since/.35,0,1), bored=live&&!touched&&playT>2.4&&airPath<100, mass=live&&bigT>.5&&bigT>contactT*.5;
+    o={m:mass?'bliss':bored?'sad':puff>.1||warmNow>.1||airPath>200?'hold':'calm',puff:live?puff+jolt*.1:puff*1.04,eye:glance?s.eye:airPath>100&&hand&&!touched?[Math.sign(hand.x-190),.6]:[0,0],spot:jolt>0?hitSpot:spot,warm:Math.max(warmNow,jolt),jolt,lean:[lean[0],lean[1]-jolt*8],piku:clamp(1-(T-(s.pk??-9))/.4,0,1),ps:live?spot:-1};
+    if(!live){o.eye=[0,0];o.spot=-1;o.warm=0;if(res.end==='momi')o.m='bliss';if(res.end==='miteru')o.m='sad';}
+  }
+  else if(burst) {
+    tr=flight(res.end,u);
+    const out=res.end==='jet'||res.end==='tsuki'?Math.max(0,puff*(1-u/1.3)):Math.max(0,puff*(1-u*5));
+    o={m:e.mood,puff:out,eye:e.mood==='smug'?[.3,0]:[0,0],lean:[0,0],mikan:laughing&&!moon?Math.max(0,1-((u-.45)/.45)**2)*(40+130*k):0,helmet:moon,slack:u>1.6&&(res.end==='jet')?.55:0};
+    if(moon)o.puff=0;
+    if(res.end==='pu'&&u<.5)o.m='shy';
+  }
+  c.save();
+  if(tr.fly){c.translate(190+tr.x,340+tr.y);c.rotate(tr.r);c.scale(tr.s,tr.s);c.translate(-190,-340);}
+  drawKapi(c,t,o);
+  c.restore();
+  if(tr.fly)for(let i=1;i<9;i++){const f=flight(res.end,u-i*.05);if(u-i*.05<0||!f.fly)break;c.globalAlpha=1-i/9;ell(c,190+f.x,340+f.y+70*f.s,8+i*4,8+i*4,'#fff',2.5);c.globalAlpha=1;}
+  // The twitch that shows the weak spot.
+  if(live){const s=SPOTS[spot], q=(T-(s.pk??-9))/.45;if(q>=0&&q<1&&playT-spotAt>.3){c.globalAlpha=1-q*q;for(const [lw,col] of [[9,INK],[5,GOLD]]){c.lineWidth=lw;c.strokeStyle=col;c.lineCap='round';for(let i=0;i<6;i++){const a=i*Math.PI/3+.5, r=32+q*14;c.beginPath();c.moveTo(s.x+Math.cos(a)*r,s.y+Math.sin(a)*r);c.lineTo(s.x+Math.cos(a)*(r+10),s.y+Math.sin(a)*(r+10));c.stroke();}}c.globalAlpha=1;txt(c,TX.twitch,s.x+(s.x<190?-44:s.x>190?44:0),s.y-44,20,'#fff',{sw:.28});}}
+  if(burst&&u<1.1&&laughing){c.lineWidth=12;for(let i=0;i<3;i++){const q=u*1.4-i*.16;if(q<0)continue;c.globalAlpha=clamp(1-q,0,1);c.strokeStyle=i%2?GOLD:'#fff';c.beginPath();c.arc(190,280,60+q*420,0,7);c.stroke();}c.globalAlpha=1;}
+  if(laughing&&!tr.fly)ha(c,t,k*(res.shown?.6:1));
+  if(burst&&res.end==='oto'&&u<1.3){for(let i=0;i<5;i++){const q=(u*1.3+i*.17)%1;c.globalAlpha=(1-q)*.85;ell(c,300+q*70,560-q*40+i*8,12+q*16,10+q*12,'#e9d36a',3);}c.globalAlpha=1;txt(c,TX.other,262,520,46,GOLD,{rot:-.12,maxW:190});}
+  if(burst&&res.end==='momi')for(let i=0;i<3;i++){const q=(t*.4+i/3)%1;c.globalAlpha=1-q;txt(c,'Z',262+q*50+i*4,190-q*70,18+q*18,'#fff');c.globalAlpha=1;}
+  if(burst&&res.end==='pu'&&u<.7){c.globalAlpha=1-u/.7;for(let i=0;i<6;i++)ell(c,190+(i-2.5)*u*90,300+u*50+Math.abs(i-2.5)*6,9+u*14,8+u*10,'#fff',2.5);c.globalAlpha=1;}
+  c.restore();
+  if(state==='home'){const d=demo(t);drawHand(c,d.x+6,d.y+8,t,d.on);}
+  if((live||state==='count'||state==='intro')&&hand)drawHand(c,hand.x+6,hand.y+10,t,live&&gesture().q>.1);
+  for(const p of pops){const q=(T-p.t0)/p.s;c.globalAlpha=clamp((1-q)*3,0,1);txt(c,p.text,clamp(p.x,60,340),p.y-q*30,p.size*(.8+.2*easeOut(q*5)),p.col,{font:ROUND,sw:.3,stroke:p.edge});c.globalAlpha=1;}
+  if(bub)drawBubble(c,bub.text,.7+.3*easeOut((T-bub.t0)/.12));
+  if(live||state==='count') {
+    const left=Math.max(0,PLAY_S-playT);
+    rr(c,16,10,368,17,8.5);c.fillStyle='#fff';c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();
+    if(left>0){rr(c,19,13,Math.max(11,362*left/PLAY_S),11,5.5);c.fillStyle=left<1.5?RED:GOLD;c.fill();}
+  }
+  if(state==='intro'&&!bub&&T<voiceUntil)txt(c,LINE.t_rule.text,200,84,42,'#fff',{maxW:384});
+  const word=state==='count'?TX.count[2-countN]:live&&playT<.6?TX.count[2]:'';if(word)txt(c,word,122,86,56,GOLD);
+  if(state==='count'&&countN){txt(c,String(countN),200,420,170,'#fff',{sw:.13});}
+  if(live&&playT<2&&!spotsDone){txt(c,TX.hintTop,200,628,25,'#fff',{font:ROUND,sw:.3,maxW:380});txt(c,TX.hintTickle,200,660,32,GOLD,{font:ROUND,sw:.3});}
+  if(state==='reveal'&&!burst&&T-res.t0>.05&&T<voiceUntil)txt(c,LINE.t_stop.text,200,84,54,GOLD);
+  if(burst&&!res.shown&&res.db>0&&e.laugh) {   // the loudness climbs with the laugh
+    const q=easeOut(u/Math.max(.8,res.dur*.85));txt(c,(res.db*q).toFixed(1),186,606,74,lerp(0,1,q)>.95?GOLD:'#fff',{align:'center'});txt(c,TX.unit,200,656,24,'#fff');
+  }
+  if(res&&res.shown){const q=easeOut((T-res.shown)/.3);if(q>0)plate(c,q);}
+}
+function frame(now) {
+  for(const dt of steps(now))if(!document.hidden){T+=dt;update(dt);}
+  ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*ox,dpr*oy);
+  drawScene(ctx,T);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- share picture ---------- */
+// 1200x675. 'result': the round's own numbers. 'card': the link preview of an ending (cardEnd). 'thumb': the game's.
+async function drawShareImage(what,cardEnd) {
+  await loadFonts();
+  const c=document.createElement('canvas');c.width=1200;c.height=675;
+  const x=c.getContext('2d'), result=what==='result', id=result?res.end:cardEnd, e=id?ENDINGS[id]:null;
+  x.fillStyle='#8fd6cf';x.fillRect(0,0,1200,675);x.save();x.translate(270,380);x.fillStyle='#a9e3da';for(let i=0;i<12;i++){x.rotate(Math.PI/6);x.beginPath();x.moveTo(0,0);x.lineTo(1400,-183);x.lineTo(1400,183);x.closePath();x.fill();}x.restore();
+  // Him, on the left, in a frame.
+  const S=1.16, t=.52;
+  rr(x,36,36,440,603,28);x.save();x.clip();x.translate(36-0*S,36-(id==='tsuki'?84:110)*S);x.scale(S,S);
+  if(id==='tsuki')drawMoon(x,t);else{drawPlace(x,t,0);drawBanner(x,t,id==='magao'?1001:1000,e&&(e.good||id==='pu')?1:0);drawZabuton(x);}
+  if(!e){drawKapi(x,t,{m:'hold',puff:.85,eye:SPOTS[1].eye,spot:1,warm:1,lean:[-7,-3]});drawHand(x,292,386,t,1);}
+  else{drawKapi(x,t,{m:e.mood,eye:e.mood==='smug'?[.3,0]:[0,0],helmet:id==='tsuki',slack:id==='jet'?.55:0});if(e.mood==='laugh'){txt(x,TX.ha[0],72,178,40,GOLD,{rot:-.3,maxW:58});txt(x,TX.ha[0],38,232,48,'#fff',{rot:-.15,maxW:58});txt(x,TX.ha[0],66,292,38,GOLD,{rot:.2,maxW:58});}if(id==='momi')txt(x,'Z',282,170,34,'#fff');if(id==='oto')txt(x,TX.other,262,520,46,GOLD,{rot:-.12,maxW:190});}
+  x.restore();
+  rr(x,36,36,440,603,28);x.lineWidth=6;x.strokeStyle=INK;x.stroke();
+  // Title, top right.
+  if(FOREIGN) {   // both halves side by side, shrunk together to the plate's width
+    const wide=(i,size)=>{x.font=DISPLAY.replace('X',size+'px');return x.measureText(SP(TX.title[i])).width;};
+    const w0=wide(0,44), k=Math.min(1,640/(w0+18+wide(1,58)));
+    txt(x,TX.title[0],508,80,44*k,'#fff',{align:'left'});txt(x,TX.title[1],508+(w0+18)*k,78,58*k,GOLD,{align:'left'});
+  } else {txt(x,TX.title[0],506,80,44,'#fff',{align:'left'});txt(x,TX.title[1],822,76,58,GOLD,{align:'left',maxW:346});}
+  // What he says: the box and its tail are one path.
+  const line=(e?LINE[id].text:LINE.b_mid0.text+(FOREIGN?'':'！')).split('|'), bx=530, by=136, bw=634, bh=136, r=30;
+  x.beginPath();x.moveTo(bx+r,by);x.lineTo(bx+bw-r,by);x.arcTo(bx+bw,by,bx+bw,by+r,r);x.lineTo(bx+bw,by+bh-r);x.arcTo(bx+bw,by+bh,bx+bw-r,by+bh,r);x.lineTo(bx+r,by+bh);x.arcTo(bx,by+bh,bx,by+bh-r,r);x.lineTo(bx,by+96);x.lineTo(e?id==='tsuki'?404:358:408,by+84);x.lineTo(bx,by+52);x.lineTo(bx,by+r);x.arcTo(bx,by,bx+r,by,r);x.closePath();
+  x.fillStyle='#fff';x.fill();x.lineJoin='round';x.lineWidth=6;x.strokeStyle=INK;x.stroke();
+  line.forEach((l,i)=>plain(x,l,bx+bw/2,by+bh/2+(i-(line.length-1)/2)*52+2,line.length>1?44:54,INK,{maxW:580}));
+  rr(x,506,300,658,250,24);x.fillStyle=CREAM;x.fill();x.lineWidth=6;x.strokeStyle=INK;x.stroke();
+  if(e)txt(x,e.title,835,result?368:384,72,e.good?GREEN:RED,{stroke:null,maxW:610});
+  if(result){drawStats(x,835,474,1.62);}
+  else if(e)plain(x,TX.box,835,484,42,INK,{maxW:610});
+  else{txt(x,'真顔のカピバラを',835,376,58,INK,{stroke:null,maxW:610});txt(x,'7秒くすぐれ！',835,466,76,RED,{stroke:null,maxW:610});}
+  txt(x,T_ASK,835,604,52,'#fff',{font:ROUND,sw:.26,maxW:650});
+  return new Promise(done=>c.toBlob(done,'image/png'));
+}
+async function prepareShare(g) {
+  try {
+    const blob=await drawShareImage('result');
+    if(g!==generation||!blob)return;
+    shareFile=new File([blob],'koshokosho.png',{type:'image/png'});
+    // Phones that can share files: the picture is the main way to post, so its button leads.
+    const sheet=canShareFile();
+    $('save').textContent=sheet?TX.shareSheet:TX.save;
+    $('save').className=sheet?'':'alt';
+    $('save').style.display=TOUCH?'inline-flex':'none';
+    resize();
+  } catch(err) { console.warn('share image',err); }
+}
+const canShareFile=()=>!!(TOUCH&&shareFile&&navigator.canShare&&navigator.share&&navigator.canShare({files:[shareFile]}));
+function download() {
+  const a=document.createElement('a'), url=URL.createObjectURL(shareFile);
+  a.href=url;a.download=shareFile.name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+function note(text) { const el=$('tip');el.textContent=text;el.style.display='block';resize(); }
+// On PC the picture goes to the clipboard first (⌘V / Ctrl+V into the post), falling back to a download;
+// X opens after the copy, while the page still has focus.
+if(!TOUCH)$('share').innerHTML=TX.post;
+$('share').addEventListener('click',async e=>{
+  if(TOUCH)return;
+  e.preventDefault();
+  if(!shareFile)await picture;   // still being drawn
+  const href=$('share').href, paste=/Mac/.test(navigator.platform)?'⌘V':'Ctrl+V';
+  if(shareFile)try {
+    await navigator.clipboard.write([new ClipboardItem({'image/png':shareFile})]);
+    note(TX.pasteNote(paste));
+  } catch(err) { console.warn('clipboard',err);download();note(TX.savedNote); }
+  window.open(href,'_blank','noopener');
+});
+$('save').addEventListener('click',e=>{
+  e.currentTarget.blur();
+  if(!shareFile)return;
+  if(!canShareFile())return download();
+  navigator.share({files:[shareFile],text:shareText,url:URL_PUBLIC+(FOREIGN?'?hl='+HL:'')}).catch(err=>{
+    if(err.name!=='AbortError'&&err.name!=='InvalidStateError'){console.warn('share',err);download();}   // the sheet was closed, or is still open from the last tap
+  });
+});
+function showPicture(blob) {
+  const i=new Image();i.id='preview';i.src=URL.createObjectURL(blob);
+  i.style.cssText='position:fixed;left:0;top:0;width:1200px;height:675px;z-index:99';document.body.append(i);
+}
+/* ---------- boot ---------- */
+// ?card draws the thumbnail, ?card=card&end=<ending id> that ending's link preview, ?card=<ending id> a sample result
+// picture. ?oto forces the other sound (?oto=0 never), ?mute=1 silences everything.
+const SAMPLE={miteru:0,magao:51.8,pu:71.4,gaha:93.6,dai:112.4,jet:127.9,tsuki:141.2,momi:44.6,air:84.6,oto:104.2};
+setState('home');
+if(CARD_MODE) {
+  show('home',false);show('title',false);
+  const what=query.get('card')||'thumb', cardEnd=what==='card'&&ENDINGS[query.get('end')]?query.get('end'):null;
+  if(ENDINGS[what])res={end:what,db:SAMPLE[what],t0:0,burst:1,shown:1};
+  setTimeout(()=>drawShareImage(ENDINGS[what]?'result':what==='card'?'card':'thumb',cardEnd).then(showPicture),300);
+} else requestAnimationFrame(frame);
+// Where the bubble's tail meets its box, in screen pixels (for the tail-joint check).
+window.__bubbleAt=()=>bub?{x:ox+BUB.tx*scale,y:oy+BUB.y1*scale}:null;
+// For tests, the difficulty tool and the promo recorder. simulate plays a whole round at once, silently: bot(dt,game)
+// moves the finger with game.put(x,y) and game.lift().
+window.__game={get state(){return state;},get playT(){return playT;},get res(){return res;},get units(){return units;},get spot(){return spot;},get spotAt(){return spotAt;},get warm(){return warmNow;},SPOTS,
+  toScreen:(x,y)=>({x:ox+x*scale,y:oy+y*scale}),put(x,y){hand={x,y};trail.push({t:T,x,y});},lift(){hand=null;trail=[];},
+  simulate(bot){generation++;timers=[];stopVoices();reset();jackpot=false;state='play';hand=null;trail=[];while(playT<PLAY_S){playT+=1/60;T+=1/60;bot(1/60,this);tickleStep(1/60);}hand=null;const v=verdict();state='home';const r={...v,units,spotsDone};reset();return r;}};
+</script>
+</body>
+</html>
